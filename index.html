@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e4a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Strum Path">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Strum Path Ukulele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly game coach in your pocket, like a shipped music app
+   IDEA: the ukulele fretboard turned sideways into a moving highway, held in one hand
+   PICTURE: koa-wood highway with four coloured nylon strings, and a thumb pad of the same four colours under it
+   COLOUR and TYPE: deep lagoon shell, koa wood, hibiscus coral accent, sun yellow for perfect; Fredoka + Nunito
+   LAYOUT: compact top bar, one screen per tab, bottom tab bar in the thumb zone, safe-area padding everywhere */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08191e);--ink:light-dark(#10262d,#e7f2f1);--mute:light-dark(#53686e,#9db4b6);--band:light-dark(#0e4a5a,#0b3742);--card:light-dark(#f2f7f7,#0f262c);--line:light-dark(#d5e2e3,#1f3c43);--coral:#ff6b4a;--sun:#ffc93c;--sea:#4fd1c5;--tab:64px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-weight:800;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn-main{background:var(--coral);border-color:var(--coral);color:#fff}
+.view{padding:14px max(16px,env(safe-area-inset-right)) calc(var(--tab) + env(safe-area-inset-bottom) + 20px) max(16px,env(safe-area-inset-left));max-width:900px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;margin-inline-end:auto}
+.logo img{width:30px;height:30px;border-radius:8px}
+.xp{display:flex;gap:12px;font-weight:800;font-size:14px;color:#ffe7a3;white-space:nowrap}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--coral)}
+</style>
+<header class="top">
+  <div class="logo"><img src="icon-192.png" alt="">Strum Path</div>
+  <div class="xp"><span id="totStars">★ 0</span><span id="totLv">0/14</span></div>
+</header>
+
+<style>
+.lvhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lvhead h1{font-size:clamp(24px,6vw,34px)}
+.lvhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.lvhead button{margin-inline-start:auto;flex:none;min-height:40px;font-size:14px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.hud div{background:var(--card);border-radius:12px;padding:4px 8px;font-size:12px;font-weight:800;color:var(--mute);text-align:center}
+.hud b{display:block;font:600 19px Fredoka,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw{position:relative;height:clamp(220px,42dvh,520px);border-radius:20px;overflow:hidden;background:#2b190e;box-shadow:0 14px 30px -18px #000;touch-action:none}
+.hw canvas{position:absolute;inset:0;width:100%;height:100%}
+.res{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,9,5,.78);color:#fff;text-align:center;padding:16px}
+.res h2{font-size:30px}.res .st{font-size:42px;color:var(--sun);letter-spacing:6px}
+.res p{margin:6px 0 14px;color:#f1dfcf;font-size:15px}.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.res button{background:#fff2;color:#fff;border-color:#fff5}.res .btn-main{background:var(--coral);border-color:var(--coral)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pad button{height:64px;font:600 24px Fredoka,sans-serif;border:0;color:#1d120a;border-radius:16px;box-shadow:inset 0 -5px 0 #0003;transition:transform .06s}
+.pad button:active,.pad button.on{transform:translateY(3px);box-shadow:inset 0 -2px 0 #0003}
+.pad .sb{grid-column:1/-1;background:var(--coral);color:#fff;font-size:20px;height:58px}
+.row2{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+#go{flex:1.2;height:52px;font-size:18px}
+.seg{flex:1;display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;padding:0 6px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+details.set{margin-top:10px;background:var(--card);border-radius:14px;padding:0 14px}
+details.set summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.set .in{display:grid;gap:4px;padding-bottom:12px}
+label.tg{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;min-height:44px}
+label.tg input[type=checkbox]{width:22px;height:22px;accent-color:var(--coral)}
+label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
+.note{color:var(--mute);font-size:14px;margin:10px 2px 0}
+.next{margin-top:10px;background:var(--card);border-radius:16px;padding:10px 14px;display:flex;gap:14px;align-items:center}
+.next svg{width:70px;height:96px;flex:none}
+.next h3{font-size:26px}.next p{margin:2px 0 0;color:var(--mute);font-size:13px}
+/* landscape phone: highway takes the screen, pad sits beside it */
+@media (orientation:landscape) and (max-height:520px){
+ .top{display:none}.lvhead,.hud{display:none}
+ #play{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;max-width:none;padding-top:max(10px,env(safe-area-inset-top))}
+ #play .hw{height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom) - 24px);grid-row:span 5}
+ .row2{flex-wrap:wrap;margin-top:0}#go{flex-basis:100%;height:46px}.seg{min-height:44px}
+ .pad{margin-top:0}.pad button{height:48px}.pad .sb{height:48px}
+ .next,.note,details.set{display:none}}
+</style>
+<main>
+<section id="play" class="view">
+  <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p></div><button id="lvBtn">Levels</button></div>
+  <div class="hud" aria-live="polite">
+    <div>Score<b id="hScore">0</b></div><div>Combo<b id="hCombo">0</b></div><div>Accuracy<b id="hAcc">–</b></div><div>Hearing<b id="hHear">–</b></div>
+  </div>
+  <div class="hw" id="hw"><canvas id="cv" aria-label="Note highway: notes and chords slide left to the glowing line"></canvas>
+    <div class="res" id="res" hidden><div><h2 id="rTitle">Nice playing!</h2><div class="st" id="rStars">★★★</div><p id="rText"></p>
+      <div class="row"><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div></div></div>
+  </div>
+  <div class="row2">
+    <button class="btn-main" id="go">Start</button>
+    <div class="seg" role="group" aria-label="Input mode"><button id="mTap" aria-pressed="true">Tap</button><button id="mMic" aria-pressed="false">Listen</button></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-s="0" style="background:#ffc93c">G</button><button data-s="1" style="background:#ff6b4a">C</button><button data-s="2" style="background:#4fd1c5">E</button><button data-s="3" style="background:#b7a8ff">A</button>
+    <button class="sb" data-s="x">Strum</button>
+  </div>
+  <p class="note" id="micNote">Tap the string buttons on time for notes, and Strum for chords. Switch to Listen to play your real ukulele into the mic.</p>
+  <div class="next" id="next"></div>
+  <details class="set"><summary>Settings</summary><div class="in">
+    <label class="tg">Tempo <span id="tempoV">100%</span><input type="range" id="tempo" min="50" max="130" step="5" value="100"></label>
+    <label class="tg">Guide sound<input type="checkbox" id="guide" checked></label>
+    <label class="tg">Metronome<input type="checkbox" id="metro" checked></label>
+    <label class="tg">Vibrate on hits<input type="checkbox" id="buzz" checked></label>
+  </div></details>
+</section>
+
+<style>
+#learn h1,#chords h1,#tuner h1{font-size:clamp(26px,7vw,38px)}
+.install{margin:12px 0 4px;background:var(--band);color:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.install p{margin:0;font-size:14px;flex:1}.install button{flex:none}
+.path{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.path button{width:100%;text-align:start;display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:68px;font-weight:600}
+.path button[aria-current=true]{border-color:var(--coral)}
+.path .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font:600 17px Fredoka,sans-serif}
+.path .t{display:block;font-weight:800}.path .s{display:block;font-size:13px;color:var(--mute)}
+.path .stars{margin-inline-start:auto;color:var(--sun);font-size:15px;white-space:nowrap;letter-spacing:1px}
+.path .stars i{color:var(--line);font-style:normal}
+</style>
+<section id="learn" class="view" hidden>
+  <h1>Your path</h1>
+  <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
+  <ol class="path" id="path"></ol>
+</section>
+
+<style>
+#chords>p{color:var(--mute);margin:8px 0 14px;font-size:15px}
+.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.cl button{display:flex;flex-direction:column;align-items:center;padding:10px 4px;gap:2px;height:auto}
+.cl svg{width:70px;height:96px}
+.cl b{font:600 21px Fredoka,sans-serif}.cl span{font-size:12px;color:var(--mute);font-weight:600}
+</style>
+<section id="chords" class="view" hidden>
+  <h1>Chords</h1>
+  <p>Strings run G C E A from left to right. Tap a chord to hear it.</p>
+  <div class="cl" id="cl"></div>
+</section>
+
+<style>
+.dial{position:relative;aspect-ratio:2/1.2;background:var(--band);border-radius:22px;overflow:hidden;color:#fff;margin-top:14px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+#needle{transform-origin:200px 210px;transition:transform .12s}
+.dial .rd{position:absolute;left:0;right:0;bottom:10px;text-align:center;padding:0 10px}
+.dial .rd b{font:600 clamp(32px,9vw,52px) Fredoka;display:block;line-height:1}
+.dial .rd span{color:#bfe3e4;font-weight:600;font-size:15px}
+#tMic{width:100%;height:52px;margin-top:12px}
+.refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.refs button{height:76px;font:600 26px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-width:3px}
+.refs small{font:600 12px Nunito;color:var(--mute)}
+</style>
+<section id="tuner" class="view" hidden>
+  <h1>Tuner</h1>
+  <div class="dial"><svg viewBox="0 0 400 240" aria-hidden="true">
+    <path d="M40 210 A160 160 0 0 1 360 210" fill="none" stroke="#ffffff22" stroke-width="26"/>
+    <path d="M187 52 A160 160 0 0 1 213 52" fill="none" stroke="#4fd1c5" stroke-width="26"/>
+    <g id="ticks"></g>
+    <g id="needle"><line x1="200" y1="210" x2="200" y2="66" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="210" r="10" fill="#ff6b4a"/></g>
+  </svg><div class="rd"><b id="tNote">–</b><span id="tMsg">Turn on the mic, then pluck a string</span></div></div>
+  <button class="btn-main" id="tMic">Turn on microphone</button>
+  <p class="note">Standard tuning, high G: G4 · C4 · E4 · A4. No mic? Tap a reference tone and match it by ear.</p>
+  <div class="refs" id="refs"></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play</a>
+  <a href="#learn"><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="7" r="2"/></svg>Path</a>
+  <a href="#chords"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M9 3v18M15 3v18"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Chords</a>
+  <a href="#tuner"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg>Tuner</a>
+</nav>
+
+<script>
+{
+const OPEN=[67,60,64,69],SN=['G','C','E','A'],SC=['#ffc93c','#ff6b4a','#4fd1c5','#b7a8ff'];
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const CH={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G:[0,2,3,2],Em:[0,4,3,2],Dm:[2,2,1,0],D:[2,2,2,0],A:[2,1,0,0],E:[1,4,0,2],Bb:[3,2,1,1],C7:[0,0,0,1],G7:[0,2,1,2],A7:[0,1,0,0],D7:[2,2,2,3],E7:[1,2,0,2],F7:[2,3,1,3],Dm7:[2,2,1,3],Gm7:[0,2,1,1],Bbmaj7:[3,2,1,0],Am7:[0,0,0,0]};
+const PC={};for(const k in CH)PC[k]=[...new Set(CH[k].map((f,i)=>(OPEN[i]+f)%12))];
+const lab=c=>c.replace(/^Bb/,'B♭');
+const M={C:[1,0],D:[1,2],E:[2,0],F:[2,1],G:[0,0],A:[3,0]};
+const mel=s=>{let t=0;return s.split(' ').map(x=>{const d=x[1]?+x[1]:1,e={k:'n',s:M[x[0]][0],f:M[x[0]][1],t,d};t+=d;return e})};
+const tab=s=>{let t=0;return s.split(' ').map(x=>{const [n,d]=x.split(':'),dd=d?+d:1;if(n==='R'){t+=dd;return null}const e={k:'n',s:'GCEA'.indexOf(n[0]),f:+n.slice(1),t,d:dd};t+=dd;return e}).filter(Boolean)};
+const chords=a=>{let t=0;const o=[];a.forEach(([c,b,st])=>{for(let x=0;x<b;x+=st)o.push({k:'c',c,t:t+x,d:st});t+=b});return o};
+const bars=(s,b,st)=>s.split(' ').map(c=>[c,b,st]);
+const rep=(a,n)=>Array(n).fill(a).flat();
+const LV=[
+ {name:'Open strings',sub:'Pluck G, C, E and A',bpm:70,ev:mel('G G G G C C C C E E E E A A A A A2 E2 C2 G2 A2 E2 C2 G2')},
+ {name:'First frets',sub:'C, D, E, F and G, up and back',bpm:72,ev:mel('C D E F G2 G2 F E D C C2 C2 E G E C D E F2 E D C4')},
+ {name:'Twinkle, Twinkle',sub:'Your first melody, traditional',bpm:84,ev:mel('C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2')},
+ {name:'C and Am',sub:'Your first two chords',bpm:72,ev:chords([...rep(bars('C Am',4,2),3),...bars('C Am',4,1)])},
+ {name:'Four-chord pop',sub:'C · G · Am · F',bpm:80,ev:chords(rep(bars('C G Am F',4,2),3))},
+ {name:'When the Saints',sub:'C, G7, C7 and F, traditional',bpm:100,ev:chords(bars('C C C G7 C C G7 G7 C C7 F F C G7 C C',4,2))},
+ {name:'Amazing Grace',sub:'Waltz time, 3/4, traditional',bpm:90,bpb:3,ev:chords(bars('C C F C C C G G7 C C7 F C C G7 C C',3,3))},
+ {name:'Ragtime turnaround',sub:'C · A7 · D7 · G7, a strum each beat',bpm:96,ev:chords(rep(bars('C A7 D7 G7',4,1),3))},
+ {name:'Late-Night Sax',sub:'Original melody over the Careless Whisper chord loop',bpm:77,
+  ev:tab('C2 E1 E5 A3 A1:2 A0 E3 E1 E3 E5:2 E3 E1 E0:2 '+
+   'E5:1.5 E3:.5 E1 C2 E1 E3 A1:2 A3 A1 A0 E3 A0:4 '+
+   'A0 A3 A5:2 A3 A1 A3 A5 A1:3 A0 E3:2 C4:2 '+
+   'C2 E1 E5 A3 A1:1.5 A0:.5 E3:2 E1:2 E3 E1 C4:2 C2:2 C2:4'),
+  bg:chords([...rep(bars('Dm7 Gm7 Bbmaj7 Am7',4,2),4),['Dm7',4,4]])},
+ {name:'Ode to Joy',sub:'Beethoven · dotted rhythms and quick string changes',bpm:100,ev:tab('E0 E0 E1 E3 E3 E1 E0 C2 C0 C0 C2 E0 E0:1.5 C2:.5 C2:2 E0 E0 E1 E3 E3 E1 E0 C2 C0 C0 C2 E0 C2:1.5 C0:.5 C0:2 C2 C2 E0 C0 C2 E0:.5 E1:.5 E0 C0 C2 E0:.5 E1:.5 E0 C2 C0 C2 G0:2 E0 E0 E1 E3 E3 E1 E0 C2 C0 C0 C2 E0 C2:1.5 C0:.5 C0:2'),bg:chords(bars('C G C G C G C C G C G G C G C C',4,2))},
+ {name:'Greensleeves',sub:'Traditional · waltz time, sharps and a climb to fret 10',bpm:100,bpb:3,ev:tab('R:2 A0 A3:2 A5 A7:1.5 A8:.5 A7 A5:2 A2 E3:1.5 A0:.5 A2 A3:2 A0 A0:1.5 E4:.5 A0 A2:2 E4 E0:2 A0 A3:2 A5 A7:1.5 A8:.5 A7 A5:2 A2 E3:1.5 A0:.5 A2 A3:1.5 A2:.5 A0 E4:1.5 E2:.5 E4 A0:3 A10:3 A10:1.5 A9:.5 A7 A5:2 A2 E3:1.5 A0:.5 A2 A3:2 A0 A0:1.5 E4:.5 A0 A2:2 E4 E0:3 A10:3 A10:1.5 A9:.5 A7 A5:2 A2 E3:1.5 A0:.5 A2 A3:1.5 A2:.5 A0 E4:1.5 E2:.5 E4 A0:3')},
+ {name:'Island Run',sub:'Original étude · fast eighth notes across all four strings',bpm:92,ev:tab('C0:.5 E0:.5 G0:.5 E0:.5 A0:.5 E0:.5 G0:.5 E0:.5 C2:.5 E1:.5 G2:.5 E1:.5 A1:.5 E1:.5 G2:.5 E1:.5 C2:.5 E1:.5 G0:.5 E1:.5 A2:.5 E1:.5 G0:.5 E1:.5 C0:.5 E0:.5 G0:.5 E0:.5 A3:2 A3:.5 A2:.5 A0:.5 E3:.5 A0:.5 E3:.5 E1:.5 E0:.5 E1:.5 E3:.5 A0:.5 A2:.5 A3:.5 A5:1.5 A5:.5 A3:.5 A2:.5 A0:.5 E3:.5 E1:.5 E0:.5 C2:.5 E0:.5 E3:.5 A3:1 C0:2 C0:.5 E0:.5 G0:.5 E0:.5 A0:.5 E0:.5 G0:.5 E0:.5 C2:.5 E1:.5 G2:.5 E1:.5 A1:.5 E1:.5 G2:.5 E1:.5 C2:.5 E1:.5 G0:.5 E1:.5 A2:.5 E1:.5 G0:.5 E1:.5 C0:.5 E0:.5 G0:.5 E0:.5 A3:2 A3:.5 A2:.5 A0:.5 E3:.5 A0:.5 E3:.5 E1:.5 E0:.5 E1:.5 E3:.5 A0:.5 A2:.5 A3:.5 A5:1.5 A5:.5 A3:.5 A2:.5 A0:.5 E3:.5 E1:.5 E0:.5 C2:.5 E0:.5 E3:.5 A3:1 C0:2'),bg:chords(rep(bars('C Dm G7 C F G7 G7 C',4,2),2))},
+ {name:'Sunset Blues',sub:'Original · swung blues licks over A7, D7 and E7',bpm:84,ev:tab('A0:1.5 A3:.5 A0 E3 E0:.5 E3:.5 A0 A3:1.5 A0:.5 A5 A3:.5 A0:.5 E3 E0 C2:.5 C0:.5 C2 E0:2 A3:.5 A5:.5 A7:2 A5 A3:1.5 A0:.5 E3 A0 E0:.5 E3:.5 E5:.5 A3:.5 A0 E3 A0:4 A0:1.5 A3:.5 A0 E3 E0:.5 E3:.5 A0 A3:1.5 A0:.5 A5 A3:.5 A0:.5 E3 E0 C2:.5 C0:.5 C2 E0:2 A3:.5 A5:.5 A7:2 A5 A3:1.5 A0:.5 E3 A0 E0:.5 E3:.5 E5:.5 A3:.5 A0 E3 A0:4'),bg:chords(rep(bars('A7 A7 D7 A7 E7 D7 A7 A7',4,2),2))},
+ {name:'Minuet in G',sub:'Petzold · quick runs up to fret 10',bpm:92,bpb:3,ev:tab('A5 E3:.5 A0:.5 A2:.5 A3:.5 A5 E3 E3 A7 A3:.5 A5:.5 A7:.5 A9:.5 A10 E3 E3 A3 A5:.5 A3:.5 A2:.5 A0:.5 A2 A3:.5 A2:.5 A0:.5 E3:.5 E2 E3:.5 A0:.5 A2:.5 E3:.5 A0:3 A5 E3:.5 A0:.5 A2:.5 A3:.5 A5 E3 E3 A7 A3:.5 A5:.5 A7:.5 A9:.5 A10 E3 E3 A3 A5:.5 A3:.5 A2:.5 A0:.5 A2 A3:.5 A2:.5 A0:.5 E3:.5 A0 A2:.5 A0:.5 E3:.5 E2:.5 E3:3')}
+];
+const $=id=>document.getElementById(id);
+let prog={};try{prog=JSON.parse(localStorage.getItem('uke-prog')||'{}')}catch(e){}
+let cur=Math.min(+(prog.cur||0),LV.length-1),mode='tap',tempo=1,G=null,lock=null;
+const save=()=>{try{prog.cur=cur;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}};
+const buzz=ms=>{try{if($('buzz').checked&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- audio ---------- */
+let ac=null,an=null,td=null,fd=null;const bufs={};
+const audio=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function pluckBuf(m){if(bufs[m])return bufs[m];const sr=ac.sampleRate,f=440*2**((m-69)/12),P=Math.max(2,Math.round(sr/f)),L=Math.floor(sr*1.8),b=ac.createBuffer(1,L,sr),d=b.getChannelData(0),r=new Float32Array(P);
+ let mean=0;for(let i=0;i<P;i++)r[i]=Math.random()*2-1;for(let i=1;i<P;i++)r[i]=(r[i]+r[i-1])/2;for(let i=0;i<P;i++)mean+=r[i]/P;for(let i=0;i<P;i++)r[i]-=mean;
+ let j=0;for(let i=0;i<L;i++){const a=r[j],n=r[(j+1)%P];d[i]=a;r[j]=.4983*(a+n);j=(j+1)%P}for(let i=0;i<120;i++)d[i]*=i/120;for(let i=L-2000;i<L;i++)d[i]*=(L-i)/2000;return bufs[m]=b}
+function pluck(m,t,g){const s=ac.createBufferSource(),v=ac.createGain();s.buffer=pluckBuf(m);v.gain.value=g||.4;s.connect(v);v.connect(ac.destination);s.start(t)}
+function strum(c,t,g){CH[c].forEach((f,i)=>pluck(OPEN[i]+f,t+i*.024,g||.26))}
+function click(t,acc){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=acc?1500:1000;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(acc?.25:.14,t+.002);v.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.06)}
+async function micOn(){audio();if(an)return true;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;ac.createMediaStreamSource(st).connect(an);td=new Float32Array(2048);fd=new Float32Array(an.frequencyBinCount);return true}catch(e){return false}}
+
+/* ---------- listening ---------- */
+let slow=0,lastOn=-9;
+function pitch(){const sr=ac.sampleRate,n=td.length;let e=0;for(let i=0;i<n;i++)e+=td[i]*td[i];e/=n;const minL=Math.floor(sr/1100),maxL=Math.floor(sr/90),c=new Float32Array(maxL+2);let mx=0;
+ for(let l=minL;l<=maxL+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=td[i]*td[i+l];c[l]=s/(n-l);if(l<=maxL&&c[l]>mx)mx=c[l]}
+ if(mx<e*.45)return 0;for(let l=minL+1;l<=maxL;l++){if(c[l]>=mx*.88&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const a=c[l-1],b=c[l],d=c[l+1],q=a-2*b+d,sh=q?(a-d)/(2*q):0;return sr/(l+sh)}}return 0}
+function chroma(){const sr=ac.sampleRate,bh=sr/an.fftSize,ch=new Array(12).fill(0);let tot=0;for(let k=Math.ceil(120/bh);k<=Math.floor(2300/bh);k++){const m=10**(fd[k]/20),p=m*m,pc=((Math.round(12*Math.log2(k*bh/440)+69))%12+12)%12;ch[pc]+=p;tot+=p}return ch.map(x=>x/(tot||1))}
+const cscore=(ch,c)=>PC[c].reduce((s,p)=>s+ch[p],0);
+function hear(){an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
+ if(r>.012&&r>slow*1.45)lastOn=ac.currentTime;slow=slow*.93+r*.07;if(r<.008)return null;
+ an.getFloatFrequencyData(fd);const f=pitch(),ch=chroma();let best=null,bs=0;for(const c in CH){const s=cscore(ch,c)*(PC[c].length>3?.9:1);if(s>bs){bs=s;best=c}}
+ return {f,m:f?12*Math.log2(f/440)+69:0,ch,best}}
+const nn=m=>{const r=Math.round(m);return NAMES[(r%12+12)%12]+(Math.floor(r/12)-1)};
+
+/* ---------- game ---------- */
+const lenOf=L=>{const e=L.ev[L.ev.length-1];return e.t+e.d};
+async function wake(on){try{if(on&&navigator.wakeLock&&!lock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
+function start(){audio();$('res').hidden=true;const L=LV[cur],spb=60/(L.bpm*tempo),bpb=L.bpb||4;
+ G={L,spb,bpb,ev:L.ev.map(e=>({...e,j:null,sch:0})),bg:(L.bg||[]).map(e=>({...e,sch:0})),t0:ac.currentTime+.2+bpb*spb,len:lenOf(L),nc:-bpb,score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};$('go').textContent='Stop';hud();wake(true)}
+function stop(){G=null;$('go').textContent='Start';hud();wake(false)}
+const tOf=e=>G.t0+e.t*G.spb;
+const win=e=>mode==='mic'?Math.min(.45,Math.max(.22,e.d*G.spb*.8)):.2;
+function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:ac.currentTime,s:e.k==='n'?e.s:-1});hud()}
+function acc(){const c=G.cnt,n=c.p+c.g+c.m;return n?(c.p+c.g*.6)/n:null}
+function hud(){$('hScore').textContent=G?G.score:0;$('hCombo').textContent=G?G.combo:0;const a=G?acc():null;$('hAcc').textContent=a==null?'–':Math.round(a*100)+'%'}
+function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
+function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.085?'p':'g')}
+function finish(){G.run=false;wake(false);const a=acc()||0,st=a>=.9?3:a>=.75?2:a>=.5?1:0,k='s'+cur;prog[k]=Math.max(prog[k]||0,st);save();renderPath();
+ $('rTitle').textContent=st===3?'Superb!':st===2?'Nice playing!':st===1?'Getting there':'Keep practising';
+ $('rStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('rText').textContent=`${Math.round(a*100)}% accuracy · ${G.cnt.p} perfect · ${G.cnt.g} good · ${G.cnt.m} missed · best combo ${G.best}`;
+ $('rNext').hidden=cur>=LV.length-1;$('res').hidden=false;$('go').textContent='Start'}
+function tick(){if(!G||!G.run)return;const now=ac.currentTime,sp=G.spb;
+ while(G.t0+G.nc*sp<now+.12&&G.nc<=G.len){if($('metro').checked||G.nc<0)click(G.t0+G.nc*sp,((G.nc%G.bpb)+G.bpb)%G.bpb===0);G.nc++}
+ for(const e of G.bg){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked)strum(e.c,tOf(e),.1)}}
+ for(const e of G.ev){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked){e.k==='n'?pluck(OPEN[e.s]+e.f,tOf(e)):strum(e.c,tOf(e))}}}
+ if(mode==='mic'&&an){const h=hear();$('hHear').textContent=h?(h.f&&h.ch[(Math.round(h.m)%12+12)%12]>.35?nn(h.m):h.best):'–';
+  if(h)for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-.15>now)break;if(now>t+win(e))continue;if(lastOn<t-.15)continue;
+   const ok=e.k==='n'?(h.f&&Math.round(h.m)%12===(OPEN[e.s]+e.f)%12):cscore(h.ch,e.c)>=.55||h.best===e.c;
+   if(ok){judge(e,Math.abs(lastOn-t)<.12?'p':'g');break}}}
+ for(const e of G.ev)if(!e.j&&now>tOf(e)+win(e))judge(e,'m');
+ if(now>G.t0+(G.len+.5)*sp&&G.ev.every(e=>e.j))finish()}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(fit);ro.observe(cv);
+const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
+const geo=(md=1)=>{const top=48,bot=H-26,gap=(bot-top)/3,r=Math.min(20,gap*.36);return {top,bot,gap,r,nowX:Math.max(62,W*.18),ppb:Math.max(48,Math.min(120,W/7),(2*r+8)/md)}};
+function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);return}
+ const L=G?G.L:LV[cur],ev=G?G.ev:L.ev,spb=G?G.spb:60/(L.bpm*tempo),bpb=L.bpb||4,now=ac?ac.currentTime:0,b=G?(now-G.t0)/spb:-1.5;
+ if(!L.md)L.md=Math.min(...L.ev.map(e=>e.d));const {top,bot,gap,nowX,ppb,r}=geo(L.md),y=s=>top+(3-s)*gap;
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3d2414');g.addColorStop(.5,'#5a3519');g.addColorStop(1,'#331e10');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(255,220,180,.04)';for(let i=0;i<9;i++)cx.fillRect(0,(i*37+H*.13)%H,W,2+i%3);
+ for(let k=Math.floor(b-nowX/ppb)-1;k<b+W/ppb+1;k++){const x=nowX+(k-b)*ppb,ms=((k%bpb)+bpb)%bpb===0;cx.fillStyle=ms?'#c8c2b6':'rgba(200,194,182,.28)';cx.fillRect(x-(ms?2:1),top-14,ms?4:2,bot-top+28)}
+ cx.textAlign='center';cx.textBaseline='middle';
+ for(let s=0;s<4;s++){cx.fillStyle=SC[s];cx.globalAlpha=.55;cx.fillRect(0,y(s)-1.5,W,3);cx.globalAlpha=1;cx.fillStyle='#0008';rr(6,y(s)-14,28,28,8);cx.fill();cx.fillStyle=SC[s];cx.font='600 15px Fredoka,sans-serif';cx.fillText(SN[s],20,y(s)+1)}
+ const hg=cx.createLinearGradient(nowX-24,0,nowX+24,0);hg.addColorStop(0,'rgba(255,201,60,0)');hg.addColorStop(.5,'rgba(255,201,60,.35)');hg.addColorStop(1,'rgba(255,201,60,0)');cx.fillStyle=hg;cx.fillRect(nowX-24,0,48,H);cx.fillStyle='#ffc93c';cx.fillRect(nowX-2,top-24,4,bot-top+48);
+ for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j?(j==='m'?.35:Math.max(0,1-(b-e.t)*1.5)):1;
+  if(e.k==='n'){const yy=y(e.s);cx.fillStyle=SC[e.s]+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
+   cx.fillStyle=j==='m'?'#888':SC[e.s];cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
+  else{cx.fillStyle='rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=j==='m'?'#888':'#ff6b4a';cx.lineWidth=3;cx.stroke();
+   cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=j==='m'?'#888':'#ff6b4a';rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20)}
+  cx.globalAlpha=1}
+ if(G){for(const f of G.fx){const t=now-f.at;if(t>.8)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
+  G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
+  cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
+ else{cx.fillStyle='#0007';rr(W/2-110,H/2-24,220,48,24);cx.fill();cx.fillStyle='#fff';cx.font='600 18px Fredoka,sans-serif';cx.fillText('Press Start to play',W/2,H/2+1)}
+ nextCard(ev,b);requestAnimationFrame(draw)}
+let lastNext='';
+function nextCard(ev,b){const e=ev.find(x=>!x.j&&x.t>=b-.3)||ev[0],k=e.k==='c'?e.c:'n'+e.s+e.f;if(k===lastNext)return;lastNext=k;
+ $('next').innerHTML=e.k==='c'?diagram(e.c)+`<div><p>Next chord</p><h3>${lab(e.c)}</h3><p>Strum all four strings</p></div>`
+  :diagram(null,e.s,e.f)+`<div><p>Next note</p><h3>${nn(OPEN[e.s]+e.f)}</h3><p>${SN[e.s]} string, ${e.f?'fret '+e.f:'open'}</p></div>`}
+
+/* ---------- chord diagrams ---------- */
+function diagram(c,ns,nf){const fr=c?CH[c]:[0,1,2,3].map(i=>i===ns?nf:-1),x=i=>16+i*20,mx=Math.max(...fr),base=mx>5?mx-3:0,y=f=>22+(f-base)*20;let s=`<svg viewBox="0 0 92 126" role="img" aria-label="${c||'note'} diagram">`;
+ s+=base?`<text x="46" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">frets ${base+1}–${base+5}</text>`:`<rect x="14" y="20" width="64" height="5" rx="2" fill="currentColor"/>`;for(let f=1;f<=5;f++)s+=`<line x1="16" x2="76" y1="${22+f*20}" y2="${22+f*20}" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>`;
+ for(let i=0;i<4;i++){s+=`<line x1="${x(i)}" x2="${x(i)}" y1="22" y2="${22+5*20}" stroke="${SC[i]}" stroke-width="2.5"/>`;const f=fr[i];
+  if(f===0)s+=`<circle cx="${x(i)}" cy="10" r="5" fill="none" stroke="${SC[i]}" stroke-width="2.5"/>`;else if(f>0)s+=`<circle cx="${x(i)}" cy="${y(f)-10}" r="7.5" fill="${SC[i]}"/>`}
+ return s+'</svg>'}
+$('cl').innerHTML=Object.keys(CH).map(c=>`<button data-c="${c}">${diagram(c)}<b>${lab(c)}</b><span>${CH[c].join(' ')}</span></button>`).join('');
+$('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){audio();strum(b.dataset.c,ac.currentTime+.02);buzz(8)}});
+
+/* ---------- path ---------- */
+function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const s=prog['s'+i]||0;tot+=s;if(s)done++;
+ return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 stars">${'★'.repeat(s)}<i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
+ $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;lastNext=''}
+function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
+$('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play'}});
+$('lvBtn').onclick=()=>{location.hash='#learn'};
+renderPath();
+
+/* ---------- controls ---------- */
+$('go').onclick=()=>G&&G.run?stop():start();
+$('rRetry').onclick=start;$('rNext').onclick=()=>{pick(Math.min(cur+1,LV.length-1));start()};
+$('tempo').oninput=e=>{tempo=e.target.value/100;$('tempoV').textContent=e.target.value+'%'};
+const setMode=m=>{mode=m;$('mTap').setAttribute('aria-pressed',m==='tap');$('mMic').setAttribute('aria-pressed',m==='mic');$('pad').hidden=m==='mic';if(m==='tap')$('hHear').textContent='–'};
+$('mTap').onclick=()=>{setMode('tap');$('micNote').textContent='Tap the string buttons on time for notes, and Strum for chords.'};
+$('mMic').onclick=async()=>{if(await micOn()){setMode('mic');$('guide').checked=false;$('micNote').textContent='Listening. Prop your phone near the ukulele and play along; the guide sound is off so the mic hears only you.'}
+ else{setMode('tap');$('micNote').textContent='The microphone is blocked here, so Tap mode is on. Install the app from its own web address to use the mic.'}};
+$('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),90);
+ audio();if(!G||!G.run){if(b.dataset.s==='x')strum('C',ac.currentTime+.01);else pluck(OPEN[+b.dataset.s],ac.currentTime+.01);return}
+ if(b.dataset.s==='x')tap(null);else{const [n]=nearest();tap(n&&n.k==='c'?null:+b.dataset.s)}});
+addEventListener('keydown',e=>{if($('play').hidden||/INPUT|SELECT/.test(e.target.tagName))return;const k='1234'.indexOf(e.key);if(k>=0){tap(k);return}
+ const l='gcea'.indexOf(e.key.toLowerCase());if(l>=0&&!e.metaKey&&!e.ctrlKey){tap(l);return}if(e.code==='Space'){e.preventDefault();if(G&&G.run)tap(null);else start()}});
+cv.addEventListener('pointerdown',e=>{if(!G||!G.run)return;e.preventDefault();const r=cv.getBoundingClientRect(),{top,gap}=geo(),s=Math.max(0,Math.min(3,3-Math.round((e.clientY-r.top-top)/gap)));
+ const [n]=nearest();tap(n&&n.k==='c'?null:s)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.run)stop();else if(!document.hidden&&G&&G.run)wake(true)});
+
+/* ---------- tuner ---------- */
+let tk='';for(let c=-50;c<=50;c+=10){const a=(c*.9-90)*Math.PI/180,r1=c%50?148:140;tk+=`<line x1="${200+r1*Math.cos(a)}" y1="${210+r1*Math.sin(a)}" x2="${200+160*Math.cos(a)}" y2="${210+160*Math.sin(a)}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`}$('ticks').innerHTML=tk;
+$('refs').innerHTML=OPEN.map((m,i)=>`<button data-m="${m}" style="border-color:${SC[i]}">${SN[i]}<small>${nn(m)}</small></button>`).join('');
+$('refs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){audio();pluck(+b.dataset.m,ac.currentTime+.02,.5)}});
+let tOn=false,sm=0;
+$('tMic').onclick=async()=>{if(await micOn()){tOn=true;$('tMic').textContent='Microphone on';$('tMsg').textContent='Pluck one string at a time'}else{$('tMsg').textContent='Mic blocked here: use the reference tones'}};
+function tune(){if(tOn&&!$('tuner').hidden&&an){an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
+  if(r>.01){const f=pitch();if(f){const m=12*Math.log2(f/440)+69;let t=OPEN[0];for(const o of OPEN)if(Math.abs(o-m)<Math.abs(t-m))t=o;const c=Math.max(-50,Math.min(50,(m-t)*100));sm=sm*.6+c*.4;
+   $('needle').style.transform=`rotate(${sm*.9}deg)`;$('tNote').textContent=SN[OPEN.indexOf(t)]+' string';$('tMsg').textContent=Math.abs(sm)<5?'In tune':sm<0?`Low by ${Math.round(-sm)} cents: tighten`:`High by ${Math.round(sm)} cents: loosen`}}}
+ setTimeout(tune,50)}
+tune();
+
+/* ---------- views ---------- */
+const VIEWS=['play','learn','chords','tuner'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+ document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+requestAnimationFrame(draw);
+
+/* ---------- install as an app ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+if(!standalone){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('inst').hidden=false;
+ $('instText').textContent=ios?'To install: tap Share, then Add to Home Screen.':'To install: open your browser menu and choose Add to Home screen or Install app.'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false;$('instText').textContent='Install Strum Path on your phone to use it like an app, offline too.'});
+$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('instBtn').hidden=true};
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  const check=()=>reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,30*60*1000)}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloaded||(G&&G.run))return;reloaded=true;location.reload()})}}catch(e){}
+}
+</script>
+</body>
+</html>
