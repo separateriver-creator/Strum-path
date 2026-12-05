@@ -60,6 +60,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .hud div{background:var(--card);border-radius:12px;padding:4px 8px;font-size:12px;font-weight:800;color:var(--mute);text-align:center}
 .hud b{display:block;font:600 19px Fredoka,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 2px 8px;font-size:13px;font-weight:800;color:var(--mute)}
+.legend b{color:var(--ink);font-weight:800}.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .hw{position:relative;height:clamp(220px,42dvh,520px);border-radius:20px;overflow:hidden;background:#2b190e;box-shadow:0 14px 30px -18px #000;touch-action:none}
 .hw canvas{position:absolute;inset:0;width:100%;height:100%}
 .res{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,9,5,.78);color:#fff;text-align:center;padding:16px}
@@ -100,6 +102,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
   <div class="hud" aria-live="polite">
     <div>Score<b id="hScore">0</b></div><div>Combo<b id="hCombo">0</b></div><div>Accuracy<b id="hAcc">–</b></div><div>Hearing<b id="hHear">–</b></div>
   </div>
+  <div class="legend" id="legend" aria-label="Finger colours"><b>Colour = finger, number = fret:</b><span><i style="background:#3fa9f5"></i>Index</span><span><i style="background:#7ed957"></i>Middle</span><span><i style="background:#ff9f1c"></i>Ring</span><span><i style="background:#f062c0"></i>Pinky</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #0003"></i>Open</span></div>
   <div class="hw" id="hw"><canvas id="cv" aria-label="Note highway: notes and chords slide left to the glowing line"></canvas>
     <div class="res" id="res" hidden><div><h2 id="rTitle">Nice playing!</h2><div class="st" id="rStars">★★★</div><p id="rText"></p>
       <div class="row"><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div></div></div>
@@ -118,6 +121,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
     <label class="tg">Tempo <span id="tempoV">100%</span><input type="range" id="tempo" min="50" max="130" step="5" value="100"></label>
     <label class="tg">Guide sound<input type="checkbox" id="guide" checked></label>
     <label class="tg">Metronome<input type="checkbox" id="metro" checked></label>
+    <label class="tg">Colour notes by finger<input type="checkbox" id="fcol" checked></label>
     <label class="tg">Vibrate on hits<input type="checkbox" id="buzz" checked></label>
   </div></details>
 </section>
@@ -138,7 +142,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 1.4 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 1.5 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -193,6 +197,14 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
 const OPEN=[67,60,64,69],SN=['G','C','E','A'],SC=['#ffc93c','#ff6b4a','#4fd1c5','#b7a8ff'];
 const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const CH={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G:[0,2,3,2],Em:[0,4,3,2],Dm:[2,2,1,0],D:[2,2,2,0],A:[2,1,0,0],E:[1,4,0,2],Bb:[3,2,1,1],C7:[0,0,0,1],G7:[0,2,1,2],A7:[0,1,0,0],D7:[2,2,2,3],E7:[1,2,0,2],F7:[2,3,1,3],Dm7:[2,2,1,3],Gm7:[0,2,1,1],Bbmaj7:[3,2,1,0],Am7:[0,0,0,0]};
+const FC=['#ffffff','#3fa9f5','#7ed957','#ff9f1c','#f062c0'],FN=['Open','Index','Middle','Ring','Pinky'];
+const FING={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G:[0,1,3,2],Em:[0,3,2,1],Dm:[2,3,1,0],D:[1,2,3,0],A:[2,1,0,0],E:[1,4,0,2],Bb:[3,2,1,1],C7:[0,0,0,1],G7:[0,2,1,3],A7:[0,1,0,0],D7:[1,1,1,2],E7:[1,2,0,3],F7:[2,3,1,4],Dm7:[2,3,1,4],Gm7:[0,2,1,1],Bbmaj7:[3,2,1,0],Am7:[0,0,0,0]};
+/* Melody fingering: keep the hand in one position (index finger on fret p, one finger per fret),
+   and when a note falls outside it, move to the position that covers the most of the next few notes. */
+function fingerize(ev){let p=1;const ns=ev.filter(e=>e.k==='n');ns.forEach((e,i)=>{if(e.f===0){e.g=0;return}
+ if(e.f<p||e.f>p+3){const up=ns.slice(i,i+6).map(x=>x.f);let best=p,bs=-1e9;
+  for(let q=Math.max(1,e.f-3);q<=e.f;q++){let sc=-Math.abs(q-p)*.1;up.forEach((f,k)=>{if(f>=q&&f<=q+3)sc+=6-k});if(sc>bs){bs=sc;best=q}}p=best}
+ e.g=e.f-p+1})}
 const PC={};for(const k in CH)PC[k]=[...new Set(CH[k].map((f,i)=>(OPEN[i]+f)%12))];
 const lab=c=>c.replace(/^Bb/,'B♭');
 const M={C:[1,0],D:[1,2],E:[2,0],F:[2,1],G:[0,0],A:[3,0]};
@@ -223,6 +235,7 @@ const LV=[
  {name:'Minuet in G',sub:'Petzold · quick runs up to fret 10',bpm:92,bpb:3,ev:tab('A5 E3:.5 A0:.5 A2:.5 A3:.5 A5 E3 E3 A7 A3:.5 A5:.5 A7:.5 A9:.5 A10 E3 E3 A3 A5:.5 A3:.5 A2:.5 A0:.5 A2 A3:.5 A2:.5 A0:.5 E3:.5 E2 E3:.5 A0:.5 A2:.5 E3:.5 A0:3 A5 E3:.5 A0:.5 A2:.5 A3:.5 A5 E3 E3 A7 A3:.5 A5:.5 A7:.5 A9:.5 A10 E3 E3 A3 A5:.5 A3:.5 A2:.5 A0:.5 A2 A3:.5 A2:.5 A0:.5 E3:.5 A0 A2:.5 A0:.5 E3:.5 E2:.5 E3:3')},
  {name:'Volcano Run',sub:'Original showpiece · fast sixteenth notes, chromatic slides to fret 12',bpm:84,ev:tab('C0:.25 E0:.25 A0:.25 A3:.25 A0:.25 E0:.25 C0:.25 E0:.25 C0:.25 E0:.25 A0:.25 A3:.25 A0:.25 E0:.25 C0:.25 E0:.25 C2:.25 E1:.25 A0:.25 A5:.25 A0:.25 E1:.25 C2:.25 E1:.25 C2:.25 E1:.25 A0:.25 A5:.25 A0:.25 E1:.25 C2:.25 E1:.25 C4:.25 E4:.25 A2:.25 A5:.25 A2:.25 E4:.25 C4:.25 E4:.25 C4:.25 E4:.25 A2:.25 A5:.25 A2:.25 E4:.25 C4:.25 E4:.25 C0:.25 E0:.25 A0:.25 A3:.25 A7:.25 A3:.25 A0:.25 E0:.25 A12:2 A12:.25 A11:.25 A10:.25 A9:.25 A8:.25 A7:.25 A6:.25 A5:.25 A4:.25 A3:.25 A2:.25 A1:.25 A0:.25 E4:.25 E3:.25 E2:.25 E1:.25 E2:.25 E3:.25 E4:.25 A0:.25 A1:.25 A2:.25 A3:.25 A4:.25 A5:.25 A6:.25 A7:.25 A8:.25 A7:.25 A5:.25 A3:.25 C0:.25 A3:.25 C2:.25 A5:.25 C4:.25 A7:.25 C5:.25 A8:.25 C7:.25 A10:.25 C5:.25 A8:.25 C4:.25 A7:.25 C2:.25 A5:.25 C4:.25 E4:.25 A2:.25 A5:.25 A7:.5 A8:.5 A7:.5 A3:.5 A2:1 A12:.25 E0:.25 A10:.25 E0:.25 A8:.25 E0:.25 A7:.25 E0:.25 A5:.25 E0:.25 A3:.25 E0:.25 A2:.25 E0:.25 A0:.25 E0:.25 E1:.25 C0:.25 E3:.25 C0:.25 E5:.25 C0:.25 E6:.25 C0:.25 E8:.25 C0:.25 E6:.25 C0:.25 E5:.25 C0:.25 E3:.25 C0:.25 A0:.25 G0:.25 A2:.25 G0:.25 A3:.25 G0:.25 A5:.25 G0:.25 A7:.25 G0:.25 A5:.25 G0:.25 A3:.25 G0:.25 A2:.25 G0:.25 C4:.25 E0:.25 E4:.25 A0:.25 A2:.25 A5:.25 A7:.25 A8:.25 A7:.5 A2:.5 E4:1 A12:.25 A11:.25 A10:.25 A9:.25 A8:.25 A7:.25 A6:.25 A5:.25 A4:.25 A3:.25 A2:.25 A1:.25 A0:.25 E4:.25 E3:.25 E2:.25 C0:.25 E0:.25 A0:.25 A3:.25 A7:.25 A12:.25 A7:.25 A3:.25 A0:.25 E0:.25 C0:.25 E0:.25 A0:.25 A3:.25 A7:.25 A12:.25 A12:.25 A10:.25 A8:.25 A7:.25 A10:.25 A8:.25 A7:.25 A5:.25 A8:.25 A7:.25 A5:.25 A3:.25 A7:.25 A5:.25 A3:.25 A2:.25 C4:.25 E4:.25 A2:.25 A5:.25 A2:.25 E4:.25 C4:.25 E4:.25 E0:.5 A0:1.5 C0:.25 E0:.25 A0:.25 A12:3.25'),bg:chords(bars('Am Dm E7 Am Am Dm F E7 Am F G E7 Am Am Dm E7 Am',4,2))}
 ];
+LV.forEach(L=>fingerize(L.ev));
 const $=id=>document.getElementById(id);
 let prog={};try{prog=JSON.parse(localStorage.getItem('uke-prog')||'{}')}catch(e){}
 let cur=Math.min(+(prog.cur||0),LV.length-1),mode='tap',tempo=1,G=null,lock=null;
@@ -299,9 +312,10 @@ function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);retu
  const hg=cx.createLinearGradient(nowX-24,0,nowX+24,0);hg.addColorStop(0,'rgba(255,201,60,0)');hg.addColorStop(.5,'rgba(255,201,60,.35)');hg.addColorStop(1,'rgba(255,201,60,0)');cx.fillStyle=hg;cx.fillRect(nowX-24,0,48,H);cx.fillStyle='#ffc93c';cx.fillRect(nowX-2,top-24,4,bot-top+48);
  for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j?(j==='m'?.35:Math.max(0,1-(b-e.t)*1.5)):1;
   if(e.k==='n'){const yy=y(e.s);cx.fillStyle=SC[e.s]+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
-   cx.fillStyle=j==='m'?'#888':SC[e.s];cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
+   const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?'#888':fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();if(fcol&&e.g===0&&j!=='m'){cx.strokeStyle='#1d120a55';cx.lineWidth=2;cx.stroke()}cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
   else{cx.fillStyle='rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=j==='m'?'#888':'#ff6b4a';cx.lineWidth=3;cx.stroke();
-   cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=j==='m'?'#888':'#ff6b4a';rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20)}
+   cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=j==='m'?'#888':'#ff6b4a';rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20);
+   if(fcol&&j!=='m'){const sh=CH[e.c],fg=FING[e.c]||[];for(let i=0;i<4;i++){if(!sh[i])continue;cx.fillStyle=FC[fg[i]||1];cx.beginPath();cx.arc(x,y(i),r*.62,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*.75}px Fredoka,sans-serif`;cx.fillText(sh[i],x,y(i)+1)}}}
   cx.globalAlpha=1}
  if(G){for(const f of G.fx){const t=now-f.at;if(t>.8)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
@@ -311,13 +325,13 @@ function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);retu
 let lastNext='';
 function nextCard(ev,b){const e=ev.find(x=>!x.j&&x.t>=b-.3)||ev[0],k=e.k==='c'?e.c:'n'+e.s+e.f;if(k===lastNext)return;lastNext=k;
  $('next').innerHTML=e.k==='c'?diagram(e.c)+`<div><p>Next chord</p><h3>${lab(e.c)}</h3><p>Strum all four strings</p></div>`
-  :diagram(null,e.s,e.f)+`<div><p>Next note</p><h3>${nn(OPEN[e.s]+e.f)}</h3><p>${SN[e.s]} string, ${e.f?'fret '+e.f:'open'}</p></div>`}
+  :diagram(null,e.s,e.f,e.g)+`<div><p>Next note</p><h3>${nn(OPEN[e.s]+e.f)}</h3><p>${SN[e.s]} string, ${e.f?'fret '+e.f+' · '+FN[e.g].toLowerCase()+' finger':'open'}</p></div>`}
 
 /* ---------- chord diagrams ---------- */
-function diagram(c,ns,nf){const fr=c?CH[c]:[0,1,2,3].map(i=>i===ns?nf:-1),x=i=>16+i*20,mx=Math.max(...fr),base=mx>5?mx-3:0,y=f=>22+(f-base)*20;let s=`<svg viewBox="0 0 92 126" role="img" aria-label="${c||'note'} diagram">`;
+function diagram(c,ns,nf,ng){const fr=c?CH[c]:[0,1,2,3].map(i=>i===ns?nf:-1),fg=c?(FING[c]||[1,1,1,1]):[0,1,2,3].map(i=>i===ns?(ng||1):0),x=i=>16+i*20,mx=Math.max(...fr),base=mx>5?mx-3:0,y=f=>22+(f-base)*20;let s=`<svg viewBox="0 0 92 126" role="img" aria-label="${c||'note'} diagram">`;
  s+=base?`<text x="46" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">frets ${base+1}–${base+5}</text>`:`<rect x="14" y="20" width="64" height="5" rx="2" fill="currentColor"/>`;for(let f=1;f<=5;f++)s+=`<line x1="16" x2="76" y1="${22+f*20}" y2="${22+f*20}" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>`;
  for(let i=0;i<4;i++){s+=`<line x1="${x(i)}" x2="${x(i)}" y1="22" y2="${22+5*20}" stroke="${SC[i]}" stroke-width="2.5"/>`;const f=fr[i];
-  if(f===0)s+=`<circle cx="${x(i)}" cy="10" r="5" fill="none" stroke="${SC[i]}" stroke-width="2.5"/>`;else if(f>0)s+=`<circle cx="${x(i)}" cy="${y(f)-10}" r="7.5" fill="${SC[i]}"/>`}
+  if(f===0)s+=`<circle cx="${x(i)}" cy="10" r="5" fill="none" stroke="${SC[i]}" stroke-width="2.5"/>`;else if(f>0)s+=`<circle cx="${x(i)}" cy="${y(f)-10}" r="8.5" fill="${FC[fg[i]]}" stroke="#0003"/><text x="${x(i)}" y="${y(f)-6.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#1d120a">${fg[i]}</text>`}
  return s+'</svg>'}
 $('cl').innerHTML=Object.keys(CH).map(c=>`<button data-c="${c}">${diagram(c)}<b>${lab(c)}</b><span>${CH[c].join(' ')}</span></button>`).join('');
 $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){audio();strum(b.dataset.c,ac.currentTime+.02);buzz(8)}});
@@ -334,6 +348,8 @@ renderPath();
 /* ---------- controls ---------- */
 $('go').onclick=()=>G&&G.run?stop():start();
 $('rRetry').onclick=start;$('rNext').onclick=()=>{pick(Math.min(cur+1,LV.length-1));start()};
+let fcol=true;try{fcol=localStorage.getItem('uke-fcol')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
+$('fcol').onchange=e=>{fcol=e.target.checked;$('legend').hidden=!fcol;try{localStorage.setItem('uke-fcol',fcol?'1':'0')}catch(x){}};
 $('tempo').oninput=e=>{tempo=e.target.value/100;$('tempoV').textContent=e.target.value+'%'};
 const setMode=m=>{mode=m;$('mTap').setAttribute('aria-pressed',m==='tap');$('mMic').setAttribute('aria-pressed',m==='mic');$('pad').hidden=m==='mic';if(m==='tap')$('hHear').textContent='–'};
 $('mTap').onclick=()=>{setMode('tap');$('micNote').textContent='Tap the string buttons on time for notes, and Strum for chords.'};
