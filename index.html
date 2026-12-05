@@ -138,7 +138,8 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 1.1 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 1.2 · updates itself when you open it online</p>
+  <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
 <style>
@@ -372,7 +373,8 @@ if(!standalone){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('inst'
  $('instText').textContent=ios?'To install: tap Share, then Add to Home Screen.':'To install: open your browser menu and choose Add to Home screen or Install app.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false;$('instText').textContent='Install Strum Path on your phone to use it like an app, offline too.'});
 $('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('instBtn').hidden=true};
-try{if('serviceWorker' in navigator&&location.protocol==='https:'){
+$('upd').onclick=async()=>{$('upd').textContent='Getting the newest version…';try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()};
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const had=!!navigator.serviceWorker.controller;let reloaded=false;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   const check=()=>reg.update().catch(()=>{});

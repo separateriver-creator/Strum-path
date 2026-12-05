@@ -1,7 +1,7 @@
 // Strum Path offline cache.
 // The app page itself is fetched network-first, so a new version shows up the next time
 // the app opens online; the cached copy is only used offline.
-const VERSION = 'strum-path-v7';
+const VERSION = 'strum-path-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   const isPage = req.mode === 'navigate' || (url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname));
   if (isPage) {
     // Network first: always try for the newest app, fall back to the saved copy offline.
-    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => save(req, res)).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+    // A navigation request can't be re-sent with extra options, so fetch its URL instead.
+    e.respondWith(fetch(url.href, { cache: 'no-store', credentials: 'same-origin' }).then(res => save(req, res)).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   // Icons, fonts and other files: saved copy first, refreshed in the background.
