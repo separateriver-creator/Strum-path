@@ -140,7 +140,7 @@ body.imm #play .hero{display:none}
 <section id="play" class="view">
   <div class="imbar"><button id="imX" aria-label="Leave the song">✕</button><div class="t" id="imName"></div><div class="st"><span>Score<b id="iScore">0</b></span><span>Combo<b id="iCombo">0</b></span><span hidden>Hearing<b id="iHear">–</b></span><span>Accuracy<b id="iAcc">–</b></span></div></div>
   <div class="hero" id="hero"></div>
-  <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p></div><button id="lvBtn">Levels</button></div>
+  <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p><span id="lvDif"></span></div><button id="lvBtn">Levels</button></div>
   <div class="hud" aria-live="polite">
     <div>Score<b id="hScore">0</b></div><div>Combo<b id="hCombo">0</b></div><div>Accuracy<b id="hAcc">–</b></div><div hidden>Hearing<b id="hHear">–</b></div>
   </div>
@@ -183,7 +183,11 @@ body.imm #play .hero{display:none}
 .path button{width:100%;text-align:start;display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:68px;font-weight:600}
 .path button[aria-current=true]{border-color:var(--coral)}
 .path .pic{flex:none;position:relative;width:78px;height:52px;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0003}.path .pic svg{display:block;width:100%;height:100%}
-.path .pic i{position:absolute;left:4px;bottom:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000a;color:#fff;font:600 12px/20px Fredoka,sans-serif;font-style:normal;text-align:center}
+.dif{font-style:normal;color:#fff;font:600 13px/22px Fredoka,sans-serif;padding:0 7px;border-radius:11px;box-shadow:0 1px 3px #0005;white-space:nowrap}.dif small{font-size:10px;opacity:.85}
+.dif.e{background:#1f9d55}.dif.m{background:#d98b00}.dif.h{background:#e8590c}.dif.x{background:#d6303a}
+.path .pic .dif{position:absolute;left:4px;bottom:4px}
+.lvhead .dif{display:inline-block;margin:6px 0 0}
+.path .pic i.old{text-align:center}
 .path .t{display:block;font-weight:800}.path .s{display:block;font-size:13px;color:var(--mute)}
 .path button>span:nth-child(2){flex:1;min-width:0}
 .path .stars{flex:none;margin-inline-start:auto;color:var(--sun);font-size:15px;white-space:nowrap;letter-spacing:1px}
@@ -193,7 +197,7 @@ body.imm #play .hero{display:none}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.6 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.7 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -289,6 +293,10 @@ const LV=[
  {name:'Beethoven: Symphony No. 5',sub:'The famous opening, then the motif developed (arranged)',bpm:108,bpb:2,ev:tab('R:.5 G0:.5 G0:.5 G0:.5 C3:4 R:.5 E1:.5 E1:.5 E1:.5 C2:4 R:.5 G0:.5 G0:.5 G0:.5 C3:2 R:.5 E4:.5 E4:.5 E4:.5 G0:2 R:.5 A6:.5 A6:.5 A6:.5 A3:2 R:.5 A5:.5 A5:.5 A5:.5 A2:2 R:.5 A3:.5 A3:.5 A3:.5 E4:2 R:.5 A1:.5 A1:.5 A1:.5 E3:2 E4:.5 E4:.5 E4:.5 E3:.5 E1:.5 E1:.5 E1:.5 C3:.5 C2:.5 C2:.5 C2:.5 C0:.5 G0:.5 G0:.5 G0:.5 C3:.5 R:.5 E1:.5 E1:.5 E1:.5 C2:2 R:.5 G0:.5 G0:.5 G0:.5 C3:2 R:.5 E1:.5 E1:.5 E1:.5 C2:2 R:.5 A3:.5 A3:.5 A3:.5 C0:4')},
  {name:'Beethoven: Symphony No. 9',sub:'Ode to Joy as Beethoven wrote it, with the early entry, in F',bpm:104,ev:tab('A0 A0 A1 A3 A3 A1 A0 E3 E1 E1 E3 A0 A0:1.5 E3:.5 E3:2 A0 A0 A1 A3 A3 A1 A0 E3 E1 E1 E3 A0 E3:1.5 E1:.5 E1:2 E3 E3 A0 E1 E3 A0:.5 A1:.5 A0 E1 E3 A0:.5 A1:.5 A0 E3 E1 E3 C0 A0:2 A0 A1 A3 A3 A1 A0 E3 E1 E1 E3 A0 E3:1.5 E1:.5 E1:2'),bg:chords(bars('F C F C F C F F C F C C F C F F',4,2))}
 ];
+/* Difficulty 1-10, in Path order */
+const DIF=[1,1,2,2,3,4,3,5,6,3,6,7,6,8,10,5,6,4];
+const band=d=>d<=3?'e':d<=6?'m':d<=8?'h':'x';
+const difChip=i=>`<i class="dif ${band(DIF[i])}" aria-label="Difficulty ${DIF[i]} out of 10">${DIF[i]}<small>/10</small></i>`;
 LV.forEach(L=>fingerize(L.ev));
 const $=id=>document.getElementById(id);
 let prog={};try{prog=JSON.parse(localStorage.getItem('uke-prog')||'{}')}catch(e){}
@@ -437,8 +445,8 @@ $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){
 
 /* ---------- path ---------- */
 function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const s=prog['s'+i]||0;tot+=s;if(s)done++;
- return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="pic">${art(i)}<i>${i+1}</i></span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
- $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('hero').innerHTML=art(cur);lastNext=''}
+ return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="pic">${art(i)}${difChip(i)}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
+ $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 $('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play';enterImm();play()}});
 $('lvBtn').onclick=()=>{location.hash='#learn'};
