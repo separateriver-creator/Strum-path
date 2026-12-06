@@ -122,20 +122,24 @@ body.imm #play .pad{margin:0}
 @media (orientation:landscape) and (max-height:520px){body.imm #play{display:flex}body.imm #play .hw{height:auto}}
 .mban{position:absolute;left:10px;right:10px;bottom:14px;z-index:2;background:#000c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;text-align:center}
 
+.hero{border-radius:20px;overflow:hidden;aspect-ratio:3/2;max-height:46dvh;width:100%;margin:2px 0 14px;box-shadow:0 14px 30px -18px #000}.hero svg{display:block;width:100%;height:100%}
+body:not(.imm) #play .hw,body:not(.imm) #play .hud,body:not(.imm) #play .next{display:none}
+body.imm #play .hero{display:none}
+.rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 .next{margin-top:10px;background:var(--card);border-radius:16px;padding:10px 14px;display:flex;gap:14px;align-items:center}
 .next svg{width:70px;height:96px;flex:none}
 .next h3{font-size:26px}.next p{margin:2px 0 0;color:var(--mute);font-size:13px}
 /* landscape phone: highway takes the screen, pad sits beside it */
 @media (orientation:landscape) and (max-height:520px){
- .top{display:none}.lvhead,.hud{display:none}
- #play{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;max-width:none;padding-top:max(10px,env(safe-area-inset-top))}
- #play .hw{height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom) - 24px);grid-row:span 5}
- .row2{flex-wrap:wrap;margin-top:0}#go{flex-basis:100%;height:46px}
- .next,.note,details.set{display:none}}
+ .top{display:none}
+ body:not(.imm) #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-content:start;max-width:none;padding-top:max(10px,env(safe-area-inset-top))}
+ body:not(.imm) #play .hero{grid-row:span 6;max-height:none;height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom) - 28px);aspect-ratio:auto;margin:0}
+ .row2{margin-top:0}.legend,.note,details.set{display:none}}
 </style>
 <main>
 <section id="play" class="view">
   <div class="imbar"><button id="imX" aria-label="Leave the song">✕</button><div class="t" id="imName"></div><div class="st"><span>Score<b id="iScore">0</b></span><span>Combo<b id="iCombo">0</b></span><span hidden>Hearing<b id="iHear">–</b></span><span>Accuracy<b id="iAcc">–</b></span></div></div>
+  <div class="hero" id="hero"></div>
   <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p></div><button id="lvBtn">Levels</button></div>
   <div class="hud" aria-live="polite">
     <div>Score<b id="hScore">0</b></div><div>Combo<b id="hCombo">0</b></div><div>Accuracy<b id="hAcc">–</b></div><div hidden>Hearing<b id="hHear">–</b></div>
@@ -147,7 +151,7 @@ body.imm #play .pad{margin:0}
       <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
         <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
         <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
-      <h2 id="rTitle">Nice playing!</h2><p class="song" id="rSong"></p>
+      <div class="rpic" id="rPic"></div><h2 id="rTitle">Nice playing!</h2><p class="song" id="rSong"></p>
       <div class="stars3" id="rStars"></div>
       <p class="medal" id="rMedal"></p>
       <div class="big" id="rAcc">0%</div><div class="lab">accuracy</div>
@@ -178,16 +182,18 @@ body.imm #play .pad{margin:0}
 .path{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .path button{width:100%;text-align:start;display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:68px;font-weight:600}
 .path button[aria-current=true]{border-color:var(--coral)}
-.path .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font:600 17px Fredoka,sans-serif}
+.path .pic{flex:none;position:relative;width:78px;height:52px;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0003}.path .pic svg{display:block;width:100%;height:100%}
+.path .pic i{position:absolute;left:4px;bottom:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000a;color:#fff;font:600 12px/20px Fredoka,sans-serif;font-style:normal;text-align:center}
 .path .t{display:block;font-weight:800}.path .s{display:block;font-size:13px;color:var(--mute)}
-.path .stars{margin-inline-start:auto;color:var(--sun);font-size:15px;white-space:nowrap;letter-spacing:1px}
+.path button>span:nth-child(2){flex:1;min-width:0}
+.path .stars{flex:none;margin-inline-start:auto;color:var(--sun);font-size:15px;white-space:nowrap;letter-spacing:1px}
 .path .stars i{color:var(--line);font-style:normal}.path .stars .gd{color:#f2b200}.path .stars .sv{color:light-dark(#9aa6ad,#c3ccd2)}
 </style>
 <section id="learn" class="view" hidden>
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.5 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.6 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -339,7 +345,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  const ob=prog['s'+cur]||0,og=!!prog['g'+cur],better=st>ob||(st===ob&&gold&&!og);if(better){prog['s'+cur]=st;prog['g'+cur]=gold}save();renderPath();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
- $('rSong').textContent=LV[cur].name;
+ $('rSong').textContent=LV[cur].name;$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML=[0,1,2].map(i=>`<svg class="star ${i<st?kind:'empty'}" style="--d:${.15+i*.28}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
  $('rStars').setAttribute('aria-label',`${st} ${kind} star${st>1?'s':''} out of 3`);$('rStars').setAttribute('role','img');
  $('rMedal').className='medal '+kind;const pl=st>1?'s':'';$('rMedal').textContent=gold?`Gold star${pl}: you didn’t miss a single note!`:`Silver star${pl}. Miss nothing to make ${st>1?'them':'it'} gold (${miss} missed).`;
@@ -385,12 +391,40 @@ function paint(){
  if(G){for(const f of G.fx){const t=now-f.at;if(t>.8)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
   cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
- else{cx.fillStyle='#0007';rr(W/2-110,H/2-24,220,48,24);cx.fill();cx.fillStyle='#fff';cx.font='600 18px Fredoka,sans-serif';cx.fillText('Press Start to play',W/2,H/2+1)}
+ 
  nextCard(ev,b)}
 let lastNext='';
 function nextCard(ev,b){const e=ev.find(x=>!x.j&&x.t>=b-.3)||ev[0],k=e.k==='c'?e.c:'n'+e.s+e.f;if(k===lastNext)return;lastNext=k;
  $('next').innerHTML=e.k==='c'?diagram(e.c)+`<div><p>Next chord</p><h3>${lab(e.c)}</h3><p>Strum all four strings</p></div>`
   :diagram(null,e.s,e.f,e.g)+`<div><p>Next note</p><h3>${nn(OPEN[e.s]+e.f)}</h3><p>${SN[e.s]} string, ${e.f?'fret '+e.f+' · '+FN[e.g].toLowerCase()+' finger':'open'}</p></div>`}
+
+/* ---------- song pictures: one small illustrated scene per song (original SVG) ---------- */
+const spark=(x,y,r,c)=>`<path d="M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}Z" fill="${c}"/>`;
+const note8=(x,y,c)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" transform="rotate(-20 ${x} ${y})" fill="${c}"/><path d="M${x+3.6} ${y-1}V${y-15}l6 3" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+const burst=(x,y,r,c)=>Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<line x1="${x+Math.cos(a)*r*.3}" y1="${y+Math.sin(a)*r*.3}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`}).join('')+`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`;
+const ARTS=[
+ {alt:'Four glowing strings and a pick',bg:['#11586a','#06262e'],d:()=>[22,34,46,58].map((y,k)=>`<line x1="0" x2="120" y1="${y}" y2="${y}" stroke="${['#b7a8ff','#4fd1c5','#ff6b4a','#ffc93c'][k]}" stroke-width="2.6"/>`).join('')+`<circle cx="90" cy="40" r="22" fill="#ffffff10"/><path d="M80 28q12-7 22 1q-1 15-11 26q-11-12-11-27z" fill="#ff6b4a"/>`},
+ {alt:'A wooden fretboard with three finger dots',bg:['#80502a','#3d2414'],d:()=>[22,50,76,98].map(x=>`<rect x="${x}" y="0" width="3" height="80" fill="#d8d2c6"/>`).join('')+[16,32,48,64].map(y=>`<line x1="0" x2="120" y1="${y}" y2="${y}" stroke="#efe4d0" stroke-width="1.4" opacity=".8"/>`).join('')+`<circle cx="36" cy="32" r="6.5" fill="#f2b200"/><circle cx="63" cy="48" r="6.5" fill="#d46bf5"/><circle cx="87" cy="16" r="6.5" fill="#3f9ff5"/><circle cx="63" cy="73" r="2.5" fill="#f4ecdc"/>`},
+ {alt:'A big star and a crescent moon in the night sky',bg:['#0b1d3a','#2b3a7a'],d:()=>`<path d="M96 7a13 13 0 1 0 7 24a11 11 0 1 1-7-24z" fill="#fff3c4"/>`+spark(42,36,17,'#ffd54a')+spark(16,14,4,'#fff')+spark(70,12,3,'#fff')+spark(108,46,3.5,'#fff')+spark(78,34,2.5,'#fff')+spark(24,60,2.5,'#fff')+`<path d="M0 70Q30 60 60 68T120 63V80H0Z" fill="#081429"/>`},
+ {alt:'Two chord cards, C and A minor',bg:['#ffe1cc','#ff9b73'],d:()=>`<rect x="14" y="14" width="40" height="52" rx="8" fill="#00000018" transform="translate(2 3)"/><rect x="14" y="14" width="40" height="52" rx="8" fill="#fff"/><text x="34" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#0e4a5a">C</text><rect x="66" y="14" width="40" height="52" rx="8" fill="#00000018" transform="translate(2 3)"/><rect x="66" y="14" width="40" height="52" rx="8" fill="#fff"/><text x="86" y="47" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#d9480f">Am</text>`},
+ {alt:'Four bright bars like a music equaliser',bg:['#2b1055','#6a4fd1'],d:()=>[[16,40,'#ff6b4a'],[40,56,'#ffc93c'],[64,30,'#4fd1c5'],[88,48,'#f062c0']].map(([x,h,c])=>`<rect x="${x}" y="${70-h}" width="16" height="${h}" rx="4" fill="${c}"/><rect x="${x}" y="${70-h}" width="16" height="5" rx="2.5" fill="#fff" opacity=".35"/>`).join('')+`<rect x="8" y="71" width="104" height="2" fill="#ffffff55"/>`},
+ {alt:'A golden trumpet with music notes',bg:['#1d2b6b','#3c55c9'],d:()=>`<rect x="20" y="36" width="52" height="8" rx="3" fill="#f5b800"/><path d="M70 34L104 20V60L70 46Z" fill="#ffcf3d"/><ellipse cx="104" cy="40" rx="3" ry="20" fill="#e0a100"/>${[34,44,54].map(x=>`<rect x="${x}" y="26" width="5" height="11" rx="1.5" fill="#e0a100"/>`).join('')}<circle cx="18" cy="40" r="4" fill="#e0a100"/>`+note8(30,20,'#fff')+note8(84,72,'#ffffffcc')+note8(56,70,'#fff')},
+ {alt:'Sunrise over gentle hills',bg:['#ffe2a8','#ff8c5a'],d:()=>`<circle cx="60" cy="54" r="20" fill="#fff4d6"/><circle cx="60" cy="54" r="27" fill="#fff4d6" opacity=".25"/><path d="M0 60Q25 46 55 58T120 52V80H0Z" fill="#6f9a5c"/><path d="M0 70Q40 58 80 70T120 66V80H0Z" fill="#3f6b45"/>`},
+ {alt:'Piano keys and a bowler hat under a spotlight',bg:['#3a2412','#160c06'],d:()=>`<path d="M44 0H76L104 52H16Z" fill="#ffffff14"/><ellipse cx="60" cy="38" rx="22" ry="4" fill="#111"/><path d="M46 38Q46 20 60 20T74 38Z" fill="#1a1a1a"/><rect x="46" y="33" width="28" height="3" fill="#7a1f1f"/>`+Array.from({length:10},(_,k)=>`<rect x="${k*12}" y="52" width="11.4" height="28" fill="#f4efe6"/>`).join('')+[1,2,4,5,6,8,9].map(k=>`<rect x="${k*12-3.5}" y="52" width="7" height="16" fill="#111"/>`).join('')},
+ {alt:'A city skyline at night under the moon',bg:['#140c2e','#4b2370'],d:()=>`<circle cx="92" cy="18" r="10" fill="#ffe9a8"/><circle cx="92" cy="18" r="16" fill="#ffe9a8" opacity=".15"/>`+[[4,40,18],[22,28,14],[36,46,16],[52,22,12],[64,36,18],[82,50,14],[96,30,20]].map(([x,h,w])=>`<rect x="${x}" y="${80-h-10}" width="${w}" height="${h+10}" fill="#0b0718"/>`).join('')+[[26,46],[30,56],[40,40],[56,62],[68,50],[72,60],[100,48],[104,58],[8,44]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#ffd54a"/>`).join('')},
+ {alt:'A bright sunburst',bg:['#fff4cc','#ffc94d'],d:()=>Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,b=a+Math.PI/12;return `<path d="M60 44L${60+Math.cos(a)*90} ${44+Math.sin(a)*90}L${60+Math.cos(b)*90} ${44+Math.sin(b)*90}Z" fill="#ffffff" opacity="${k%2?.35:.6}"/>`}).join('')+`<circle cx="60" cy="44" r="16" fill="#fff"/><circle cx="60" cy="44" r="21" fill="none" stroke="#f2b200" stroke-width="2.5"/>`},
+ {alt:'A castle tower on green hills',bg:['#cfe9f2','#eef7e6'],d:()=>`<circle cx="24" cy="18" r="7" fill="#ffe28a"/><rect x="78" y="22" width="16" height="36" fill="#8b8f98"/>${[78,84,90].map(x=>`<rect x="${x}" y="17" width="4" height="6" fill="#8b8f98"/>`).join('')}<rect x="84" y="36" width="4" height="7" rx="2" fill="#3b3f48"/><path d="M86 17V6" stroke="#555" stroke-width="1.2"/><path d="M86 6L95 9L86 12Z" fill="#ff6b4a"/><path d="M0 58Q30 44 64 56T120 52V80H0Z" fill="#7bbf6a"/><path d="M0 70Q36 60 70 70T120 66V80H0Z" fill="#4f9a4f"/>`},
+ {alt:'A palm tree on a little island in the sea',bg:['#8fdcf2','#1fa3c4'],d:()=>`<circle cx="98" cy="16" r="8" fill="#ffe066"/><ellipse cx="54" cy="66" rx="36" ry="8" fill="#f3d39a"/><path d="M54 64Q50 44 58 26" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/>`+[[-1,-.2],[1,-.3],[-.7,.5],[.8,.6],[0,-1]].map(([dx,dy])=>`<path d="M58 26q${dx*12} ${dy*12-6} ${dx*24} ${dy*14+4}q${-dx*10} ${-2} ${-dx*24} ${-dy*14-4}z" fill="#2f9e5a"/>`).join('')+`<path d="M0 74q10-3 20 0t20 0 20 0 20 0 20 0 20 0" stroke="#ffffff88" stroke-width="1.5" fill="none"/>`},
+ {alt:'A big orange sun setting over the water',bg:['#3b1d5e','#ff7a59'],d:()=>`<circle cx="60" cy="50" r="22" fill="#ffb347"/><rect x="0" y="52" width="120" height="28" fill="#2b1446"/>`+[56,61,66,71].map((y,k)=>`<rect x="${42-k*3}" y="${y}" width="${36+k*6}" height="2" rx="1" fill="#ffb347" opacity="${.8-k*.15}"/>`).join('')},
+ {alt:'A golden chandelier inside an ornate frame',bg:['#13474c','#082426'],d:()=>`<rect x="14" y="8" width="92" height="64" rx="8" fill="none" stroke="#d9b45a" stroke-width="2"/><rect x="19" y="13" width="82" height="54" rx="5" fill="none" stroke="#d9b45a" stroke-width=".8" opacity=".6"/><path d="M60 13V28" stroke="#d9b45a" stroke-width="2"/><path d="M34 36Q60 56 86 36" fill="none" stroke="#d9b45a" stroke-width="2.5"/><path d="M44 40Q60 50 76 40" fill="none" stroke="#d9b45a" stroke-width="1.5"/>`+[34,47,60,73,86].map((x,k)=>{const y=[36,43,46,43,36][k];return `<rect x="${x-1.5}" y="${y-8}" width="3" height="8" fill="#f4ecdc"/><ellipse cx="${x}" cy="${y-11}" rx="1.8" ry="3" fill="#ffd54a"/><circle cx="${x}" cy="${y+4}" r="1.6" fill="#bfe8ff"/>`}).join('')},
+ {alt:'An erupting volcano with glowing lava',bg:['#2a0b0b','#a3341c'],d:()=>`<circle cx="36" cy="14" r="7" fill="#6b5b5b" opacity=".7"/><circle cx="48" cy="9" r="9" fill="#7a6a6a" opacity=".6"/><circle cx="62" cy="12" r="7" fill="#6b5b5b" opacity=".7"/><path d="M8 80L48 30H72L112 80Z" fill="#2a1712"/><ellipse cx="60" cy="31" rx="12" ry="3" fill="#ff7a1a"/><path d="M56 31Q52 46 46 60Q54 50 58 40Z" fill="#ff7a1a"/><path d="M64 31Q70 48 78 70Q70 54 62 40Z" fill="#ffb020"/>`+[[52,18,2.5],[68,14,2],[60,6,2.2],[44,24,1.6],[76,22,1.8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb020"/>`).join('')},
+ {alt:'A gum tree beside a billabong under an outback sky',bg:['#ffbf73','#f46d43'],d:()=>`<circle cx="96" cy="18" r="9" fill="#fff1c9"/><path d="M0 60Q40 54 80 60T120 58V80H0Z" fill="#a8461f"/><ellipse cx="78" cy="68" rx="24" ry="5" fill="#3f9ff5"/><ellipse cx="78" cy="67" rx="16" ry="2" fill="#bfe3ff" opacity=".6"/><path d="M34 62Q32 46 36 34M36 44Q44 36 50 34M35 40Q28 32 22 30" stroke="#efe6da" stroke-width="3.5" fill="none" stroke-linecap="round"/>`+[[22,28,9],[36,24,11],[50,30,9],[30,18,8],[44,18,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#4f7a4f"/>`).join('')},
+ {alt:'A lightning bolt over storm clouds, with the da-da-da-dum rhythm',bg:['#1a1d2b','#3a3f5c'],d:()=>`<ellipse cx="38" cy="18" rx="22" ry="9" fill="#555c78"/><ellipse cx="62" cy="14" rx="20" ry="10" fill="#626a88"/><ellipse cx="84" cy="20" rx="20" ry="8" fill="#555c78"/><path d="M62 22L48 46H58L50 66L74 38H63L70 22Z" fill="#ffd54a"/><circle cx="30" cy="70" r="3.4" fill="#fff"/><circle cx="42" cy="70" r="3.4" fill="#fff"/><circle cx="54" cy="70" r="3.4" fill="#fff"/><rect x="64" y="67" width="28" height="6" rx="3" fill="#fff"/>`},
+ {alt:'Fireworks bursting in a night sky',bg:['#0d1240','#2a1f6b'],d:()=>burst(34,28,18,'#ffd54a')+burst(82,22,14,'#f062c0')+burst(70,54,12,'#4fd1c5')+burst(22,62,9,'#ff6b4a')+spark(104,52,2.5,'#fff')+spark(56,10,2,'#fff')}
+];
+let artN=0;
+function art(i){const A=ARTS[i%ARTS.length],id='ag'+(artN++);
+ return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${A.alt}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.bg[0]}"/><stop offset="1" stop-color="${A.bg[1]}"/></linearGradient></defs><rect width="120" height="80" fill="url(#${id})"/>${A.d()}</svg>`}
 
 /* ---------- chord diagrams ---------- */
 function diagram(c,ns,nf,ng){const fr=c?CH[c]:[0,1,2,3].map(i=>i===ns?nf:-1),fg=c?(FING[c]||[1,1,1,1]):[0,1,2,3].map(i=>i===ns?(ng||1):0),x=i=>16+i*20,mx=Math.max(...fr),base=mx>5?mx-3:0,y=f=>22+(f-base)*20;let s=`<svg viewBox="0 0 92 126" role="img" aria-label="${c||'note'} diagram">`;
@@ -403,8 +437,8 @@ $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){
 
 /* ---------- path ---------- */
 function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const s=prog['s'+i]||0;tot+=s;if(s)done++;
- return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
- $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;lastNext=''}
+ return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="pic">${art(i)}<i>${i+1}</i></span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
+ $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('hero').innerHTML=art(cur);lastNext=''}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 $('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play';enterImm();play()}});
 $('lvBtn').onclick=()=>{location.hash='#learn'};
