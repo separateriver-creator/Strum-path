@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .medal{margin:4px 0 0;font-weight:800}.medal.gold{color:#ffd54a}.medal.silver{color:#d9e1e5}
 .res .big{font:600 clamp(48px,14vw,64px)/1 Fredoka,sans-serif;margin-top:16px}
 .res .lab{color:#e7cdb6;font-size:14px;font-weight:700}
-.rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 8px}
+.rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0 8px}
 .rstats div{background:#ffffff12;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;color:#e7cdb6}
 .rstats b{display:block;font:600 22px Fredoka,sans-serif;color:#fff}
 .res .nb{display:inline-block;margin:8px 0 0;background:var(--coral);color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
@@ -151,9 +151,9 @@ body.imm #play .pad{margin:0}
       <div class="stars3" id="rStars"></div>
       <p class="medal" id="rMedal"></p>
       <div class="big" id="rAcc">0%</div><div class="lab">accuracy</div>
-      <div class="rstats"><div>Perfect<b id="rP">0</b></div><div>Good<b id="rG">0</b></div><div>Missed<b id="rM">0</b></div><div>Best combo<b id="rC">0</b></div></div>
+      <div class="rstats"><div>Correct<b id="rOK">0</b></div><div>Missed<b id="rM">0</b></div><div>Best combo<b id="rC">0</b></div></div>
       <p class="nb" id="rBest" hidden>New best!</p>
-      <p class="rule">3 stars at 90% or more · 2 stars at 60% or more · gold if you miss nothing</p>
+      <p class="rule">Accuracy = correct notes out of all notes · 3 stars at 90% or more · 2 stars at 60% or more · gold if you miss nothing</p>
       <div class="row"><button id="rExit">Done</button><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div>
     </div></div>
   </div>
@@ -187,7 +187,7 @@ body.imm #play .pad{margin:0}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.4 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.5 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -326,8 +326,10 @@ const tOf=e=>G.t0+e.t*G.spb;
 const win=e=>mode==='mic'?Math.min(.45,Math.max(.22,e.d*G.spb*.8)):.2;
 let lastHear='';
 function setHear(t){if(t===lastHear)return;lastHear=t;$('hHear').textContent=$('iHear').textContent=t}
+const OKC='#34d27b';
 function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:ac.currentTime,s:e.k==='n'?e.s:-1});hud()}
-function acc(){const c=G.cnt,n=c.p+c.g+c.m;return n?(c.p+c.g*.6)/n:null}
+/* Accuracy counts only correct notes against missed ones; timing (perfect or good) doesn't change it. */
+function acc(){const c=G.cnt,ok=c.p+c.g,n=ok+c.m;return n?ok/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
 function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
 function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.085?'p':'g')}
@@ -341,7 +343,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  $('rStars').innerHTML=[0,1,2].map(i=>`<svg class="star ${i<st?kind:'empty'}" style="--d:${.15+i*.28}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
  $('rStars').setAttribute('aria-label',`${st} ${kind} star${st>1?'s':''} out of 3`);$('rStars').setAttribute('role','img');
  $('rMedal').className='medal '+kind;const pl=st>1?'s':'';$('rMedal').textContent=gold?`Gold star${pl}: you didn’t miss a single note!`:`Silver star${pl}. Miss nothing to make ${st>1?'them':'it'} gold (${miss} missed).`;
- $('rAcc').textContent=Math.round(a*100)+'%';$('rP').textContent=G.cnt.p;$('rG').textContent=G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
+ $('rAcc').textContent=Math.round(a*100)+'%';$('rOK').textContent=G.cnt.p+G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
  $('rBest').hidden=!better;
  $('rNext').hidden=cur>=LV.length-1;$('res').hidden=false;$('go').textContent='Start'}
 function tick(){if(!G||!G.run)return;const now=ac.currentTime,sp=G.spb;
@@ -373,12 +375,12 @@ function paint(){
  cx.textAlign='center';cx.textBaseline='middle';
  for(let s=0;s<4;s++){cx.fillStyle=SC[s];cx.globalAlpha=.55;cx.fillRect(0,y(s)-1.5,W,3);cx.globalAlpha=1;cx.fillStyle='#0008';rr(6,y(s)-14,28,28,8);cx.fill();cx.fillStyle=SC[s];cx.font='600 15px Fredoka,sans-serif';cx.fillText(SN[s],20,y(s)+1)}
  const hg=cx.createLinearGradient(nowX-24,0,nowX+24,0);hg.addColorStop(0,'rgba(255,201,60,0)');hg.addColorStop(.5,'rgba(255,201,60,.35)');hg.addColorStop(1,'rgba(255,201,60,0)');cx.fillStyle=hg;cx.fillRect(nowX-24,0,48,H);cx.fillStyle='#ffc93c';cx.fillRect(nowX-2,top-24,4,bot-top+48);
- for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j?(j==='m'?.35:Math.max(0,1-(b-e.t)*1.5)):1;
+ for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j==='m'?.35:1;
   if(e.k==='n'){const yy=y(e.s);cx.fillStyle=SC[e.s]+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
-   const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?'#c0392b':fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
-  else{cx.fillStyle='rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=j==='m'?'#c0392b':'#ff6b4a';cx.lineWidth=3;cx.stroke();
-   cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=j==='m'?'#c0392b':'#ff6b4a';rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20);
-   if(fcol&&j!=='m'){const sh=CH[e.c],fg=FING[e.c]||[];for(let i=0;i<4;i++){if(!sh[i])continue;cx.fillStyle=FC[fg[i]||1];cx.beginPath();cx.arc(x,y(i),r*.62,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*.75}px Fredoka,sans-serif`;cx.fillText(sh[i],x,y(i)+1)}}}
+   const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?'#c0392b':j?OKC:fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
+  else{const cc=j==='m'?'#c0392b':j?OKC:'#ff6b4a';cx.fillStyle=j&&j!=='m'?'rgba(52,210,123,.25)':'rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=cc;cx.lineWidth=3;cx.stroke();
+   cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=cc;rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20);
+   if(fcol&&!j){const sh=CH[e.c],fg=FING[e.c]||[];for(let i=0;i<4;i++){if(!sh[i])continue;cx.fillStyle=FC[fg[i]||1];cx.beginPath();cx.arc(x,y(i),r*.62,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*.75}px Fredoka,sans-serif`;cx.fillText(sh[i],x,y(i)+1)}}}
   cx.globalAlpha=1}
  if(G){for(const f of G.fx){const t=now-f.at;if(t>.8)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
