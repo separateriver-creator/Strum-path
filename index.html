@@ -94,8 +94,8 @@ body.imm #play .imbar{display:flex;align-items:center;gap:10px}
 .imbar button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:20px;font-weight:700}
 .imbar .t{flex:1;font:600 18px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .imbar .st{display:flex;gap:6px;font-size:12px;font-weight:800;color:#f1dfcf}
-.imbar .st span{background:#ffffff14;border-radius:10px;padding:4px 10px;text-align:center;min-width:58px}
-.imbar .st b{display:block;font:600 17px Fredoka,sans-serif;color:#fff}
+.imbar .st span{background:#ffffff14;border-radius:10px;padding:4px 6px;text-align:center;width:68px}
+.imbar .st b{display:block;font:600 17px Fredoka,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.imm #play .hw{flex:1;height:auto;min-height:0;border-radius:16px;box-shadow:none}
 body.imm #play .pad{margin:0}
 @media(max-width:430px){.imbar .st span:last-child{display:none}}
@@ -156,7 +156,7 @@ body.imm #play .pad{margin:0}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.1 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.2 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -293,6 +293,8 @@ function start(){audio();$('res').hidden=true;const L=LV[cur],spb=60/(L.bpm*temp
 function stop(){G=null;$('go').textContent='Start';hud();wake(false)}
 const tOf=e=>G.t0+e.t*G.spb;
 const win=e=>mode==='mic'?Math.min(.45,Math.max(.22,e.d*G.spb*.8)):.2;
+let lastHear='';
+function setHear(t){if(t===lastHear)return;lastHear=t;$('hHear').textContent=$('iHear').textContent=t}
 function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:ac.currentTime,s:e.k==='n'?e.s:-1});hud()}
 function acc(){const c=G.cnt,n=c.p+c.g+c.m;return n?(c.p+c.g*.6)/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
@@ -307,7 +309,7 @@ function tick(){if(!G||!G.run)return;const now=ac.currentTime,sp=G.spb;
  while(G.t0+G.nc*sp<now+.12&&G.nc<=G.len){if($('metro').checked||G.nc<0)click(G.t0+G.nc*sp,((G.nc%G.bpb)+G.bpb)%G.bpb===0);G.nc++}
  for(const e of G.bg){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked)strum(e.c,tOf(e),.1)}}
  for(const e of G.ev){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked){e.k==='n'?pluck(OPEN[e.s]+e.f,tOf(e)):strum(e.c,tOf(e))}}}
- if(mode==='mic'&&an){const h=hear();$('hHear').textContent=$('iHear').textContent=h?(h.f&&h.ch[(Math.round(h.m)%12+12)%12]>.35?nn(h.m):h.best):'–';
+ if(mode==='mic'&&an&&(tick.f=!tick.f)){const h=hear();setHear(h?(h.f&&h.ch[(Math.round(h.m)%12+12)%12]>.35?nn(h.m):h.best):'–');
   if(h)for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-.15>now)break;if(now>t+win(e))continue;if(lastOn<t-.15)continue;
    const ok=e.k==='n'?(h.f&&Math.round(h.m)%12===(OPEN[e.s]+e.f)%12):cscore(h.ch,e.c)>=.55||h.best===e.c;
    if(ok){judge(e,Math.abs(lastOn-t)<.12?'p':'g');break}}}
@@ -316,11 +318,14 @@ function tick(){if(!G||!G.run)return;const now=ac.currentTime,sp=G.spb;
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
-const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+/* Resizing a canvas wipes it, so only resize when the pixel size really changes, and repaint straight away. */
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),pw=Math.round(r.width*d),ph=Math.round(r.height*d);W=r.width;H=r.height;
+ if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;cx.setTransform(d,0,0,d,0,0);if(W&&!$('play').hidden)paint()}};
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
 const geo=(md=1)=>{const top=48,bot=H-26,gap=(bot-top)/3,r=Math.min(document.body.classList.contains('imm')?25:20,gap*.36);return {top,bot,gap,r,nowX:Math.max(62,W*.18),ppb:Math.max(48,Math.min(120,W/7),(2*r+8)/md)}};
-function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);return}
+function draw(){tick();if(W&&!$('play').hidden)paint();requestAnimationFrame(draw)}
+function paint(){
  const L=G?G.L:LV[cur],ev=G?G.ev:L.ev,spb=G?G.spb:60/(L.bpm*tempo),bpb=L.bpb||4,now=ac?ac.currentTime:0,b=G?(now-G.t0)/spb:-1.5;
  if(!L.md)L.md=Math.min(...L.ev.map(e=>e.d));const {top,bot,gap,nowX,ppb,r}=geo(L.md),y=s=>top+(3-s)*gap;
  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3d2414');g.addColorStop(.5,'#5a3519');g.addColorStop(1,'#331e10');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -340,7 +345,7 @@ function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);retu
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
   cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
  else{cx.fillStyle='#0007';rr(W/2-110,H/2-24,220,48,24);cx.fill();cx.fillStyle='#fff';cx.font='600 18px Fredoka,sans-serif';cx.fillText('Press Start to play',W/2,H/2+1)}
- nextCard(ev,b);requestAnimationFrame(draw)}
+ nextCard(ev,b)}
 let lastNext='';
 function nextCard(ev,b){const e=ev.find(x=>!x.j&&x.t>=b-.3)||ev[0],k=e.k==='c'?e.c:'n'+e.s+e.f;if(k===lastNext)return;lastNext=k;
  $('next').innerHTML=e.k==='c'?diagram(e.c)+`<div><p>Next chord</p><h3>${lab(e.c)}</h3><p>Strum all four strings</p></div>`
@@ -374,7 +379,7 @@ function exitImm(fromBack){if(!isImm())return;stop();if(!tOn)micOff();$('mban').
  if(!fromBack)try{history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(isImm())exitImm(true)});
 $('imX').onclick=()=>exitImm();$('mban').onclick=()=>{$('mban').hidden=true};$('rExit').onclick=()=>exitImm();
-async function play(){audio();const ok=await micOn();mode=ok?'mic':'tap';$('mban').hidden=ok;clearTimeout(play.t);if(!ok)play.t=setTimeout(()=>{$('mban').hidden=true},7000);if(!ok)$('hHear').textContent=$('iHear').textContent='–';start()}
+async function play(){audio();const ok=await micOn();mode=ok?'mic':'tap';$('mban').hidden=ok;clearTimeout(play.t);if(!ok)play.t=setTimeout(()=>{$('mban').hidden=true},7000);if(!ok)setHear('–');start()}
 $('go').onclick=()=>{if(G&&G.run){stop();return}enterImm();play()};
 $('rRetry').onclick=play;$('rNext').onclick=()=>{pick(Math.min(cur+1,LV.length-1));$('imName').textContent=LV[cur].name;play()};
 let fcol=true;try{fcol=localStorage.getItem('uke-fcol')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
