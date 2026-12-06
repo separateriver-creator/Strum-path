@@ -64,10 +64,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .legend b{color:var(--ink);font-weight:800}.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .hw{position:relative;height:clamp(220px,42dvh,520px);border-radius:20px;overflow:hidden;background:#2b190e;box-shadow:0 14px 30px -18px #000;touch-action:none}
 .hw canvas{position:absolute;inset:0;width:100%;height:100%}
-.res{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,9,5,.78);color:#fff;text-align:center;padding:16px}
-.res h2{font-size:30px}.res .st{font-size:42px;color:var(--sun);letter-spacing:6px}
-.res p{margin:6px 0 14px;color:#f1dfcf;font-size:15px}.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.res button{background:#fff2;color:#fff;border-color:#fff5}.res .btn-main{background:var(--coral);border-color:var(--coral)}
+.res{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow-y:auto;text-align:center;color:#fff;
+ padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left));
+ background:radial-gradient(120% 70% at 50% 28%,#4a2c17 0%,#1c110a 62%,#120b06 100%)}
+.rbox{width:min(440px,100%)}
+.res h2{font-size:clamp(30px,8vw,40px)}
+.res .song{margin:6px 0 0;color:#e7cdb6;font-weight:600}
+.stars3{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,3vw,16px);margin:22px 0 10px}
+.star{width:clamp(70px,24vw,112px);height:auto;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+.star:nth-child(2){width:clamp(84px,29vw,134px)}
+.star path{stroke-width:1.2;stroke-linejoin:round}
+.star.gold path{fill:url(#gGold);stroke:#fff1b0}
+.star.silver path{fill:url(#gSilver);stroke:#ffffff}
+.star.empty path{fill:#ffffff12;stroke:#ffffff38}
+@keyframes pop{from{transform:scale(0) rotate(-35deg);opacity:0}to{transform:none;opacity:1}}
+.medal{margin:4px 0 0;font-weight:800}.medal.gold{color:#ffd54a}.medal.silver{color:#d9e1e5}
+.res .big{font:600 clamp(48px,14vw,64px)/1 Fredoka,sans-serif;margin-top:16px}
+.res .lab{color:#e7cdb6;font-size:14px;font-weight:700}
+.rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 8px}
+.rstats div{background:#ffffff12;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;color:#e7cdb6}
+.rstats b{display:block;font:600 22px Fredoka,sans-serif;color:#fff}
+.res .nb{display:inline-block;margin:8px 0 0;background:var(--coral);color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
+.res .rule{margin:12px 0 18px;color:#bfa58f;font-size:13px}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.res button{background:#ffffff1f;color:#fff;border-color:#ffffff40;flex:1;min-width:0;padding:0 8px;height:50px}.res .btn-main{background:var(--coral);border-color:var(--coral)}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .pad button{height:64px;font:600 24px Fredoka,sans-serif;border:0;color:#1d120a;border-radius:16px;box-shadow:inset 0 -5px 0 #0003;transition:transform .06s}
 .pad button:active,.pad button.on{transform:translateY(3px);box-shadow:inset 0 -2px 0 #0003}
@@ -123,8 +143,19 @@ body.imm #play .pad{margin:0}
   <div class="legend" id="legend" aria-label="Finger colours"><b>Colour = finger, number = fret:</b><span><i style="background:#f2b200"></i>Index</span><span><i style="background:#d46bf5"></i>Middle</span><span><i style="background:#3f9ff5"></i>Ring</span><span><i style="background:#ff4a26"></i>Pinky</span><span><i style="background:#b9c2c4"></i>Open</span></div>
   <div class="hw" id="hw"><canvas id="cv" aria-label="Note highway: notes and chords slide left to the glowing line"></canvas>
     <div class="mban" id="mban" hidden>Microphone is off, so tap the strings on the highway to play. To play your ukulele, allow microphone access for this site in your browser settings.</div>
-    <div class="res" id="res" hidden><div><h2 id="rTitle">Nice playing!</h2><div class="st" id="rStars">★★★</div><p id="rText"></p>
-      <div class="row"><button id="rExit">Done</button><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div></div></div>
+    <div class="res" id="res" hidden role="dialog" aria-labelledby="rTitle"><div class="rbox">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+        <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
+        <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
+      <h2 id="rTitle">Nice playing!</h2><p class="song" id="rSong"></p>
+      <div class="stars3" id="rStars"></div>
+      <p class="medal" id="rMedal"></p>
+      <div class="big" id="rAcc">0%</div><div class="lab">accuracy</div>
+      <div class="rstats"><div>Perfect<b id="rP">0</b></div><div>Good<b id="rG">0</b></div><div>Missed<b id="rM">0</b></div><div>Best combo<b id="rC">0</b></div></div>
+      <p class="nb" id="rBest" hidden>New best!</p>
+      <p class="rule">3 stars at 90% or more · 2 stars at 60% or more · gold if you miss nothing</p>
+      <div class="row"><button id="rExit">Done</button><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div>
+    </div></div>
   </div>
   <div class="row2">
     <button class="btn-main" id="go">Start</button>
@@ -150,13 +181,13 @@ body.imm #play .pad{margin:0}
 .path .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font:600 17px Fredoka,sans-serif}
 .path .t{display:block;font-weight:800}.path .s{display:block;font-size:13px;color:var(--mute)}
 .path .stars{margin-inline-start:auto;color:var(--sun);font-size:15px;white-space:nowrap;letter-spacing:1px}
-.path .stars i{color:var(--line);font-style:normal}
+.path .stars i{color:var(--line);font-style:normal}.path .stars .gd{color:#f2b200}.path .stars .sv{color:light-dark(#9aa6ad,#c3ccd2)}
 </style>
 <section id="learn" class="view" hidden>
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.3 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.4 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -300,10 +331,18 @@ function acc(){const c=G.cnt,n=c.p+c.g+c.m;return n?(c.p+c.g*.6)/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
 function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
 function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.085?'p':'g')}
-function finish(){G.run=false;wake(false);const a=acc()||0,st=a>=.9?3:a>=.75?2:a>=.5?1:0,k='s'+cur;prog[k]=Math.max(prog[k]||0,st);save();renderPath();
- $('rTitle').textContent=st===3?'Superb!':st===2?'Nice playing!':st===1?'Getting there':'Keep practising';
- $('rStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
- $('rText').textContent=`${Math.round(a*100)}% accuracy · ${G.cnt.p} perfect · ${G.cnt.g} good · ${G.cnt.m} missed · best combo ${G.best}`;
+/* Stars: 3 at 90%+, 2 at 60%+, otherwise 1. Gold only when no note was missed, silver otherwise. */
+const STAR='<path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/>';
+function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9?3:a>=.6?2:1,gold=miss===0;
+ const ob=prog['s'+cur]||0,og=!!prog['g'+cur],better=st>ob||(st===ob&&gold&&!og);if(better){prog['s'+cur]=st;prog['g'+cur]=gold}save();renderPath();
+ const kind=gold?'gold':'silver';
+ $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
+ $('rSong').textContent=LV[cur].name;
+ $('rStars').innerHTML=[0,1,2].map(i=>`<svg class="star ${i<st?kind:'empty'}" style="--d:${.15+i*.28}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
+ $('rStars').setAttribute('aria-label',`${st} ${kind} star${st>1?'s':''} out of 3`);$('rStars').setAttribute('role','img');
+ $('rMedal').className='medal '+kind;const pl=st>1?'s':'';$('rMedal').textContent=gold?`Gold star${pl}: you didn’t miss a single note!`:`Silver star${pl}. Miss nothing to make ${st>1?'them':'it'} gold (${miss} missed).`;
+ $('rAcc').textContent=Math.round(a*100)+'%';$('rP').textContent=G.cnt.p;$('rG').textContent=G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
+ $('rBest').hidden=!better;
  $('rNext').hidden=cur>=LV.length-1;$('res').hidden=false;$('go').textContent='Start'}
 function tick(){if(!G||!G.run)return;const now=ac.currentTime,sp=G.spb;
  while(G.t0+G.nc*sp<now+.12&&G.nc<=G.len){if($('metro').checked||G.nc<0)click(G.t0+G.nc*sp,((G.nc%G.bpb)+G.bpb)%G.bpb===0);G.nc++}
@@ -362,7 +401,7 @@ $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){
 
 /* ---------- path ---------- */
 function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const s=prog['s'+i]||0;tot+=s;if(s)done++;
- return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 stars">${'★'.repeat(s)}<i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
+ return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;lastNext=''}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 $('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play';enterImm();play()}});
