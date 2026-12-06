@@ -84,6 +84,27 @@ label.tg{display:flex;align-items:center;justify-content:space-between;gap:8px;f
 label.tg input[type=checkbox]{width:22px;height:22px;accent-color:var(--coral)}
 label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
 .note{color:var(--mute);font-size:14px;margin:10px 2px 0}
+/* full-screen play: the highway takes the whole screen, with a slim bar on top and the string pad below */
+.imbar{display:none}
+body.imm{overflow:hidden}
+body.imm .top,body.imm .tabs,body.imm #play .lvhead,body.imm #play .hud,body.imm #play .legend,body.imm #play .row2,body.imm #play .note,body.imm #play .next,body.imm #play details.set{display:none}
+body.imm #play{position:fixed;inset:0;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;gap:10px;background:#1c110a;color:#fff;
+ padding:calc(env(safe-area-inset-top) + 6px) max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(10px,env(safe-area-inset-left))}
+body.imm #play .imbar{display:flex;align-items:center;gap:10px}
+.imbar button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:20px;font-weight:700}
+.imbar .t{flex:1;font:600 18px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imbar .st{display:flex;gap:6px;font-size:12px;font-weight:800;color:#f1dfcf}
+.imbar .st span{background:#ffffff14;border-radius:10px;padding:4px 10px;text-align:center;min-width:58px}
+.imbar .st b{display:block;font:600 17px Fredoka,sans-serif;color:#fff}
+body.imm #play .hw{flex:1;height:auto;min-height:0;border-radius:16px;box-shadow:none}
+body.imm #play .pad{margin:0}
+@media(max-width:430px){.imbar .st span:last-child{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+ body.imm #play{display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr);gap:8px}
+ body.imm #play .imbar{grid-column:1/-1}
+ body.imm #play .hw{grid-column:1;grid-row:2;height:auto}
+ body.imm #play .pad{grid-column:2;grid-row:2;align-content:center}}
+
 .next{margin-top:10px;background:var(--card);border-radius:16px;padding:10px 14px;display:flex;gap:14px;align-items:center}
 .next svg{width:70px;height:96px;flex:none}
 .next h3{font-size:26px}.next p{margin:2px 0 0;color:var(--mute);font-size:13px}
@@ -98,6 +119,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
 </style>
 <main>
 <section id="play" class="view">
+  <div class="imbar"><button id="imX" aria-label="Leave the song">✕</button><div class="t" id="imName"></div><div class="st"><span>Score<b id="iScore">0</b></span><span>Combo<b id="iCombo">0</b></span><span>Accuracy<b id="iAcc">–</b></span></div></div>
   <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p></div><button id="lvBtn">Levels</button></div>
   <div class="hud" aria-live="polite">
     <div>Score<b id="hScore">0</b></div><div>Combo<b id="hCombo">0</b></div><div>Accuracy<b id="hAcc">–</b></div><div>Hearing<b id="hHear">–</b></div>
@@ -105,7 +127,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
   <div class="legend" id="legend" aria-label="Finger colours"><b>Colour = finger, number = fret:</b><span><i style="background:#f2b200"></i>Index</span><span><i style="background:#d46bf5"></i>Middle</span><span><i style="background:#3f9ff5"></i>Ring</span><span><i style="background:#ff4a26"></i>Pinky</span><span><i style="background:#b9c2c4"></i>Open</span></div>
   <div class="hw" id="hw"><canvas id="cv" aria-label="Note highway: notes and chords slide left to the glowing line"></canvas>
     <div class="res" id="res" hidden><div><h2 id="rTitle">Nice playing!</h2><div class="st" id="rStars">★★★</div><p id="rText"></p>
-      <div class="row"><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div></div></div>
+      <div class="row"><button id="rExit">Done</button><button id="rRetry">Play again</button><button class="btn-main" id="rNext">Next level</button></div></div></div>
   </div>
   <div class="row2">
     <button class="btn-main" id="go">Start</button>
@@ -142,7 +164,7 @@ label.tg input[type=range]{flex:1;max-width:60%;accent-color:var(--coral)}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 1.9 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.0 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -279,7 +301,7 @@ const tOf=e=>G.t0+e.t*G.spb;
 const win=e=>mode==='mic'?Math.min(.45,Math.max(.22,e.d*G.spb*.8)):.2;
 function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:ac.currentTime,s:e.k==='n'?e.s:-1});hud()}
 function acc(){const c=G.cnt,n=c.p+c.g+c.m;return n?(c.p+c.g*.6)/n:null}
-function hud(){$('hScore').textContent=G?G.score:0;$('hCombo').textContent=G?G.combo:0;const a=G?acc():null;$('hAcc').textContent=a==null?'–':Math.round(a*100)+'%'}
+function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
 function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
 function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.085?'p':'g')}
 function finish(){G.run=false;wake(false);const a=acc()||0,st=a>=.9?3:a>=.75?2:a>=.5?1:0,k='s'+cur;prog[k]=Math.max(prog[k]||0,st);save();renderPath();
@@ -303,7 +325,7 @@ const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
 const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
-const geo=(md=1)=>{const top=48,bot=H-26,gap=(bot-top)/3,r=Math.min(20,gap*.36);return {top,bot,gap,r,nowX:Math.max(62,W*.18),ppb:Math.max(48,Math.min(120,W/7),(2*r+8)/md)}};
+const geo=(md=1)=>{const top=48,bot=H-26,gap=(bot-top)/3,r=Math.min(document.body.classList.contains('imm')?25:20,gap*.36);return {top,bot,gap,r,nowX:Math.max(62,W*.18),ppb:Math.max(48,Math.min(120,W/7),(2*r+8)/md)}};
 function draw(){tick();if(!W||$('play').hidden){requestAnimationFrame(draw);return}
  const L=G?G.L:LV[cur],ev=G?G.ev:L.ev,spb=G?G.spb:60/(L.bpm*tempo),bpb=L.bpb||4,now=ac?ac.currentTime:0,b=G?(now-G.t0)/spb:-1.5;
  if(!L.md)L.md=Math.min(...L.ev.map(e=>e.d));const {top,bot,gap,nowX,ppb,r}=geo(L.md),y=s=>top+(3-s)*gap;
@@ -344,13 +366,22 @@ function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const 
  return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 stars">${'★'.repeat(s)}<i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;lastNext=''}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
-$('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play'}});
+$('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play';enterImm();start()}});
 $('lvBtn').onclick=()=>{location.hash='#learn'};
 renderPath();
 
 /* ---------- controls ---------- */
-$('go').onclick=()=>G&&G.run?stop():start();
-$('rRetry').onclick=start;$('rNext').onclick=()=>{pick(Math.min(cur+1,LV.length-1));start()};
+/* full-screen play mode */
+const isImm=()=>document.body.classList.contains('imm');
+function enterImm(){$('imName').textContent=LV[cur].name;if(isImm())return;document.body.classList.add('imm');try{history.pushState({imm:1},'')}catch(e){}
+ try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function exitImm(fromBack){if(!isImm())return;stop();$('res').hidden=true;document.body.classList.remove('imm');
+ try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+ if(!fromBack)try{history.back()}catch(e){}}
+addEventListener('popstate',()=>{if(isImm())exitImm(true)});
+$('imX').onclick=()=>exitImm();$('rExit').onclick=()=>exitImm();
+$('go').onclick=()=>{if(G&&G.run){stop();return}enterImm();start()};
+$('rRetry').onclick=start;$('rNext').onclick=()=>{pick(Math.min(cur+1,LV.length-1));$('imName').textContent=LV[cur].name;start()};
 let fcol=true;try{fcol=localStorage.getItem('uke-fcol')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
 $('fcol').onchange=e=>{fcol=e.target.checked;$('legend').hidden=!fcol;try{localStorage.setItem('uke-fcol',fcol?'1':'0')}catch(x){}};
 $('tempo').oninput=e=>{tempo=e.target.value/100;$('tempoV').textContent=e.target.value+'%'};
@@ -361,7 +392,7 @@ $('mMic').onclick=async()=>{if(await micOn()){setMode('mic');$('guide').checked=
 $('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),90);
  audio();if(!G||!G.run){if(b.dataset.s==='x')strum('C',ac.currentTime+.01);else pluck(OPEN[+b.dataset.s],ac.currentTime+.01);return}
  if(b.dataset.s==='x')tap(null);else{const [n]=nearest();tap(n&&n.k==='c'?null:+b.dataset.s)}});
-addEventListener('keydown',e=>{if($('play').hidden||/INPUT|SELECT/.test(e.target.tagName))return;const k='1234'.indexOf(e.key);if(k>=0){tap(k);return}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isImm()){exitImm();return}if($('play').hidden||/INPUT|SELECT/.test(e.target.tagName))return;const k='1234'.indexOf(e.key);if(k>=0){tap(k);return}
  const l='gcea'.indexOf(e.key.toLowerCase());if(l>=0&&!e.metaKey&&!e.ctrlKey){tap(l);return}if(e.code==='Space'){e.preventDefault();if(G&&G.run)tap(null);else start()}});
 cv.addEventListener('pointerdown',e=>{if(!G||!G.run)return;e.preventDefault();const r=cv.getBoundingClientRect(),{top,gap}=geo(),s=Math.max(0,Math.min(3,3-Math.round((e.clientY-r.top-top)/gap)));
  const [n]=nearest();tap(n&&n.k==='c'?null:s)});
