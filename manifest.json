@@ -2,7 +2,7 @@
   "name": "Strum Path Ukulele",
   "short_name": "Strum Path",
   "description": "Learn ukulele with a scrolling note highway, chord library and tuner.",
-  "start_url": "./index.html#play",
+  "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

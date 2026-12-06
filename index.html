@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .logo{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;margin-inline-end:auto}
 .logo img{width:30px;height:30px;border-radius:8px}
 .xp{display:flex;gap:12px;font-weight:800;font-size:14px;color:#ffe7a3;white-space:nowrap}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--coral)}
@@ -137,7 +137,50 @@ body.imm #play .hero{display:none}
  .row2{margin-top:0}.legend,.note,details.set{display:none}}
 </style>
 <main>
-<section id="play" class="view">
+<style>
+#home h2{font-size:22px;margin:22px 0 10px}
+.hi{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hi h1{font-size:clamp(26px,7vw,36px)}.hi p{margin:0;color:var(--mute);font-weight:600}
+.cont{margin-top:14px;border-radius:22px;overflow:hidden;background:#1c110a;color:#fff;box-shadow:0 16px 34px -20px #000}
+.cont .pic{display:block;aspect-ratio:16/9;max-height:38dvh;width:100%}.cont .pic svg{display:block;width:100%;height:100%}
+.cont .bd{padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.cont .k{grid-column:1/-1;font-size:12px;font-weight:800;color:#e7cdb6}
+.cont h3{font-size:26px}.cont .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cont .stars{color:#5b4a3d;font-size:16px;letter-spacing:1px}.cont .stars .gd{color:#f2b200}.cont .stars .sv{color:#c3ccd2}
+.cont .go{grid-row:2/span 2;grid-column:2;height:56px;min-width:110px;font-size:18px}
+.statg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.statg div{background:var(--card);border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
+.statg b{display:block;font:600 24px Fredoka,sans-serif;color:var(--ink)}
+.statg small{font-size:12px;color:var(--mute)}
+.nexts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px}
+.nexts button{flex:none;scroll-snap-align:start;width:150px;padding:0;height:auto;text-align:start;overflow:hidden;border-radius:16px;display:block}
+.nexts .pic{display:block;position:relative;aspect-ratio:3/2;overflow:hidden}.nexts .pic svg{display:block;width:100%;height:100%}.nexts .pic .dif{position:absolute;left:6px;bottom:6px}
+.nexts .t{display:block;padding:8px 10px 10px;font-weight:800;font-size:14px;line-height:1.25}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tools a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
+.tools svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--coral);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+@media(max-width:380px){.statg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="home" class="view">
+  <div class="hi"><h1 id="hGreet">Ready to play?</h1><p id="hStreakTxt"></p></div>
+  <div class="cont" id="hCont"></div>
+  <div class="statg">
+    <div>Stars<b id="hStars">0</b><small id="hStarsOf">of 54</small></div>
+    <div>Gold<b id="hGold">0</b><small>songs</small></div>
+    <div>Played<b id="hDone">0</b><small id="hDoneOf">of 18</small></div>
+    <div>Streak<b id="hStreak">0</b><small>days</small></div>
+  </div>
+  <h2>Up next</h2>
+  <div class="nexts" id="hNext"></div>
+  <h2>Tools</h2>
+  <div class="tools">
+    <a href="#tuner"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg><span>Tuner<small>Tune your four strings</small></span></a>
+    <a href="#chords"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M9 3v18M15 3v18"/></svg><span>Chords<small>20 chord shapes</small></span></a>
+  </div>
+</section>
+
+<section id="play" class="view" hidden>
   <div class="imbar"><button id="imX" aria-label="Leave the song">✕</button><div class="t" id="imName"></div><div class="st"><span>Score<b id="iScore">0</b></span><span>Combo<b id="iCombo">0</b></span><span hidden>Hearing<b id="iHear">–</b></span><span>Accuracy<b id="iAcc">–</b></span></div></div>
   <div class="hero" id="hero"></div>
   <div class="lvhead"><div><h1 id="lvName">Open strings</h1><p id="lvSub">Pluck G, C, E and A</p><span id="lvDif"></span></div><button id="lvBtn">Levels</button></div>
@@ -197,7 +240,7 @@ body.imm #play .hero{display:none}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <ol class="path" id="path"></ol>
-  <p class="note" id="ver">Strum Path version 2.7 · updates itself when you open it online</p>
+  <p class="note" id="ver">Strum Path version 2.8 · updates itself when you open it online</p>
   <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
@@ -241,6 +284,7 @@ body.imm #play .hero{display:none}
 </main>
 
 <nav class="tabs" aria-label="Sections">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play</a>
   <a href="#learn"><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="7" r="2"/></svg>Path</a>
   <a href="#chords"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M9 3v18M15 3v18"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Chords</a>
@@ -350,7 +394,7 @@ function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2
 /* Stars: 3 at 90%+, 2 at 60%+, otherwise 1. Gold only when no note was missed, silver otherwise. */
 const STAR='<path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/>';
 function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9?3:a>=.6?2:1,gold=miss===0;
- const ob=prog['s'+cur]||0,og=!!prog['g'+cur],better=st>ob||(st===ob&&gold&&!og);if(better){prog['s'+cur]=st;prog['g'+cur]=gold}save();renderPath();
+ const ob=prog['s'+cur]||0,og=!!prog['g'+cur],better=st>ob||(st===ob&&gold&&!og);if(better){prog['s'+cur]=st;prog['g'+cur]=gold}{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
  $('rSong').textContent=LV[cur].name;$('rPic').innerHTML=art(cur);
@@ -448,7 +492,24 @@ function renderPath(){let tot=0,done=0;$('path').innerHTML=LV.map((l,i)=>{const 
  return `<li><button data-i="${i}" aria-current="${i===cur}"><span class="pic">${art(i)}${difChip(i)}</span><span><span class="t">${l.name}</span><span class="s">${l.sub}</span></span><span class="stars" aria-label="${s} of 3 ${prog['g'+i]?'gold':'silver'} stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span><i>${'★'.repeat(3-s)}</i></span></button></li>`}).join('');
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
-$('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);location.hash='#play';enterImm();play()}});
+function startSong(i){pick(i);location.hash='#play';enterImm();play()}
+$('path').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startSong(+b.dataset.i)});
+/* ---------- home ---------- */
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function streak(){const days=prog.days||[];const d=new Date();if(!days.includes(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(days.includes(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function starHtml(i){const s=prog['s'+i]||0;return `<span class="stars" aria-label="${s} of 3 stars"><span class="${prog['g'+i]?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span>`}
+function renderHome(){
+ const hr=new Date().getHours();$('hGreet').textContent=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ let tot=0,gold=0,done=0;LV.forEach((l,i)=>{const s=prog['s'+i]||0;tot+=s;if(s)done++;if(s&&prog['g'+i])gold++});
+ const sk=streak();$('hStars').textContent=tot;$('hStarsOf').textContent='of '+LV.length*3;$('hGold').textContent=gold;$('hDone').textContent=done;$('hDoneOf').textContent='of '+LV.length;$('hStreak').textContent=sk;
+ $('hStreakTxt').textContent=sk?`${sk}-day streak, keep it going`:'Play a song to start a streak';
+ const played=!!prog['s'+cur];
+ $('hCont').innerHTML=`<div class="pic">${art(cur)}</div><div class="bd"><span class="k">${played?'Keep practising':'Continue your path'}</span><div><h3>${LV[cur].name}</h3><div class="meta">${difChip(cur)}${starHtml(cur)}</div></div><button class="btn-main go" id="hGo">Play</button></div>`;
+ $('hGo').onclick=()=>startSong(cur);
+ const todo=LV.map((l,i)=>i).filter(i=>i!==cur&&(prog['s'+i]||0)<3).sort((a,b)=>DIF[a]-DIF[b]||a-b).slice(0,6);
+ const list=todo.length?todo:LV.map((l,i)=>i).filter(i=>i!==cur).sort((a,b)=>DIF[b]-DIF[a]).slice(0,6);
+ $('hNext').innerHTML=list.map(i=>`<button data-i="${i}"><span class="pic">${art(i)}${difChip(i)}</span><span class="t">${LV[i].name}</span></button>`).join('')}
+$('hNext').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startSong(+b.dataset.i)});
 $('lvBtn').onclick=()=>{location.hash='#learn'};
 renderPath();
 
@@ -487,8 +548,8 @@ function tune(){if(tOn&&!$('tuner').hidden&&an){an.getFloatTimeDomainData(td);le
 tune();
 
 /* ---------- views ---------- */
-const VIEWS=['play','learn','chords','tuner'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+const VIEWS=['home','play','learn','chords','tuner'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 requestAnimationFrame(draw);
