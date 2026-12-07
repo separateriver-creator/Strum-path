@@ -462,7 +462,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.2 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.3 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -692,7 +692,9 @@ function start(){audio();$('res').hidden=true;lastLyr=-2;const L=LV[cur],spb=60/
  G={L,spb,bpb,ev:L.ev.map(e=>({...e,j:null,sch:0})),bg:(L.bg||[]).map(e=>({...e,sch:0})),t0:ac.currentTime+.2+bpb*spb,len:lenOf(L),nc:-bpb,mb:0,harm:buildHarm(L),score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};$('go').textContent='Stop';hud();wake(true)}
 function stop(){G=null;$('pause').hidden=true;try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}$('go').textContent='Start';hud();wake(false)}
 const tOf=e=>G.t0+e.t*G.spb;
-const win=e=>mode==='mic'?Math.min(.45,Math.max(.22,e.d*G.spb*.8)):.2;
+/* Leniency: how early a note may be played, how late (longer notes get longer), and how far out of tune (in semitones) */
+const EARLY=.28,TUNE=.75;
+const win=e=>mode==='mic'?Math.min(.6,Math.max(.32,e.d*G.spb*.9)):.25;
 let lastHear='';
 function setHear(t){if(t===lastHear)return;lastHear=t;$('hHear').textContent=$('iHear').textContent=t}
 const OKC='#34d27b';
@@ -701,7 +703,7 @@ function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=
 function acc(){const c=G.cnt,ok=c.p+c.g,n=ok+c.m;return n?ok/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
 function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
-function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.2)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.085?'p':'g')}
+function tap(s){if(!G||!G.run)return;audio();const [e,bd]=nearest();if(!e||bd>.25)return;if(e.k==='n'&&s!==e.s){judge(e,'m');return}if(e.k==='c'&&s!==null&&mode==='tap'){/* a string button on a chord still counts as a strum */}judge(e,bd<.1?'p':'g')}
 /* Stars: 3 at 90%+, 2 at 60%+, otherwise 1. Gold only when no note was missed, silver otherwise. */
 const STAR='<path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/>';
 let resNext=null;
@@ -736,9 +738,9 @@ function tick(){if(!G||!G.run||G.paused)return;const now=ac.currentTime,sp=G.spb
  for(const e of G.bg){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked)strum(e.c,tOf(e),.1)}}
  for(const e of G.ev){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked){e.k==='n'?pluck(OPEN[e.s]+e.f,tOf(e)):strum(e.c,tOf(e))}}}
  if(mode==='mic'&&an&&(tick.f=!tick.f)){const h=hear();setHear(h?(h.f&&h.ch[(Math.round(h.m)%12+12)%12]>.35?nn(h.m):h.best):'–');
-  if(h)for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-.15>now)break;if(now>t+win(e))continue;if(lastOn<t-.15)continue;
-   const ok=e.k==='n'?(h.f&&Math.round(h.m)%12===(OPEN[e.s]+e.f)%12):cscore(h.ch,e.c)>=.55||h.best===e.c;
-   if(ok){judge(e,Math.abs(lastOn-t)<.12?'p':'g');break}}}
+  if(h)for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-EARLY>now)break;if(now>t+win(e))continue;if(lastOn<t-EARLY)continue;
+   const ok=e.k==='n'?(h.f&&Math.abs((((h.m-(OPEN[e.s]+e.f))%12)+18)%12-6)<=TUNE):cscore(h.ch,e.c)>=.48||h.best===e.c;
+   if(ok){judge(e,Math.abs(lastOn-t)<.15?'p':'g');break}}}
  for(const e of G.ev)if(!e.j&&now>tOf(e)+win(e))judge(e,'m');
  if(now>G.t0+(G.len+.5)*sp&&G.ev.every(e=>e.j))finish()}
 
