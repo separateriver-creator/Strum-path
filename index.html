@@ -252,6 +252,22 @@ body.imm #play .hero{display:none}
 .songs .acts{flex:none;display:flex;flex-direction:column;gap:6px}
 .songs .acts button{height:38px;min-height:38px;padding:0 12px;font-size:14px;border-radius:12px}
 .songs .acts .prac{background:transparent}
+/* level page: songs run left to right like the path */
+.lvmap{margin-top:14px}
+.songs.row{display:flex;gap:36px;align-items:stretch;width:max-content;padding:26px 16px 18px;margin:0}
+.songs.row li{position:relative;flex:none;width:216px;flex-direction:column;align-items:stretch;gap:0;padding:0;border-radius:22px;border:3px solid var(--line);box-shadow:0 12px 24px -16px #000}
+.songs.row li.cur{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral),0 12px 24px -16px #000}
+.songs.row li.sgold{border-color:#f2b200}.songs.row li.ssilver{border-color:#aeb8be}
+.songs.row li+li::before{content:"";position:absolute;left:-39px;top:calc(50% - 6px);width:36px;height:12px;background:light-dark(#e6dccd,#1d353a)}
+.songs.row li.walked::before{background:var(--coral)}
+.songs.row .info{flex:1;flex-direction:column;align-items:stretch;gap:0}
+.songs.row .pic{position:relative;width:100%;height:auto;aspect-ratio:3/2;border-radius:19px 19px 0 0}
+.songs.row .info>span:last-child{display:flex;flex-direction:column;padding:10px 12px 0;flex:1}
+.songs.row .t{font:600 17px/1.2 Fredoka,sans-serif}
+.songs.row .stars{margin:auto 0 0;padding-top:6px;font-size:18px}
+.songs.row .acts{flex-direction:row;padding:10px 12px 12px}.songs.row .acts button{flex:1}
+.songs.row .snum{position:absolute;left:8px;top:8px;background:#000a;color:#fff;font:600 12px/1 Fredoka,sans-serif;padding:5px 8px;border-radius:9px}
+.songs.row .here{top:-13px;left:50%}
 .cont .go2{grid-row:2/span 2;grid-column:3;height:56px;background:#ffffff1f;color:#fff;border-color:#ffffff40}
 .cont .bd{grid-template-columns:minmax(0,1fr) auto auto}
 
@@ -271,7 +287,9 @@ body:not(.imm) .lyr{display:none!important}
  body:not(.imm) #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-content:start;max-width:none;padding-top:max(10px,env(safe-area-inset-top))}
  body:not(.imm) #play .hero{grid-row:span 6;max-height:none;height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom) - 28px);aspect-ratio:auto;margin:0}
  .row2{margin-top:0}.legend,.note,details.set{display:none}
- #learn>h1,#learn .install,#learn .maptip{display:none}#learn{padding-top:max(4px,env(safe-area-inset-top))}#learn .map{margin-top:0}}
+ #learn>h1,#learn .install,#learn .maptip{display:none}
+ #level .lvhero,#level .maptip{display:none}#level{padding-top:max(4px,env(safe-area-inset-top))}#level .back{min-height:36px}#level .lvhead2 h1{font-size:26px}#level .lvmap{margin-top:6px}
+ .songs.row{padding:18px 16px 12px;gap:30px}.songs.row li{width:200px}.songs.row li+li::before{left:-33px;width:30px}.songs.row .pic{aspect-ratio:5/2}.songs.row .s{display:none}.songs.row .t{font-size:16px}.songs.row .acts{padding:8px 10px 10px}.songs.row .acts button{height:34px;min-height:34px}#learn{padding-top:max(4px,env(safe-area-inset-top))}#learn .map{margin-top:0}}
 </style>
 <main>
 <style>
@@ -425,7 +443,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 4.2 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 4.3 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -434,7 +452,8 @@ body:not(.imm) .lyr{display:none!important}
   <a class="back" href="#learn">‹ Your path</a>
   <div class="lvhero" id="lvHero"></div>
   <div class="lvhead2"><h1 id="lvTitle"></h1><span id="lvStars"></span></div>
-  <ol class="songs" id="lvSongs"></ol>
+  <div class="map lvmap" id="lvMap"><ol class="songs row" id="lvSongs"></ol></div>
+  <p class="note maptip">Swipe sideways to see every song in this level</p>
 </section>
 
 <section id="chords" class="view" hidden>
@@ -885,7 +904,9 @@ function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereI
  $('lvHero').innerHTML=levelArt(n)+`<span class="lnum" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>`+(all?`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="ldone">${gold?'★ Level complete · all gold':'✓ Level complete'}</span>`:'');
  $('lvTitle').textContent=LVNAMES[n-1];$('lvStars').textContent=`★ ${got}/${max}`;
  $('lvSongs').innerHTML=idx.map(i=>{const s=prog['s:'+LV[i].id]||0,g=!!prog['g:'+LV[i].id];
-  return `<li class="${i===here?'cur':''}"><span class="info"><span class="pic">${art(i)}</span><span><span class="t">${LV[i].name}${LYR[LV[i].id]?' <small class="lyt">♪ lyrics</small>':''}</span><span class="s">${LV[i].sub}</span><span class="stars" aria-label="${s} of 3 stars"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></span></span><span class="acts"><button class="btn-main" data-i="${i}" data-m="perform">Play</button><button class="prac" data-i="${i}" data-m="practice">Practice</button></span></li>`}).join('')}
+  const k=idx.indexOf(i),pv=k>0?(prog['s:'+LV[idx[k-1]].id]||0):0;
+  return `<li class="${i===here?'cur':''}${s?(g?' sgold':' ssilver'):''}${pv?' walked':''}">${i===here?'<span class="here">You are here</span>':''}<span class="info"><span class="pic">${art(i)}<span class="snum">Song ${k+1}</span></span><span><span class="t">${LV[i].name}${LYR[LV[i].id]?' <small class="lyt">♪ lyrics</small>':''}</span><span class="s">${LV[i].sub}</span><span class="stars" aria-label="${s} of 3 stars"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></span></span><span class="acts"><button class="btn-main" data-i="${i}" data-m="perform">Play</button><button class="prac" data-i="${i}" data-m="practice">Practice</button></span></li>`}).join('')}
+function scrollLevel(){const w=$('lvMap'),n=$('lvSongs').querySelector('li.cur')||[...$('lvSongs').children].find(li=>!/sgold|ssilver/.test(li.className));if(!w.clientWidth)return;if(!n){w.scrollLeft=0;return}const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}
 function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw');if(n&&w.clientWidth){const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 function startSong(i,m){pmode=m==='practice'?'practice':'perform';pick(i);enterImm();play()}
@@ -976,7 +997,7 @@ function applyTheme(){const d=document.documentElement;if(theme.mode==='auto')de
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){theme.mode=b.dataset.mode;applyTheme()}});
 $('accents').addEventListener('click',e=>{const b=e.target.closest('button');if(b){theme.accent=b.dataset.acc;applyTheme()}});
 applyTheme();
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level')renderLevel();for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
