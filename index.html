@@ -146,7 +146,7 @@ body.imm #play .hero{display:none}
 .road .r3{fill:none;stroke:var(--coral);stroke-width:7;stroke-linecap:round;opacity:.9}
 .flag{position:absolute;top:12px;z-index:2;padding:6px 12px 7px;border-radius:14px;color:#fff;white-space:nowrap;box-shadow:0 6px 14px -8px #000}
 .flag b{display:block;font:600 17px/1.1 Fredoka,sans-serif}.flag span{font-size:12px;font-weight:800}
-.flag.e{background:#1f9d55}.flag.m{background:#d98b00}.flag.h{background:#e8590c}.flag.x{background:#d6303a}
+.flag.e{background:#1f9d55}.flag.m{background:#2f7ed8}.flag.h{background:#e8590c}.flag.x{background:#d6303a}
 .flag::after{content:"";position:absolute;left:18px;top:100%;width:3px;height:var(--pole);background:inherit;opacity:.55}
 .node{position:relative;flex:none;z-index:3;width:80px;height:80px;padding:0;border-radius:50%;overflow:hidden;border:4px solid light-dark(#fff,#0f262c);
  box-shadow:0 0 0 3px light-dark(#cfdcdc,#2c4a50),0 10px 18px -10px #000;transition:transform .15s}
@@ -165,7 +165,7 @@ body.imm #play .hero{display:none}
 /* the path: one box per level, left to right, joined by the road */
 .lvrow{display:flex;align-items:stretch;padding:14px 16px 16px;width:max-content}
 .lvbox{flex:none;border-radius:22px;background:light-dark(#ffffff,#10272c);border:2px solid var(--bc);box-shadow:0 10px 22px -16px #000;overflow:hidden}
-.lvbox.e{--bc:#1f9d55}.lvbox.m{--bc:#d98b00}.lvbox.h{--bc:#e8590c}.lvbox.x{--bc:#d6303a}
+.lvbox.e{--bc:#1f9d55}.lvbox.m{--bc:#2f7ed8}.lvbox.h{--bc:#e8590c}.lvbox.x{--bc:#d6303a}
 .lvbox header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--bc);color:#fff}
 .lvbox header b{font:600 18px Fredoka,sans-serif}.lvbox header span{font-size:13px;font-weight:800;white-space:nowrap}
 .stops{position:relative;display:flex;padding:30px 8px 12px}
@@ -181,8 +181,8 @@ body.imm #play .hero{display:none}
 
 /* level cards on the path, and the level page */
 .lvrow{display:flex;align-items:center;padding:30px 16px 18px;width:max-content}
-.lvcard{position:relative;flex:none;width:224px;height:auto;padding:0;border-radius:22px;overflow:visible;text-align:start;display:block;background:light-dark(#fff,#10272c);border:3px solid var(--bc);box-shadow:0 12px 24px -16px #000}
-.lvcard.e{--bc:#1f9d55}.lvcard.m{--bc:#d98b00}.lvcard.h{--bc:#e8590c}.lvcard.x{--bc:#d6303a}
+.lvcard{position:relative;flex:none;width:224px;height:auto;padding:0;border-radius:22px;overflow:visible;text-align:start;display:block;background:light-dark(#fff,#10272c);border:3px solid var(--frame,var(--bc));box-shadow:0 12px 24px -16px #000}
+.lvcard.e{--bc:#1f9d55}.lvcard.m{--bc:#2f7ed8}.lvcard.h{--bc:#e8590c}.lvcard.x{--bc:#d6303a}
 .lvcard .lpic{display:block;aspect-ratio:3/2;border-radius:19px 19px 0 0;overflow:hidden}.lvcard .lpic svg{display:block;width:100%;height:100%}
 .lvcard .lnum{position:absolute;left:10px;top:10px;background:var(--bc);color:#fff;font:600 14px/1 Fredoka,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 2px 6px #0004}
 .lvcard .lbody{display:block;padding:10px 14px 14px}
@@ -191,7 +191,7 @@ body.imm #play .hero{display:none}
 .lvcard .lbar{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.lvcard .lbar i{display:block;height:100%;background:var(--bc)}
 .lvcard.atme{box-shadow:0 0 0 4px var(--coral),0 12px 24px -16px #000}
 .lvcard .here{top:-14px;left:50%}
-.lvcard.done .lnum::after{content:" ✓"}
+.lvcard.lsilver .lnum::after,.lvcard.lgold .lnum::after{content:" ✓"}
 .lvrow .link{flex:none;width:30px;height:12px;margin:0;align-self:center;background:light-dark(#e6dccd,#1d353a)}
 .lvrow .link.walked{background:var(--coral)}
 #level .back{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:800;min-height:44px}
@@ -205,6 +205,16 @@ body.imm #play .hero{display:none}
 .songs .stars{flex:none;margin-inline-start:auto;font-size:15px;letter-spacing:1px;color:var(--line)}.songs .stars .gd{color:#f2b200}.songs .stars .sv{color:light-dark(#8f9ba2,#c3ccd2)}
 .songs .pl{flex:none;width:40px;height:40px;border-radius:50%;background:var(--coral);display:grid;place-items:center}.songs .pl svg{width:18px;height:18px;fill:#fff}
 .songs .cur{border-color:var(--coral)}
+
+.coll{display:grid;width:100%;height:100%;gap:2px;background:light-dark(#fff,#10272c)}
+.coll svg{display:block;width:100%;height:100%;min-height:0}
+.coll.c2{grid-template-columns:1fr 1fr}
+.coll.c3{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr}.coll.c3 svg:first-child{grid-row:span 2}
+.coll.c4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.lvcard{border-color:var(--frame,var(--bc))}
+.lvcard.lsilver{--frame:#aeb8be;box-shadow:0 0 0 2px #e4e9ec inset,0 12px 24px -16px #000}
+.lvcard.lgold{--frame:#f2b200;box-shadow:0 0 0 2px #ffe58a inset,0 0 18px -4px #f2b20099,0 12px 24px -16px #000}
+.lvcard.atme.lsilver,.lvcard.atme.lgold{box-shadow:0 0 0 4px var(--coral),0 12px 24px -16px #000}
 
 .next{margin-top:10px;background:var(--card);border-radius:16px;padding:10px 14px;display:flex;gap:14px;align-items:center}
 .next svg{width:70px;height:96px;flex:none}
@@ -300,7 +310,7 @@ body.imm #play .hero{display:none}
 .path button[aria-current=true]{border-color:var(--coral)}
 .path .pic{flex:none;position:relative;width:78px;height:52px;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0003}.path .pic svg{display:block;width:100%;height:100%}
 .dif{font-style:normal;color:#fff;font:600 13px/22px Fredoka,sans-serif;padding:0 7px;border-radius:11px;box-shadow:0 1px 3px #0005;white-space:nowrap}.dif small{font-size:10px;opacity:.85}
-.dif.e{background:#1f9d55}.dif.m{background:#d98b00}.dif.h{background:#e8590c}.dif.x{background:#d6303a}
+.dif.e{background:#1f9d55}.dif.m{background:#2f7ed8}.dif.h{background:#e8590c}.dif.x{background:#d6303a}
 .path .pic .dif{position:absolute;left:4px;bottom:4px}
 .lvhead .dif{display:inline-block;margin:6px 0 0}
 .path .pic i.old{text-align:center}
@@ -361,7 +371,7 @@ body.imm #play .hero{display:none}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 3.3 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 3.4 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -650,34 +660,21 @@ function smooth(p){let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<p.length-1;i++){
  d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d}
 /* The earliest song on the path you haven't completed (no stars yet); if all are done, the earliest without 3 stars. */
 function hereIdx(){let i=LV.findIndex(l=>!(prog['s:'+l.id]));if(i<0)i=LV.findIndex(l=>(prog['s:'+l.id]||0)<3);return i<0?LV.length-1:i}
-/* ---------- level pictures: an island journey, from the shore to the volcano ---------- */
-const LVNAMES=['The Shore','Palm Grove','Lagoon','Village','Rolling Hills','Rainforest','Waterfall','Sea Cliffs','Mountain Pass','Volcano Summit'];
-const LVART=[
- ['#ffe7b8','#9fe0f0',()=>`<circle cx="92" cy="20" r="9" fill="#fff6d8"/><rect y="42" width="120" height="16" fill="#3fb8d6"/><path d="M0 46q15-3 30 0t30 0 30 0 30 0" stroke="#e9fbff" stroke-width="1.5" fill="none"/><path d="M0 58Q40 50 80 58T120 56V80H0Z" fill="#f3d39a"/><circle cx="30" cy="66" r="2" fill="#e8b96a"/><path d="M70 66l6-5 6 5z" fill="#ff8a6b"/>`],
- ['#bfe9d9','#7fcfa3',()=>`<path d="M0 62Q60 54 120 62V80H0Z" fill="#e8d29a"/>`+[[26,30],[60,22],[94,32]].map(([x,y])=>`<path d="M${x} 64Q${x-3} ${y+16} ${x+2} ${y}" stroke="#7a4f2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`+[[-1,-.2],[1,-.3],[-.7,.5],[.8,.6]].map(([dx,dy])=>`<path d="M${x+2} ${y}q${dx*10} ${dy*10-5} ${dx*20} ${dy*12+3}q${-dx*8} -2 ${-dx*20} ${-dy*12-3}z" fill="#2f8a4f"/>`).join('')).join('')],
- ['#cbeef7','#5cc7d9',()=>`<path d="M0 30Q30 22 60 28T120 26V42H0Z" fill="#3a9a5a"/><ellipse cx="60" cy="58" rx="54" ry="16" fill="#2aaecb"/><ellipse cx="60" cy="58" rx="36" ry="9" fill="#7fdcef" opacity=".7"/><path d="M40 56q6-3 12 0M64 62q6-3 12 0" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M84 46l10-14 10 14z" fill="#f2f2f2"/><path d="M94 32v14" stroke="#7a4f2a" stroke-width="1.5"/>`],
- ['#ffe2c2','#ffb98a',()=>`<path d="M0 60H120V80H0Z" fill="#c98b4f"/>`+[[14,40,26],[46,34,30],[82,42,26]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${60-y}" fill="#f3e3c4"/><path d="M${x-4} ${y}L${x+w/2} ${y-14}L${x+w+4} ${y}Z" fill="#8a5a2b"/><rect x="${x+w/2-4}" y="${y+8}" width="8" height="${52-y}" fill="#7a4f2a"/>`).join('')+`<circle cx="104" cy="16" r="7" fill="#fff6d8"/>`],
- ['#d4ecff','#eaf7e4',()=>`<circle cx="28" cy="18" r="7" fill="#ffe28a"/><path d="M0 50Q30 34 60 46T120 40V80H0Z" fill="#8fcf6f"/><path d="M0 62Q40 48 80 60T120 56V80H0Z" fill="#5fae5a"/><path d="M0 72Q50 64 120 72V80H0Z" fill="#3f8f45"/><path d="M62 46q2-8 8-10" stroke="#3f8f45" stroke-width="1.5" fill="none"/>`],
- ['#0f3b2c','#1f6b45',()=>Array.from({length:7},(_,k)=>`<path d="M${k*20-6} 80L${k*20+6} ${24+(k%3)*8}L${k*20+18} 80Z" fill="${k%2?'#2f8a55':'#3fa565'}"/>`).join('')+[[24,30],[70,22],[100,36]].map(([x,y])=>`<path d="M${x} ${y}q8-6 16 0q-8 6-16 0z" fill="#7ed957" opacity=".85"/>`).join('')+`<circle cx="56" cy="44" r="2" fill="#ff6b4a"/><circle cx="60" cy="42" r="2" fill="#f2b200"/>`],
- ['#c7e7ef','#6fb6c8',()=>`<path d="M0 0H44L50 80H0Z" fill="#4d6b5a"/><path d="M76 0H120V80H70Z" fill="#4d6b5a"/><rect x="46" y="0" width="28" height="70" fill="#e9fbff"/><path d="M50 0v70M58 0v70M66 0v70" stroke="#bfeefb" stroke-width="2"/><ellipse cx="60" cy="72" rx="34" ry="8" fill="#ffffff"/><ellipse cx="60" cy="74" rx="44" ry="7" fill="#7fd0e6" opacity=".6"/>`],
- ['#ffd8b0','#4aa8d0',()=>`<rect y="50" width="120" height="30" fill="#2b7fb0"/><path d="M0 20H40L52 80H0Z" fill="#8a6a52"/><path d="M0 20H40L44 26H0Z" fill="#5fae5a"/><path d="M60 58q10-4 20 0t20 0" stroke="#e9fbff" stroke-width="1.5" fill="none"/><path d="M88 22q4-3 8 0q4-3 8 0" stroke="#3b3b3b" stroke-width="1.4" fill="none"/><circle cx="96" cy="40" r="8" fill="#ffe7b8"/>`],
- ['#b9c9e8','#e8eef7',()=>`<path d="M0 80L30 26L52 56L76 16L120 80Z" fill="#6b7a99"/><path d="M76 16L86 32H66Z" fill="#fff"/><path d="M30 26L37 38H23Z" fill="#fff"/><path d="M40 80Q52 62 58 70T74 80" fill="#c9a46b"/><path d="M48 80Q56 66 62 72" stroke="#fff" stroke-width="1.2" fill="none" stroke-dasharray="2 3"/>`],
- ['#3a0d0d','#b0391f',()=>`<path d="M10 80L50 22H70L110 80Z" fill="#2a1712"/><ellipse cx="60" cy="23" rx="11" ry="3" fill="#ff7a1a"/><path d="M57 24Q52 44 44 62Q54 50 59 36Z" fill="#ff7a1a"/><path d="M64 24Q70 46 80 68Q70 52 62 36Z" fill="#ffb020"/><path d="M54 12l4-8 4 8M62 10l4-7 3 7" stroke="#ffb020" stroke-width="2" fill="none"/><path d="M56 4L60 0L64 4Z" fill="#ffd54a"/><rect x="58.5" y="4" width="1.5" height="10" fill="#ffd54a"/><path d="M60 4h8l-2 3 2 3h-8z" fill="#ff6b4a"/>`]
-];
-let lartN=0;
-function levelArt(n){const [a,b,d]=LVART[n-1],id='la'+(lartN++);
- return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Level ${n}: ${LVNAMES[n-1]}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="120" height="80" fill="url(#${id})"/>${d()}</svg>`}
+/* ---------- levels: a name for what each level teaches, and a picture made from its songs ---------- */
+const LVNAMES=['First Notes','First Chords','Steady Rhythm','Moving Around','Up the Neck','Mixing It Up','Picking Up Speed','Fast Fingers','Expert','Master'];
+function levelArt(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));
+ return `<span class="coll c${idx.length}" role="img" aria-label="Level ${n}: ${LVNAMES[n-1]}">${idx.map(i=>art(i)).join('')}</span>`}
 let lvlSel=1;
 function lvStats(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));return {idx,got:idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0),max:idx.length*3,played:idx.filter(i=>prog['s:'+LV[i].id]).length}}
 function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  let html='<div class="lvrow">';
- LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length;
+ LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
   if(li)html+=`<div class="link${n<=hl?' walked':''}"></div>`;
-  html+=`<button class="lvcard ${band(n)}${n===hl?' atme':''}${all?' done':''}" data-l="${n}" aria-label="Level ${n}, ${LVNAMES[li]}, ${got} of ${max} stars, ${idx.length} songs">${n===hl?'<span class="here">You are here</span>':''}<span class="lpic">${levelArt(n)}</span><span class="lnum">Level ${n}</span><span class="lbody"><b>${LVNAMES[li]}</b><span class="lmeta">★ ${got}/${max} · ${idx.length} songs</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></span></button>`});
+  html+=`<button class="lvcard ${band(n)}${n===hl?' atme':''}${gold?' lgold':all?' lsilver':''}" data-l="${n}" aria-label="Level ${n}, ${LVNAMES[li]}, ${got} of ${max} stars, ${idx.length} songs">${n===hl?'<span class="here">You are here</span>':''}<span class="lpic">${levelArt(n)}</span><span class="lnum">Level ${n}</span><span class="lbody"><b>${LVNAMES[li]}</b><span class="lmeta">★ ${got}/${max} · ${idx.length} songs</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></span></button>`});
  const m=$('path');m.style.width='';m.style.height='';m.innerHTML=html+'</div>';
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
 function renderLevel(){const n=lvlSel,{idx,got,max}=lvStats(n),here=hereIdx();
- $('lvHero').innerHTML=levelArt(n)+`<span class="lnum" style="background:${{e:'#1f9d55',m:'#d98b00',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>`;
+ $('lvHero').innerHTML=levelArt(n)+`<span class="lnum" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>`;
  $('lvTitle').textContent=LVNAMES[n-1];$('lvStars').textContent=`★ ${got}/${max}`;
  $('lvSongs').innerHTML=idx.map(i=>{const s=prog['s:'+LV[i].id]||0,g=!!prog['g:'+LV[i].id];
   return `<li><button data-i="${i}" class="${i===here?'cur':''}"><span class="pic">${art(i)}</span><span><span class="t">${LV[i].name}</span><span class="s">${LV[i].sub}</span><span class="stars" aria-label="${s} of 3 stars"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></span><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></li>`}).join('')}
