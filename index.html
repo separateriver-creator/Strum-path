@@ -462,7 +462,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.3 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.4 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -698,7 +698,7 @@ const win=e=>mode==='mic'?Math.min(.6,Math.max(.32,e.d*G.spb*.9)):.25;
 let lastHear='';
 function setHear(t){if(t===lastHear)return;lastHear=t;$('hHear').textContent=$('iHear').textContent=t}
 const OKC='#34d27b';
-function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:ac.currentTime,s:e.k==='n'?e.s:-1});hud()}
+function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:Math.max(ac.currentTime,tOf(e)),s:e.k==='n'?e.s:-1});hud()}
 /* Accuracy counts only correct notes against missed ones; timing (perfect or good) doesn't change it. */
 function acc(){const c=G.cnt,ok=c.p+c.g,n=ok+c.m;return n?ok/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
@@ -738,9 +738,12 @@ function tick(){if(!G||!G.run||G.paused)return;const now=ac.currentTime,sp=G.spb
  for(const e of G.bg){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked)strum(e.c,tOf(e),.1)}}
  for(const e of G.ev){if(!e.sch&&tOf(e)<now+.12){e.sch=1;if($('guide').checked){e.k==='n'?pluck(OPEN[e.s]+e.f,tOf(e)):strum(e.c,tOf(e))}}}
  if(mode==='mic'&&an&&(tick.f=!tick.f)){const h=hear();setHear(h?(h.f&&h.ch[(Math.round(h.m)%12+12)%12]>.35?nn(h.m):h.best):'–');
-  if(h)for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-EARLY>now)break;if(now>t+win(e))continue;if(lastOn<t-EARLY)continue;
+  if(h){let first=null,hit=false;for(const e of G.ev){if(e.j)continue;const t=tOf(e);if(t-EARLY>now)break;if(now>t+win(e))continue;if(lastOn<t-EARLY)continue;
+   if(!first)first=e;
    const ok=e.k==='n'?(h.f&&Math.abs((((h.m-(OPEN[e.s]+e.f))%12)+18)%12-6)<=TUNE):cscore(h.ch,e.c)>=.48||h.best===e.c;
-   if(ok){judge(e,Math.abs(lastOn-t)<.15?'p':'g');break}}}
+   if(ok){judge(e,Math.abs(lastOn-t)<.15?'p':'g');G.usedOn=lastOn;hit=true;break}}
+   /* a new sound that matches no note: the note the ball is heading for (or just passed) was played wrong */
+   if(!hit&&first&&lastOn!==G.usedOn&&now-lastOn>.08&&(first.k==='n'?h.f:h.best))first.wr=1}}
  for(const e of G.ev)if(!e.j&&now>tOf(e)+win(e))judge(e,'m');
  if(now>G.t0+(G.len+.5)*sp&&G.ev.every(e=>e.j))finish()}
 
@@ -762,10 +765,11 @@ function paint(){
  cx.textAlign='center';cx.textBaseline='middle';
  for(let s=0;s<4;s++){const sc=fcol?'#e8dcc8':SC[s];cx.fillStyle=sc;cx.globalAlpha=fcol?.4:.55;cx.fillRect(0,y(s)-1.5,W,3);cx.globalAlpha=1;cx.fillStyle='#0008';rr(6,y(s)-14,28,28,8);cx.fill();cx.fillStyle=sc;cx.font='600 15px Fredoka,sans-serif';cx.fillText(SN[s],20,y(s)+1)}
  /* no hit bar: the bouncing ball below marks where and when to play */
- for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j==='m'?.35:1;
-  if(e.k==='n'){const yy=y(e.s);cx.fillStyle=(fcol&&e.g!=null?FC[e.g]:SC[e.s])+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
-   const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?'#c0392b':j?OKC:fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
-  else{const cc=j==='m'?'#c0392b':j?OKC:'#ff6b4a';cx.fillStyle=j&&j!=='m'?'rgba(52,210,123,.25)':'rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=cc;cx.lineWidth=3;cx.stroke();
+ const BAD='#e5383b';
+ for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const past=b>=e.t-.02,j=e.j==='m'?'m':e.j&&past?e.j:e.wr&&past&&!e.j?'m':null;cx.globalAlpha=1;
+  if(e.k==='n'){const yy=y(e.s);cx.fillStyle=(j==='m'?BAD:j?OKC:fcol&&e.g!=null?FC[e.g]:SC[e.s])+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
+   const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?BAD:j?OKC:fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
+  else{const cc=j==='m'?BAD:j?OKC:'#ff6b4a';cx.fillStyle=j==='m'?'rgba(229,56,59,.3)':j?'rgba(52,210,123,.25)':'rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=cc;cx.lineWidth=3;cx.stroke();
    cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=cc;rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20);
    if(fcol&&!j){const sh=CH[e.c],fg=FING[e.c]||[];for(let i=0;i<4;i++){if(!sh[i])continue;cx.fillStyle=FC[fg[i]||1];cx.beginPath();cx.arc(x,y(i),r*.62,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*.75}px Fredoka,sans-serif`;cx.fillText(sh[i],x,y(i)+1)}}}
   cx.globalAlpha=1}
@@ -793,7 +797,7 @@ function paint(){
   const gl=cx.createRadialGradient(nowX,by,0,nowX,by,BR*3);gl.addColorStop(0,'rgba(255,230,150,.55)');gl.addColorStop(1,'rgba(255,230,150,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(nowX,by,BR*3,0,7);cx.fill();
   cx.translate(nowX,by);cx.scale(1/sq,sq);const bg=cx.createRadialGradient(-BR*.35,-BR*.4,BR*.1,0,0,BR);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffd54a');cx.fillStyle=bg;cx.beginPath();cx.arc(0,0,BR,0,7);cx.fill();cx.restore()}
  if(G)showLyrics(b);
- if(G){for(const f of G.fx){const t=now-f.at;if(t>.8)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
+ if(G){for(const f of G.fx){const t=now-f.at;if(t>.8||t<0)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
   cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
  
