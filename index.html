@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0e4a5a">
+<script>try{const t=JSON.parse(localStorage.getItem('uke-theme')||'{}'),d=document.documentElement;if(t.mode&&t.mode!=='auto')d.dataset.theme=t.mode;if(t.accent&&t.accent!=='lagoon')d.dataset.accent=t.accent}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +22,11 @@
    COLOUR and TYPE: deep lagoon shell, koa wood, hibiscus coral accent, sun yellow for perfect; Fredoka + Nunito
    LAYOUT: compact top bar, one screen per tab, bottom tab bar in the thumb zone, safe-area padding everywhere */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#08191e);--ink:light-dark(#10262d,#e7f2f1);--mute:light-dark(#53686e,#9db4b6);--band:light-dark(#0e4a5a,#0b3742);--card:light-dark(#f2f7f7,#0f262c);--line:light-dark(#d5e2e3,#1f3c43);--coral:#ff6b4a;--sun:#ffc93c;--sea:#4fd1c5;--tab:64px}
+:root[data-accent=sunset]{--band:light-dark(#7a2e4a,#4d1c2f);--coral:#ff7a3d}
+:root[data-accent=forest]{--band:light-dark(#1f5a3a,#123724);--coral:#e8590c}
+:root[data-accent=ocean]{--band:light-dark(#1d3f8a,#122858);--coral:#ff5c8a}
+:root[data-accent=berry]{--band:light-dark(#5a2a82,#371950);--coral:#ff8a1f}
+:root[data-accent=graphite]{--band:light-dark(#2b2f36,#16191d);--coral:#00a99a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -41,6 +47,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 .logo{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;margin-inline-end:auto}
 .logo img{width:30px;height:30px;border-radius:8px}
+.gear{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;color:#fff}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.gear[aria-current=page]{background:#ffffff26}
 .xp{display:flex;gap:12px;font-weight:800;font-size:14px;color:#ffe7a3;white-space:nowrap}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800}
@@ -50,6 +57,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <header class="top">
   <div class="logo"><img src="icon-192.png" alt="">Strum Path</div>
   <div class="xp"><span id="totStars">★ 0</span><span id="totLv">0/18</span></div>
+  <a class="gear" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.4"/></svg></a>
 </header>
 
 <style>
@@ -269,8 +277,6 @@ body.imm #play .hero{display:none}
   <div class="install" id="inst" hidden><p id="instText">Add Strum Path to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <div class="map" id="mapw"><div class="mapin" id="path"></div></div>
   <p class="note maptip">Swipe sideways along the road · tap a song to play it</p>
-  <p class="note" id="ver">Strum Path version 3.0 · updates itself when you open it online</p>
-  <button id="upd" style="width:100%;margin-top:10px">Check for updates</button>
 </section>
 
 <style>
@@ -280,6 +286,39 @@ body.imm #play .hero{display:none}
 .cl svg{width:70px;height:96px}
 .cl b{font:600 21px Fredoka,sans-serif}.cl span{font-size:12px;color:var(--mute);font-weight:600}
 </style>
+<style>
+#settings h2{font-size:20px;margin:24px 0 10px}
+.sgrp{background:var(--card);border-radius:18px;padding:14px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modes button{height:auto;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.modes button[aria-pressed=true]{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.modes svg{width:46px;height:34px;border-radius:8px}
+.accents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.accents button{height:auto;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.accents button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.sw{display:flex;width:52px;height:30px;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0003}.sw i{flex:1}
+.about{display:flex;align-items:center;gap:12px}.about img{width:48px;height:48px;border-radius:12px}.about b{display:block;font:600 18px Fredoka,sans-serif}.about span{color:var(--mute);font-size:14px}
+#upd{width:100%;margin-top:12px}
+</style>
+<section id="settings" class="view" hidden>
+  <h1>Settings</h1>
+  <h2>Theme</h2>
+  <div class="sgrp">
+    <div class="modes" role="group" aria-label="Light or dark">
+      <button data-mode="auto"><svg viewBox="0 0 46 34"><rect width="23" height="34" fill="#f4f7f7"/><rect x="23" width="23" height="34" fill="#0b1f23"/><rect x="6" y="8" width="12" height="4" rx="2" fill="#10262d"/><rect x="29" y="8" width="12" height="4" rx="2" fill="#e7f2f1"/></svg>Match my phone</button>
+      <button data-mode="light"><svg viewBox="0 0 46 34"><rect width="46" height="34" fill="#f4f7f7"/><rect x="8" y="8" width="22" height="4" rx="2" fill="#10262d"/><rect x="8" y="16" width="30" height="3" rx="1.5" fill="#9db4b6"/></svg>Light</button>
+      <button data-mode="dark"><svg viewBox="0 0 46 34"><rect width="46" height="34" fill="#0b1f23"/><rect x="8" y="8" width="22" height="4" rx="2" fill="#e7f2f1"/><rect x="8" y="16" width="30" height="3" rx="1.5" fill="#53686e"/></svg>Dark</button>
+    </div>
+  </div>
+  <h2>Colours</h2>
+  <div class="sgrp"><div class="accents" id="accents" role="group" aria-label="Colour theme"></div></div>
+  <h2>About</h2>
+  <div class="sgrp">
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 3.1 · updates itself when you open it online</span></div></div>
+    <button id="upd">Check for updates</button>
+  </div>
+</section>
+
 <section id="chords" class="view" hidden>
   <h1>Chords</h1>
   <p>Strings run G C E A from left to right. Tap a chord to hear it.</p>
@@ -556,17 +595,19 @@ $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){
 /* Smooth curve through points (Catmull-Rom as cubic Béziers) */
 function smooth(p){let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
  d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d}
-function renderPath(){let tot=0,done=0;LV.forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
+/* The earliest song on the path you haven't completed (no stars yet); if all are done, the earliest without 3 stars. */
+function hereIdx(){let i=LV.findIndex(l=>!(prog['s:'+l.id]));if(i<0)i=LV.findIndex(l=>(prog['s:'+l.id]||0)<3);return i<0?LV.length-1:i}
+function renderPath(){let tot=0,done=0;const here=hereIdx();LV.forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  const GAP=128,LG=92,H=312,MID=172;let x=26,k=0,pts=[],html='',last=-1;
  LEVELS.forEach((ids,li)=>{const lvl=li+1,idx=ids.map(id=>LV.findIndex(L=>L.id===id)),got=idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0);
   html+=`<div class="flag ${band(lvl)}" style="left:${x}px;--pole:${MID-62}px"><b>Level ${lvl}</b><span>★ ${got}/${idx.length*3}</span></div>`;x+=LG;
-  idx.forEach(i=>{const cx=x+40,cy=MID+Math.round(Math.sin(k*1.15)*34),s=prog['s:'+LV[i].id]||0,g=!!prog['g:'+LV[i].id];pts.push([cx,cy]);if(s)last=pts.length-1;
-   const st=i===cur?'cur':s?(g?'gold':'done'):'';
-   if(i===cur)html+=`<span class="here" style="left:${cx}px;top:${cy-66}px">You are here</span>`;
+  idx.forEach(i=>{const cx=x+40,cy=MID+Math.round(Math.sin(k*1.15)*34),s=prog['s:'+LV[i].id]||0,g=!!prog['g:'+LV[i].id];pts.push([cx,cy]);if(i===here)last=pts.length-1;
+   const st=i===here?'cur':s?(g?'gold':'done'):'';
+   if(i===here)html+=`<span class="here" style="left:${cx}px;top:${cy-66}px">You are here</span>`;
    html+=`<button class="node ${st}" data-i="${i}" style="left:${cx-40}px;top:${cy-40}px" aria-label="${LV[i].name}, level ${lvl}, ${s} of 3 stars">${art(i)}</button>`+
     `<div class="nl" style="left:${cx-63}px;top:${cy+46}px"><span class="nm">${LV[i].name}</span><span class="stars" aria-hidden="true"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></div>`;
    x+=GAP;k++});x+=10});
- const W=x+30,first=[0,pts[0][1]],road=smooth([first,...pts,[W,pts[pts.length-1][1]]]),walked=last>=0?smooth([first,...pts.slice(0,last+1)]):'';
+ const W=x+30,first=[0,pts[0][1]],road=smooth([first,...pts,[W,pts[pts.length-1][1]]]),walked=last>0?smooth([first,...pts.slice(0,last+1)]):'';
  const m=$('path');m.style.width=W+'px';m.style.height=H+'px';
  m.innerHTML=`<svg class="road" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="r1" d="${road}"/><path class="r2" d="${road}"/>${walked?`<path class="r3" d="${walked}"/>`:''}</svg>${html}`;
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${LV.length}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
@@ -583,11 +624,11 @@ function renderHome(){
  let tot=0,gold=0,done=0;LV.forEach((l,i)=>{const s=prog['s:'+LV[i].id]||0;tot+=s;if(s)done++;if(s&&prog['g:'+LV[i].id])gold++});
  const sk=streak();$('hStars').textContent=tot;$('hStarsOf').textContent='of '+LV.length*3;$('hGold').textContent=gold;$('hDone').textContent=done;$('hDoneOf').textContent='of '+LV.length;$('hStreak').textContent=sk;
  $('hStreakTxt').textContent=sk?`${sk}-day streak, keep it going`:'Play a song to start a streak';
- const played=!!prog['s:'+LV[cur].id];
- $('hCont').innerHTML=`<div class="pic">${art(cur)}</div><div class="bd"><span class="k">${played?'Keep practising':'Continue your path'}</span><div><h3>${LV[cur].name}</h3><div class="meta">${difChip(cur)}${starHtml(cur)}</div></div><button class="btn-main go" id="hGo">Play</button></div>`;
- $('hGo').onclick=()=>startSong(cur);
- const todo=LV.map((l,i)=>i).filter(i=>i!==cur&&(prog['s:'+LV[i].id]||0)<3).sort((a,b)=>DIF[a]-DIF[b]||a-b).slice(0,6);
- const list=todo.length?todo:LV.map((l,i)=>i).filter(i=>i!==cur).sort((a,b)=>DIF[b]-DIF[a]).slice(0,6);
+ const hi=hereIdx(),played=!!prog['s:'+LV[hi].id];
+ $('hCont').innerHTML=`<div class="pic">${art(hi)}</div><div class="bd"><span class="k">${played?'Go for 3 stars':'Continue your path'}</span><div><h3>${LV[hi].name}</h3><div class="meta">${difChip(hi)}${starHtml(hi)}</div></div><button class="btn-main go" id="hGo">Play</button></div>`;
+ $('hGo').onclick=()=>startSong(hi);
+ const todo=LV.map((l,i)=>i).filter(i=>i!==hi&&(prog['s:'+LV[i].id]||0)<3).sort((a,b)=>DIF[a]-DIF[b]||a-b).slice(0,6);
+ const list=todo.length?todo:LV.map((l,i)=>i).filter(i=>i!==hi).sort((a,b)=>DIF[b]-DIF[a]).slice(0,6);
  $('hNext').innerHTML=list.map(i=>`<button data-i="${i}"><span class="pic">${art(i)}${difChip(i)}</span><span class="t">${LV[i].name}</span></button>`).join('')}
 $('hNext').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startSong(+b.dataset.i)});
 $('lvBtn').onclick=()=>{location.hash='#learn'};
@@ -628,8 +669,22 @@ function tune(){if(tOn&&!$('tuner').hidden&&an){an.getFloatTimeDomainData(td);le
 tune();
 
 /* ---------- views ---------- */
-const VIEWS=['home','play','learn','chords','tuner'];
+const VIEWS=['home','play','learn','chords','tuner','settings'];
+/* ---------- theme ---------- */
+const ACC=[['lagoon','Lagoon','#0e4a5a','#ff6b4a'],['sunset','Sunset','#7a2e4a','#ff7a3d'],['forest','Forest','#1f5a3a','#e8590c'],['ocean','Ocean','#1d3f8a','#ff5c8a'],['berry','Berry','#5a2a82','#ff8a1f'],['graphite','Graphite','#2b2f36','#00a99a']];
+let theme={mode:'auto',accent:'lagoon'};try{Object.assign(theme,JSON.parse(localStorage.getItem('uke-theme')||'{}'))}catch(e){}
+$('accents').innerHTML=ACC.map(([id,n,b,a])=>`<button data-acc="${id}"><span class="sw"><i style="background:${b}"></i><i style="background:${a}"></i></span>${n}</button>`).join('');
+function applyTheme(){const d=document.documentElement;if(theme.mode==='auto')delete d.dataset.theme;else d.dataset.theme=theme.mode;
+ if(theme.accent==='lagoon')delete d.dataset.accent;else d.dataset.accent=theme.accent;
+ document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===theme.mode));
+ document.querySelectorAll('.accents button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc===theme.accent));
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.querySelector('.top')).backgroundColor;
+ try{localStorage.setItem('uke-theme',JSON.stringify(theme))}catch(e){}}
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){theme.mode=b.dataset.mode;applyTheme()}});
+$('accents').addEventListener('click',e=>{const b=e.target.closest('button');if(b){theme.accent=b.dataset.acc;applyTheme()}});
+applyTheme();
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+ document.querySelector('.gear').toggleAttribute('aria-current',v==='settings');if(v==='settings')document.querySelector('.gear').setAttribute('aria-current','page');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 requestAnimationFrame(draw);
