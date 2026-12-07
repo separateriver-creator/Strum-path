@@ -462,7 +462,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.1 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.2 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -758,10 +758,10 @@ function paint(){
  cx.fillStyle='rgba(255,220,180,.04)';for(let i=0;i<9;i++)cx.fillRect(0,(i*37+H*.13)%H,W,2+i%3);
  for(let k=Math.floor(b-nowX/ppb)-1;k<b+W/ppb+1;k++){const x=nowX+(k-b)*ppb,ms=((k%bpb)+bpb)%bpb===0;cx.fillStyle=ms?'#c8c2b6':'rgba(200,194,182,.28)';cx.fillRect(x-(ms?2:1),top-14,ms?4:2,bot-top+28)}
  cx.textAlign='center';cx.textBaseline='middle';
- for(let s=0;s<4;s++){cx.fillStyle=SC[s];cx.globalAlpha=.55;cx.fillRect(0,y(s)-1.5,W,3);cx.globalAlpha=1;cx.fillStyle='#0008';rr(6,y(s)-14,28,28,8);cx.fill();cx.fillStyle=SC[s];cx.font='600 15px Fredoka,sans-serif';cx.fillText(SN[s],20,y(s)+1)}
+ for(let s=0;s<4;s++){const sc=fcol?'#e8dcc8':SC[s];cx.fillStyle=sc;cx.globalAlpha=fcol?.4:.55;cx.fillRect(0,y(s)-1.5,W,3);cx.globalAlpha=1;cx.fillStyle='#0008';rr(6,y(s)-14,28,28,8);cx.fill();cx.fillStyle=sc;cx.font='600 15px Fredoka,sans-serif';cx.fillText(SN[s],20,y(s)+1)}
  /* no hit bar: the bouncing ball below marks where and when to play */
  for(const e of ev){const x=nowX+(e.t-b)*ppb;if(x>W+80||x+e.d*ppb<-60)continue;const j=e.j;cx.globalAlpha=j==='m'?.35:1;
-  if(e.k==='n'){const yy=y(e.s);cx.fillStyle=SC[e.s]+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
+  if(e.k==='n'){const yy=y(e.s);cx.fillStyle=(fcol&&e.g!=null?FC[e.g]:SC[e.s])+'55';rr(x,yy-r*.45,Math.max(0,e.d*ppb-r),r*.9,r*.45);cx.fill();
    const fc=fcol&&e.g!=null?FC[e.g]:SC[e.s];cx.fillStyle=j==='m'?'#c0392b':j?OKC:fc;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.fillStyle='#1d120a';cx.font=`700 ${r*1.05}px Fredoka,sans-serif`;cx.fillText(e.f,x,yy+1)}
   else{const cc=j==='m'?'#c0392b':j?OKC:'#ff6b4a';cx.fillStyle=j&&j!=='m'?'rgba(52,210,123,.25)':'rgba(255,107,74,.22)';rr(x-13,top-r,26,bot-top+2*r,13);cx.fill();cx.strokeStyle=cc;cx.lineWidth=3;cx.stroke();
    cx.font='600 16px Fredoka,sans-serif';const pw=Math.max(48,cx.measureText(lab(e.c)).width+20);cx.fillStyle=cc;rr(x-pw/2,5,pw,28,14);cx.fill();cx.fillStyle='#fff';cx.fillText(lab(e.c),x,20);
@@ -977,8 +977,8 @@ try{if(localStorage.getItem('uke-lyrics')==='0')$('lyrOn').checked=false}catch(e
 $('lyrOn').onchange=()=>{lastLyr=-2;try{localStorage.setItem('uke-lyrics',$('lyrOn').checked?'1':'0')}catch(e){}};
 const saveMusic=()=>{try{localStorage.setItem('uke-music',JSON.stringify({on:$('music').checked,vol:+$('mvol').value}))}catch(e){}if(musicBus)musicBus.gain.value=(+$('mvol').value/100)*.9};
 $('music').onchange=saveMusic;$('mvol').oninput=saveMusic;
-let fcol=true;try{fcol=localStorage.getItem('uke-fcol')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
-$('fcol').onchange=e=>{fcol=e.target.checked;$('legend').hidden=!fcol;try{localStorage.setItem('uke-fcol',fcol?'1':'0')}catch(x){}};
+let fcol=true;try{fcol=localStorage.getItem('uke-fcol2')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
+$('fcol').onchange=e=>{fcol=e.target.checked;$('legend').hidden=!fcol;try{localStorage.setItem('uke-fcol2',fcol?'1':'0')}catch(x){}};
 /* ---------- pause and practice speed ---------- */
 let pzShown=0;
 function pause(){if(!G||!G.run||G.paused)return;G.paused=true;pzShown=performance.now();try{ac.suspend()}catch(e){}$('pzSong').textContent=LV[cur].name+(pmode==='practice'?' · Practice':'');$('pzSpd').hidden=pmode!=='practice';$('pause').hidden=false;wake(false)}
