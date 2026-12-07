@@ -395,7 +395,7 @@ body.imm #play .hero{display:none}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 3.5 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 3.6 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -752,17 +752,20 @@ $('rRetry').onclick=play;$('rNext').onclick=()=>{if(pmode==='practice'){pmode='p
 let fcol=true;try{fcol=localStorage.getItem('uke-fcol')!=='0'}catch(e){}$('fcol').checked=fcol;$('legend').hidden=!fcol;
 $('fcol').onchange=e=>{fcol=e.target.checked;$('legend').hidden=!fcol;try{localStorage.setItem('uke-fcol',fcol?'1':'0')}catch(x){}};
 /* ---------- pause and practice speed ---------- */
-function pause(){if(!G||!G.run||G.paused)return;G.paused=true;try{ac.suspend()}catch(e){}$('pzSong').textContent=LV[cur].name+(pmode==='practice'?' · Practice':'');$('pzSpd').hidden=pmode!=='practice';$('pause').hidden=false;wake(false)}
+let pzShown=0;
+function pause(){if(!G||!G.run||G.paused)return;G.paused=true;pzShown=performance.now();try{ac.suspend()}catch(e){}$('pzSong').textContent=LV[cur].name+(pmode==='practice'?' · Practice':'');$('pzSpd').hidden=pmode!=='practice';$('pause').hidden=false;wake(false)}
 function resume(){if(!G||!G.paused)return;$('pause').hidden=true;const go=()=>{if(G)G.paused=false;wake(true)};try{ac.resume().then(go,go)}catch(e){go()}}
 function showSpeed(){const t=Math.round(ptempo*100)+'%';$('spdV').textContent=$('pzV').textContent=t}
 /* change speed mid-song: keep the current beat where it is and stretch what comes next */
 function setSpeed(d){ptempo=Math.min(1.2,Math.max(.4,Math.round((ptempo+d/100)*20)/20));try{localStorage.setItem('uke-ptempo',ptempo)}catch(e){}showSpeed();
  tempo=ptempo;if(G){const now=ac.currentTime,b=(now-G.t0)/G.spb,ns=60/(G.L.bpm*tempo);G.t0=now-b*ns;G.spb=ns}}
 $('spdDn').onclick=()=>setSpeed(-5);$('spdUp').onclick=()=>setSpeed(5);
-$('pzSpd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.d)});
-$('pzGo').onclick=resume;$('pzRe').onclick=()=>{$('pause').hidden=true;play()};$('pzQ').onclick=()=>{$('pause').hidden=true;exitImm()};
+const pzOk=()=>performance.now()-pzShown>450;
+$('pzSpd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&pzOk())setSpeed(+b.dataset.d)});
+$('pzGo').onclick=()=>{if(pzOk())resume()};$('pzRe').onclick=()=>{if(!pzOk())return;$('pause').hidden=true;play()};$('pzQ').onclick=()=>{if(!pzOk())return;$('pause').hidden=true;exitImm()};
 addEventListener('keydown',e=>{if(!isImm()||/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Space'||e.key==='Escape'){e.preventDefault();if(G&&G.paused)resume();else if(G&&G.run)pause()}});
-cv.addEventListener('pointerdown',e=>{if(!G||!G.run)return;e.preventDefault();pause()});
+/* Pause when the tap finishes, so the same tap can't land on a pause-menu button. */
+cv.addEventListener('click',e=>{if(!G||!G.run||G.paused)return;e.preventDefault();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.run)pause();else if(!document.hidden&&G&&G.run)wake(true)});
 
 /* ---------- tuner ---------- */
