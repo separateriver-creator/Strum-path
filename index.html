@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="res sinfo" id="sInfo" hidden role="dialog" aria-modal="true" aria-labelledby="siName"><div class="rbox">
       <button class="siX" id="siX" aria-label="Close">✕</button>
       <div class="lvup" id="siLvUp" hidden></div><div class="rpic" id="siPic"></div><p class="sihead" id="siHead" hidden></p><p class="silv" id="siLv"></p><h2 id="siName"></h2><p class="song" id="siSub"></p>
-      <div class="stars3" id="siStars"></div><p class="medal" id="siMedal"></p><div class="parts" id="siParts" hidden></div>
+      <div class="stars3" id="siStars"></div><p class="medal" id="siMedal"></p><p class="partsh" id="siPartsH"></p><div class="parts" id="siParts" hidden></div>
       <div class="sigrid"><div><span id="siL1">High score</span><b id="siHi">–</b></div><div><span id="siL2">Best accuracy</span><b id="siAcc">–</b></div><div><span id="siL3">Times played</span><b id="siN">0</b></div></div><p class="nb" id="siNew" hidden>New high score!</p>
       <div class="row"><button id="siPrac">Practice</button><button class="btn-main" id="siPlay">Play</button><button class="btn-main" id="siNext" hidden>Next song</button></div>
     </div></div>
@@ -153,10 +153,11 @@ body.imm #play .hero{display:none}
 .sinfo .row button{flex:1}
 #siNew{margin:10px auto 12px;display:table}#siNew[hidden]{display:none}
 .sihead{margin:0 0 2px;font:600 clamp(26px,8vw,34px)/1.1 Fredoka,sans-serif;color:#ffd54a}
-.parts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
-.part{min-width:76px;padding:8px 10px;border-radius:14px;background:#ffffff1a}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:10px 0 2px}.parts[hidden]{display:none}.res .part{min-width:0!important;padding:8px 4px!important}.part i{font-size:17px!important}
+.partsh{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.res .part{display:block;height:auto;flex:0 1 auto;line-height:1.25;min-width:76px;min-height:0;padding:8px 10px;border:0;border-radius:14px;background:#ffffff1a;color:inherit;font:inherit;cursor:pointer}.part:hover,.part:focus-visible{background:#ffffff2e}.part em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#ff8a6b}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
 .part i{display:block;font-style:normal;font-size:20px;letter-spacing:1px;line-height:1.2}.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}.part small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.part.gold{box-shadow:inset 0 0 0 2px #f5b80088}
+.part.gold{box-shadow:inset 0 0 0 2px #f5b80088}.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a26}
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -485,7 +486,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.8 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.9 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -765,7 +766,8 @@ const nn=m=>{const r=Math.round(m);return NAMES[(r%12+12)%12]+(Math.floor(r/12)-
 const lenOf=L=>{const e=L.ev[L.ev.length-1];return e.t+e.d};
 async function wake(on){try{if(on&&navigator.wakeLock&&!lock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
 function start(){audio();$('res').hidden=true;lastLyr=-2;const L=LV[cur],spb=60/(L.bpm*tempo),bpb=L.bpb||4;
- G={L,spb,bpb,ev:L.ev.map(e=>({...e,j:null,sch:0})),bg:(L.bg||[]).map(e=>({...e,sch:0})),t0:ac.currentTime+.2+bpb*spb,len:lenOf(L),nc:-bpb,mb:0,harm:buildHarm(L),score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};$('go').textContent='Stop';hud();wake(true)}
+ const sg=segPart,o=sg?sg.t0:0,t1=sg?sg.t1:1e9,inR=e=>e.t>=o-1e-6&&e.t<t1-1e-6,hb=buildHarm(L);
+ G={L,spb,bpb,part:sg,off:o,ev:L.ev.filter(inR).map(e=>({...e,t:e.t-o,j:null,sch:0})),bg:(L.bg||[]).filter(e=>e.t<t1-1e-6&&e.t+e.d>o+1e-6).map(e=>({...e,t:Math.max(0,e.t-o),d:Math.min(e.t+e.d,t1)-Math.max(e.t,o),sch:0})),t0:ac.currentTime+.2+bpb*spb,len:sg?Math.min(lenOf(L),t1)-o:lenOf(L),nc:-bpb,mb:0,harm:sg?bi=>hb(bi+o/bpb):hb,score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};$('go').textContent='Stop';hud();wake(true)}
 function stop(){G=null;$('pause').hidden=true;try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}$('go').textContent='Start';hud();wake(false)}
 const tOf=e=>G.t0+e.t*G.spb;
 /* Leniency: how early a note may be played, how late (longer notes get longer), and how far out of tune (in semitones) */
@@ -792,6 +794,7 @@ function lvDone(n){const {idx,played}=lvStats(n);return {all:played===idx.length
 function confetti(){const c=document.createElement('div');c.className='confetti';const col=['#ffd54a','#ff6b4a','#4fd1c5','#f062c0','#3f9ff5','#34d27b'];
  c.innerHTML=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${col[k%6]};--t:${2.2+Math.random()*1.8}s;--d:${Math.random()*.8}s;--r:${(Math.random()*4-2)*360}deg"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}
 function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9?3:a>=.6?2:1,gold=miss===0;
+ if(G.part){finishPart(a,miss,st,gold);return}
  if(pmode==='practice'){finishPractice(a,miss);return}
  const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}
  const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
@@ -808,6 +811,10 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  $('rPic').hidden=newAll||newGold;resNext=null;if(newAll&&ln<10){const nx=LV.findIndex(L=>L.lvl===ln+1&&!prog['s:'+L.id]);resNext=nx>=0?nx:LV.findIndex(L=>L.lvl===ln+1)}
  $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('go').textContent='Start';
  showRun({prac:false,st,gold,a,miss,score:G.score,newHi,hi:prog['h:'+sid]||0,parts:partStats(G.L,G.ev),title:$('rTitle').textContent,banner:(newAll||newGold)?{cls:$('rLv').className,html:$('rLv').innerHTML}:null,next:cur<LV.length-1?(resNext!=null?resNext:cur+1):null,nextLabel:$('rNext').textContent})}
+function finishPart(a,miss,st,gold){const L=LV[cur],sg=G.part,pk='p:'+L.id,bestArr=prog[pk]||[],ob=bestArr[sg.k]||[0,false],prac=pmode==='practice';
+ let better=false;if(!prac&&(st>ob[0]||(st===ob[0]&&gold&&!ob[1]))){bestArr[sg.k]=[st,gold];prog[pk]=bestArr;better=true}
+ {const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();$('go').textContent='Start';
+ showRun({prac,part:sg,st,gold,a,miss,score:G.score,better,tempo:ptempo,title:prac?(a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising'):gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising'})}
 function finishPractice(a,miss){$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
  $('rTitle').textContent=a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising';$('rSong').textContent=LV[cur].name+' · Practice at '+Math.round(ptempo*100)+'% speed';$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML='';$('rStars').removeAttribute('role');$('rStars').removeAttribute('aria-label');
@@ -880,7 +887,7 @@ function paint(){
   cx.save();cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(nowX+2,by+BR*sq+3,BR*.9,BR*.35,0,0,7);cx.fill();
   const gl=cx.createRadialGradient(nowX,by,0,nowX,by,BR*3);gl.addColorStop(0,'rgba(255,230,150,.55)');gl.addColorStop(1,'rgba(255,230,150,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(nowX,by,BR*3,0,7);cx.fill();
   cx.translate(nowX,by);cx.scale(1/sq,sq);const bg=cx.createRadialGradient(-BR*.35,-BR*.4,BR*.1,0,0,BR);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffd54a');cx.fillStyle=bg;cx.beginPath();cx.arc(0,0,BR,0,7);cx.fill();cx.restore()}
- if(G)showLyrics(b);
+ if(G)showLyrics(b+(G.off||0));
  if(G){for(const f of G.fx){const t=now-f.at;if(t>.8||t<0)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
   cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
@@ -1027,11 +1034,13 @@ addEventListener('resize',()=>{if(location.hash==='#level')requestAnimationFrame
 function scrollLevel(){drawRoad();const w=$('lvMap'),n=$('lvSongs').querySelector('li.cur')||[...$('lvSongs').children].find(li=>!/sgold|ssilver/.test(li.className));if(!w.clientWidth)return;if(!n){w.scrollLeft=0;return}const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}
 function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw');if(n&&w.clientWidth){const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
-function startSong(i,m){pmode=m==='practice'?'practice':'perform';pick(i);enterImm();play()}
+let segPart=null;
+function startSong(i,m,k){pmode=m==='practice'?'practice':'perform';pick(i);segPart=null;if(k!=null){const b=partsOf(LV[i]);segPart={k,n:b.length-1,t0:b[k],t1:b[k+1]}}enterImm();play();$('imName').textContent=LV[i].name+(segPart?` · Part ${k+1} of ${segPart.n}`:'')}
 $('path').addEventListener('click',e=>{const b=e.target.closest('.lvcard');if(b){lvlSel=+b.dataset.l;location.hash='#level'}});
 $('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 let siIdx=0;
-function openSong(i){siIdx=i;siMode='perform';siNextIdx=null;$('siHead').hidden=true;$('siParts').hidden=true;$('siLvUp').hidden=true;$('siPic').hidden=false;$('siNew').hidden=true;$('siNext').hidden=true;
+let siPart=null,siNextPart=null;
+function openSong(i){siIdx=i;siMode='perform';siNextIdx=null;siPart=null;siNextPart=null;$('siHead').hidden=true;$('siParts').hidden=false;$('siParts').innerHTML=partCards(i);$('siPartsH').textContent='Parts · tap one to play just that part';$('siLvUp').hidden=true;$('siPic').hidden=false;$('siNew').hidden=true;$('siNext').hidden=true;
  $('siL1').textContent='High score';$('siL2').textContent='Best accuracy';$('siL3').textContent='Times played';$('siPlay').textContent='Play';$('siPrac').textContent='Practice';const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id],kind=g?'gold':'silver',hi=prog['h:'+L.id],ac=prog['a:'+L.id];
  $('siPic').innerHTML=art(i);$('siLv').textContent=`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;$('siName').textContent=L.name;
  $('siSub').textContent=L.sub+(LYR[L.id]?' · ♪ lyrics':'');
@@ -1043,22 +1052,29 @@ function openSong(i){siIdx=i;siMode='perform';siNextIdx=null;$('siHead').hidden=
 function closeSong(){$('sInfo').hidden=true}
 let siMode='perform',siNextIdx=null;
 const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
+function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L);
+ return b.slice(0,-1).map((t0,k)=>{const r=res?res[k]:null,bb=best[k]||[0,false],st=r?r.st:bb[0],g=r?r.gold:bb[1],b1=Math.floor(t0/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb);
+  return `<button class="part${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
 function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
  else{const kind=r.gold?'gold':'silver';$('siStars').innerHTML=starRow(r.st,kind,.28);$('siStars').setAttribute('aria-label',`${r.st} ${kind} star${r.st>1?'s':''} out of 3`);
   $('siMedal').className='medal '+kind;$('siMedal').textContent=r.gold?`Gold star${r.st>1?'s':''}: you didn’t miss a single note!`:`Silver star${r.st>1?'s':''}. Miss nothing to make ${r.st>1?'them':'it'} gold (${r.miss} missed).`}
- $('siParts').hidden=false;$('siParts').innerHTML=r.parts.map((p,k)=>`<div class="part${p.gold?' gold':''}" role="img" aria-label="Part ${k+1}: ${p.st} ${p.gold?'gold':'silver'} star${p.st>1?'s':''}, ${Math.round(p.a*100)}%"><span>Part ${k+1}</span><i><b class="${p.gold?'g':'s'}">${'★'.repeat(p.st)}</b><b class="e">${'★'.repeat(3-p.st)}</b></i><small>${Math.round(p.a*100)}%</small></div>`).join('');
+ if(r.part){$('siLv').textContent=`Part ${r.part.k+1} of ${r.part.n}`+(r.prac?` · practice at ${Math.round(r.tempo*100)}% speed`:'');$('siParts').innerHTML=partCards(i,null,r.part.k)}else $('siParts').innerHTML=partCards(i,r.parts);$('siPartsH').textContent=r.part?'Parts · tap one to play it':'Stars for each part · tap one to play it';
  $('siL1').textContent=r.prac?'Accuracy':'Score';$('siHi').textContent=r.prac?Math.round(r.a*100)+'%':r.score.toLocaleString();
  $('siL2').textContent=r.prac?'Missed':'Accuracy';$('siAcc').textContent=r.prac?r.miss:Math.round(r.a*100)+'%';
- $('siL3').textContent=r.prac?'Speed':'High score';$('siN').textContent=r.prac?Math.round(r.tempo*100)+'%':r.hi.toLocaleString();
+ $('siL3').textContent=r.prac?'Speed':r.part?'Best for this part':'High score';$('siN').textContent=r.prac?Math.round(r.tempo*100)+'%':r.part?(()=>{const b=(prog['p:'+L.id]||[])[r.part.k];return b?'★'.repeat(b[0]):'–'})():r.hi.toLocaleString();
+ if(r.part&&!r.prac){$('siMedal').textContent=(r.gold?`Gold star${r.st>1?'s':''} for this part: no misses!`:`Silver star${r.st>1?'s':''} for this part (${r.miss} missed).`)+(r.better?' New best for this part!':'')}
  $('siNew').hidden=!r.newHi;
  if(r.banner){$('siLvUp').hidden=false;$('siLvUp').className=r.banner.cls;$('siLvUp').innerHTML=r.banner.html;$('siPic').hidden=true}
- siMode=r.prac?'practice':'perform';$('siPlay').textContent=r.prac?'Practise again':'Play again';$('siPrac').textContent=r.prac?'Perform it':'Practice';
- siNextIdx=r.prac?null:r.next;$('siNext').hidden=siNextIdx==null;$('siNext').textContent=r.nextLabel||'Next song';$('siNext').focus()}
+ siMode=r.prac?'practice':'perform';siPart=r.part?r.part.k:null;$('siPlay').textContent=r.prac?'Practise again':r.part?'Play part again':'Play again';$('siPrac').textContent=r.prac?'Perform it':'Practice';
+ if(r.part){siNextIdx=null;siNextPart=r.part.k+1<r.part.n?r.part.k+1:null;$('siNext').hidden=false;$('siNext').textContent=siNextPart!=null?'Next part':'Full song'}
+ else{siNextPart=null;siNextIdx=r.prac?null:r.next;$('siNext').hidden=siNextIdx==null;$('siNext').textContent=r.nextLabel||'Next song'}$('siNext').focus()}
 $('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
-$('siPlay').onclick=()=>{closeSong();startSong(siIdx,siMode)};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,siMode==='practice'?'perform':'practice')};$('siNext').onclick=()=>{const n=siNextIdx;closeSong();if(n!=null)startSong(n,'perform')};
+$('siPlay').onclick=()=>{closeSong();startSong(siIdx,siMode,siPart)};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,siMode==='practice'?'perform':'practice',siPart)};
+$('siNext').onclick=()=>{const n=siNextIdx,np=siNextPart,i=siIdx,wasPart=siPart!=null;closeSong();if(wasPart){startSong(i,'perform',np==null?undefined:np);return}if(n!=null)startSong(n,'perform')};
+$('siParts').addEventListener('click',e=>{const b=e.target.closest('button[data-part]');if(!b)return;const i=siIdx;closeSong();startSong(i,'perform',+b.dataset.part)});
 function refreshView(){const v=location.hash.slice(1);if(v==='home')renderHome();if(v==='level')renderLevel()}
 /* ---------- home ---------- */
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1091,8 +1107,8 @@ function exitImm(fromBack){if(!isImm())return;stop();if(!tOn)micOff();$('mban').
 addEventListener('popstate',()=>{if(isImm())exitImm(true)});
 $('imX').onclick=()=>exitImm();$('mban').onclick=()=>{$('mban').hidden=true};$('rExit').onclick=()=>exitImm();
 async function play(){audio();tempo=pmode==='practice'?ptempo:1;const pr=pmode==='practice';document.body.classList.toggle('prac',pr);$('imMode').hidden=!pr;$('imSpd').hidden=!pr;$('imSt').querySelectorAll('span')[0].hidden=pr;$('imSt').querySelectorAll('span')[1].hidden=pr;showSpeed();const ok=await micOn();mode=ok?'mic':'tap';$('mban').hidden=ok;clearTimeout(play.t);if(!ok)play.t=setTimeout(()=>{$('mban').hidden=true},7000);if(!ok)setHear('–');start()}
-$('go').onclick=()=>{if(G&&G.run){stop();return}enterImm();play()};
-$('rRetry').onclick=play;$('rNext').onclick=()=>{if(pmode==='practice'){pmode='perform';play();return}pick(resNext!=null?resNext:Math.min(cur+1,LV.length-1));resNext=null;$('imName').textContent=LV[cur].name;play()};
+$('go').onclick=()=>{if(G&&G.run){stop();return}segPart=null;enterImm();play()};
+$('rRetry').onclick=()=>{segPart=null;play()};$('rNext').onclick=()=>{if(pmode==='practice'){pmode='perform';play();return}pick(resNext!=null?resNext:Math.min(cur+1,LV.length-1));resNext=null;$('imName').textContent=LV[cur].name;play()};
 try{const m=JSON.parse(localStorage.getItem('uke-music')||'{}');if(m.on===false)$('music').checked=false;if(m.vol!=null)$('mvol').value=m.vol}catch(e){}
 try{if(localStorage.getItem('uke-lyrics')==='0')$('lyrOn').checked=false}catch(e){}
 $('lyrOn').onchange=()=>{lastLyr=-2;try{localStorage.setItem('uke-lyrics',$('lyrOn').checked?'1':'0')}catch(e){}};
