@@ -47,10 +47,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
     <div class="res sinfo" id="sInfo" hidden role="dialog" aria-modal="true" aria-labelledby="siName"><div class="rbox">
       <button class="siX" id="siX" aria-label="Close">✕</button>
-      <div class="rpic" id="siPic"></div><p class="silv" id="siLv"></p><h2 id="siName"></h2><p class="song" id="siSub"></p>
-      <div class="stars3" id="siStars"></div><p class="medal" id="siMedal"></p>
-      <div class="sigrid"><div><span>High score</span><b id="siHi">–</b></div><div><span>Best accuracy</span><b id="siAcc">–</b></div><div><span>Times played</span><b id="siN">0</b></div></div>
-      <div class="row"><button id="siPrac">Practice</button><button class="btn-main" id="siPlay">Play</button></div>
+      <div class="lvup" id="siLvUp" hidden></div><div class="rpic" id="siPic"></div><p class="sihead" id="siHead" hidden></p><p class="silv" id="siLv"></p><h2 id="siName"></h2><p class="song" id="siSub"></p>
+      <div class="stars3" id="siStars"></div><p class="medal" id="siMedal"></p><div class="parts" id="siParts" hidden></div>
+      <div class="sigrid"><div><span id="siL1">High score</span><b id="siHi">–</b></div><div><span id="siL2">Best accuracy</span><b id="siAcc">–</b></div><div><span id="siL3">Times played</span><b id="siN">0</b></div></div><p class="nb" id="siNew" hidden>New high score!</p>
+      <div class="row"><button id="siPrac">Practice</button><button class="btn-main" id="siPlay">Play</button><button class="btn-main" id="siNext" hidden>Next song</button></div>
     </div></div>
 
 <style>
@@ -146,11 +146,17 @@ body:not(.imm) #play .hw,body:not(.imm) #play .hud,body:not(.imm) #play .next{di
 body.imm #play .hero{display:none}
 .rscore{margin:10px 0 0;font-weight:700;opacity:.95}.rscore b{font:600 22px Fredoka,sans-serif}.rscore .hi{display:block;margin-top:4px;color:#ffd54a;font-weight:800}
 .sinfo{z-index:39;place-items:safe center}@media (orientation:landscape) and (max-height:520px){.sinfo .rpic{display:none}.sinfo .rbox{padding-top:6px}.sinfo h2{margin:0}.sinfo .sigrid{margin:8px 0 4px}.sinfo .stars3 svg{width:54px;height:54px}}.sinfo .rbox{position:relative}
-.siX{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
+.siX{position:absolute;right:0;top:0;z-index:3;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
 .silv{margin:0 0 4px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .sigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
 .sigrid div{padding:10px 6px;border-radius:14px;background:#ffffff1a}.sigrid span{display:block;font-size:12px;font-weight:700;opacity:.8}.sigrid b{display:block;margin-top:2px;font:600 20px Fredoka,sans-serif}
 .sinfo .row button{flex:1}
+#siNew{margin:10px auto 12px;display:table}#siNew[hidden]{display:none}
+.sihead{margin:0 0 2px;font:600 clamp(26px,8vw,34px)/1.1 Fredoka,sans-serif;color:#ffd54a}
+.parts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
+.part{min-width:76px;padding:8px 10px;border-radius:14px;background:#ffffff1a}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
+.part i{display:block;font-style:normal;font-size:20px;letter-spacing:1px;line-height:1.2}.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}.part small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.part.gold{box-shadow:inset 0 0 0 2px #f5b80088}
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -479,7 +485,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.7 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.8 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -770,6 +776,11 @@ function setHear(t){if(t===lastHear)return;lastHear=t;$('hHear').textContent=$('
 const OKC='#34d27b';
 function judge(e,q){e.j=q;G.cnt[q]++;if(q==='m')G.combo=0;else{G.combo++;G.best=Math.max(G.best,G.combo);G.score+=Math.round((q==='p'?100:60)*(1+Math.min(G.combo,20)/20));buzz(q==='p'?18:10)}G.fx.push({q,at:Math.max(ac.currentTime,tOf(e)),s:e.k==='n'?e.s:-1});hud()}
 /* Accuracy counts only correct notes against missed ones; timing (perfect or good) doesn't change it. */
+/* A song is split into parts by how long it is: under 35 s → 2, under 60 s → 3, under 90 s → 4, longer → 5. Parts start on bar lines. */
+function partsOf(L){const e=L.ev[L.ev.length-1],len=e.t+e.d,bpb=L.bpb||4,sec=len*60/L.bpm,n=sec<35?2:sec<60?3:sec<90?4:5,b=[0];
+ for(let k=1;k<n;k++){const x=Math.round(k*len/n/bpb)*bpb;if(x>b[b.length-1]&&x<len)b.push(x)}b.push(len+1);return b}
+function partStats(L,ev=L.ev){const b=partsOf(L);return b.slice(0,-1).map((t0,k)=>{let ok=0,m=0;for(const e of ev){if(e.t<t0-1e-6||e.t>=b[k+1]-1e-6)continue;if(e.j==='p'||e.j==='g')ok++;else m++}
+ const a=ok+m?ok/(ok+m):1;return {a,st:a>=.9?3:a>=.6?2:1,gold:m===0}})}
 function acc(){const c=G.cnt,ok=c.p+c.g,n=ok+c.m;return n?ok/n:null}
 function hud(){const sc=G?G.score:0,cb=G?G.combo:0,a=G?acc():null,ac=a==null?'–':Math.round(a*100)+'%';$('hScore').textContent=$('iScore').textContent=sc;$('hCombo').textContent=$('iCombo').textContent=cb;$('hAcc').textContent=$('iAcc').textContent=ac}
 function nearest(){const now=ac.currentTime;let e=null,bd=9;for(const x of G.ev){if(x.j)continue;const d=Math.abs(tOf(x)-now);if(d<bd){bd=d;e=x}}return [e,bd]}
@@ -795,13 +806,15 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;$('rLv').hidden=!(newAll||newGold);
  if(newAll||newGold){$('rLv').className='lvup'+(after.gold?' gold':'');$('rLv').innerHTML=`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'You’ve played every song in '+LVNAMES[ln-1]+'.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`;confetti()}
  $('rPic').hidden=newAll||newGold;resNext=null;if(newAll&&ln<10){const nx=LV.findIndex(L=>L.lvl===ln+1&&!prog['s:'+L.id]);resNext=nx>=0?nx:LV.findIndex(L=>L.lvl===ln+1)}
- $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('res').hidden=false;$('go').textContent='Start'}
+ $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('go').textContent='Start';
+ showRun({prac:false,st,gold,a,miss,score:G.score,newHi,hi:prog['h:'+sid]||0,parts:partStats(G.L,G.ev),title:$('rTitle').textContent,banner:(newAll||newGold)?{cls:$('rLv').className,html:$('rLv').innerHTML}:null,next:cur<LV.length-1?(resNext!=null?resNext:cur+1):null,nextLabel:$('rNext').textContent})}
 function finishPractice(a,miss){$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
  $('rTitle').textContent=a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising';$('rSong').textContent=LV[cur].name+' · Practice at '+Math.round(ptempo*100)+'% speed';$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML='';$('rStars').removeAttribute('role');$('rStars').removeAttribute('aria-label');
  $('rMedal').className='medal silver';$('rMedal').textContent=a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.';
  $('rAcc').textContent=Math.round(a*100)+'%';$('rOK').textContent=G.cnt.p+G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;$('rBest').hidden=true;
- $('rRetry').textContent='Practise again';$('rNext').textContent='Perform it';$('rNext').hidden=false;$('res').hidden=false}
+ $('rRetry').textContent='Practise again';$('rNext').textContent='Perform it';$('rNext').hidden=false;
+ showRun({prac:true,a,miss,score:0,parts:partStats(G.L,G.ev),title:$('rTitle').textContent,tempo:ptempo})}
 function tick(){if(!G||!G.run||G.paused)return;const now=ac.currentTime,sp=G.spb;
  const mus=$('music').checked;
  while(G.t0+G.nc*sp<now+.12&&G.nc<=G.len){if(G.nc<0||($('metro').checked&&!mus))click(G.t0+G.nc*sp,((G.nc%G.bpb)+G.bpb)%G.bpb===0);G.nc++}
@@ -1018,7 +1031,8 @@ function startSong(i,m){pmode=m==='practice'?'practice':'perform';pick(i);enterI
 $('path').addEventListener('click',e=>{const b=e.target.closest('.lvcard');if(b){lvlSel=+b.dataset.l;location.hash='#level'}});
 $('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 let siIdx=0;
-function openSong(i){siIdx=i;const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id],kind=g?'gold':'silver',hi=prog['h:'+L.id],ac=prog['a:'+L.id];
+function openSong(i){siIdx=i;siMode='perform';siNextIdx=null;$('siHead').hidden=true;$('siParts').hidden=true;$('siLvUp').hidden=true;$('siPic').hidden=false;$('siNew').hidden=true;$('siNext').hidden=true;
+ $('siL1').textContent='High score';$('siL2').textContent='Best accuracy';$('siL3').textContent='Times played';$('siPlay').textContent='Play';$('siPrac').textContent='Practice';const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id],kind=g?'gold':'silver',hi=prog['h:'+L.id],ac=prog['a:'+L.id];
  $('siPic').innerHTML=art(i);$('siLv').textContent=`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;$('siName').textContent=L.name;
  $('siSub').textContent=L.sub+(LYR[L.id]?' · ♪ lyrics':'');
  $('siStars').innerHTML=[0,1,2].map(k=>`<svg class="star ${k<s?kind:'empty'}" style="--d:${.05+k*.12}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
@@ -1027,9 +1041,24 @@ function openSong(i){siIdx=i;const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.
  $('siHi').textContent=hi?hi.toLocaleString():'–';$('siAcc').textContent=ac!=null?ac+'%':'–';$('siN').textContent=prog['n:'+L.id]||0;
  $('sInfo').hidden=false;$('siPlay').focus()}
 function closeSong(){$('sInfo').hidden=true}
+let siMode='perform',siNextIdx=null;
+const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
+function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
+ $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;
+ if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
+ else{const kind=r.gold?'gold':'silver';$('siStars').innerHTML=starRow(r.st,kind,.28);$('siStars').setAttribute('aria-label',`${r.st} ${kind} star${r.st>1?'s':''} out of 3`);
+  $('siMedal').className='medal '+kind;$('siMedal').textContent=r.gold?`Gold star${r.st>1?'s':''}: you didn’t miss a single note!`:`Silver star${r.st>1?'s':''}. Miss nothing to make ${r.st>1?'them':'it'} gold (${r.miss} missed).`}
+ $('siParts').hidden=false;$('siParts').innerHTML=r.parts.map((p,k)=>`<div class="part${p.gold?' gold':''}" role="img" aria-label="Part ${k+1}: ${p.st} ${p.gold?'gold':'silver'} star${p.st>1?'s':''}, ${Math.round(p.a*100)}%"><span>Part ${k+1}</span><i><b class="${p.gold?'g':'s'}">${'★'.repeat(p.st)}</b><b class="e">${'★'.repeat(3-p.st)}</b></i><small>${Math.round(p.a*100)}%</small></div>`).join('');
+ $('siL1').textContent=r.prac?'Accuracy':'Score';$('siHi').textContent=r.prac?Math.round(r.a*100)+'%':r.score.toLocaleString();
+ $('siL2').textContent=r.prac?'Missed':'Accuracy';$('siAcc').textContent=r.prac?r.miss:Math.round(r.a*100)+'%';
+ $('siL3').textContent=r.prac?'Speed':'High score';$('siN').textContent=r.prac?Math.round(r.tempo*100)+'%':r.hi.toLocaleString();
+ $('siNew').hidden=!r.newHi;
+ if(r.banner){$('siLvUp').hidden=false;$('siLvUp').className=r.banner.cls;$('siLvUp').innerHTML=r.banner.html;$('siPic').hidden=true}
+ siMode=r.prac?'practice':'perform';$('siPlay').textContent=r.prac?'Practise again':'Play again';$('siPrac').textContent=r.prac?'Perform it':'Practice';
+ siNextIdx=r.prac?null:r.next;$('siNext').hidden=siNextIdx==null;$('siNext').textContent=r.nextLabel||'Next song';$('siNext').focus()}
 $('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
-$('siPlay').onclick=()=>{closeSong();startSong(siIdx,'perform')};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,'practice')};
+$('siPlay').onclick=()=>{closeSong();startSong(siIdx,siMode)};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,siMode==='practice'?'perform':'practice')};$('siNext').onclick=()=>{const n=siNextIdx;closeSong();if(n!=null)startSong(n,'perform')};
 function refreshView(){const v=location.hash.slice(1);if(v==='home')renderHome();if(v==='level')renderLevel()}
 /* ---------- home ---------- */
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
