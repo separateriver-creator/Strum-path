@@ -42,6 +42,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </style>
 </head>
 <body>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+        <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
+        <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
+    <div class="res sinfo" id="sInfo" hidden role="dialog" aria-modal="true" aria-labelledby="siName"><div class="rbox">
+      <button class="siX" id="siX" aria-label="Close">✕</button>
+      <div class="rpic" id="siPic"></div><p class="silv" id="siLv"></p><h2 id="siName"></h2><p class="song" id="siSub"></p>
+      <div class="stars3" id="siStars"></div><p class="medal" id="siMedal"></p>
+      <div class="sigrid"><div><span>High score</span><b id="siHi">–</b></div><div><span>Best accuracy</span><b id="siAcc">–</b></div><div><span>Times played</span><b id="siN">0</b></div></div>
+      <div class="row"><button id="siPrac">Practice</button><button class="btn-main" id="siPlay">Play</button></div>
+    </div></div>
 
 <style>
 .top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
@@ -134,6 +144,13 @@ body.imm #play .pad{margin:0}
 .hero{border-radius:20px;overflow:hidden;aspect-ratio:3/2;max-height:46dvh;width:100%;margin:2px 0 14px;box-shadow:0 14px 30px -18px #000}.hero svg{display:block;width:100%;height:100%}
 body:not(.imm) #play .hw,body:not(.imm) #play .hud,body:not(.imm) #play .next{display:none}
 body.imm #play .hero{display:none}
+.rscore{margin:10px 0 0;font-weight:700;opacity:.95}.rscore b{font:600 22px Fredoka,sans-serif}.rscore .hi{display:block;margin-top:4px;color:#ffd54a;font-weight:800}
+.sinfo{z-index:39;place-items:safe center}@media (orientation:landscape) and (max-height:520px){.sinfo .rpic{display:none}.sinfo .rbox{padding-top:6px}.sinfo h2{margin:0}.sinfo .sigrid{margin:8px 0 4px}.sinfo .stars3 svg{width:54px;height:54px}}.sinfo .rbox{position:relative}
+.siX{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
+.silv{margin:0 0 4px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.sigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.sigrid div{padding:10px 6px;border-radius:14px;background:#ffffff1a}.sigrid span{display:block;font-size:12px;font-weight:700;opacity:.8}.sigrid b{display:block;margin-top:2px;font:600 20px Fredoka,sans-serif}
+.sinfo .row button{flex:1}
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -267,7 +284,10 @@ body.imm #play .hero{display:none}
 .songs.row .stars{margin:auto 0 0;padding-top:6px;font-size:18px}
 .songs.row .acts{flex-direction:row;padding:10px 12px 12px}.songs.row .acts button{flex:1}
 .songs.row .snum{position:absolute;left:8px;top:8px;background:#000a;color:#fff;font:600 12px/1 Fredoka,sans-serif;padding:5px 8px;border-radius:9px}
-.songs.row .here{top:-13px;left:50%}
+.songs.row .here{top:-13px;left:50%;z-index:2;pointer-events:none}
+.songs.row .cardbtn{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;z-index:1}
+.songs.row li .info>span:last-child{padding-bottom:12px}
+.songs.row li:active{transform:scale(.97)}
 /* smaller cards on a winding road */
 #level .lvhead2{margin-top:4px;align-items:center}#level .lvhead2 h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(24px,7vw,34px)}
 .lvn{color:#fff!important;font:600 15px/1 Fredoka,sans-serif;padding:7px 11px;border-radius:11px}
@@ -369,13 +389,10 @@ body:not(.imm) .lyr{display:none!important}
     </div></div>
     <div class="mban" id="mban" hidden>Strum Path needs your microphone to hear your ukulele. Allow microphone access for this site in your browser settings, then tap the highway and choose Restart.</div>
     <div class="res" id="res" hidden role="dialog" aria-labelledby="rTitle"><div class="rbox">
-      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-        <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
-        <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
       <div class="lvup" id="rLv" hidden></div><div class="rpic" id="rPic"></div><h2 id="rTitle">Nice playing!</h2><p class="song" id="rSong"></p>
       <div class="stars3" id="rStars"></div>
       <p class="medal" id="rMedal"></p>
-      <div class="big" id="rAcc">0%</div><div class="lab">accuracy</div>
+      <div class="big" id="rAcc">0%</div><div class="lab">accuracy</div><p class="rscore" id="rScore" hidden></p>
       <div class="rstats"><div>Correct<b id="rOK">0</b></div><div>Missed<b id="rM">0</b></div><div>Best combo<b id="rC">0</b></div></div>
       <p class="nb" id="rBest" hidden>New best!</p>
       <p class="rule">Accuracy = correct notes out of all notes · 3 stars at 90% or more · 2 stars at 60% or more · gold if you miss nothing</p>
@@ -462,7 +479,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.6 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.7 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -765,20 +782,21 @@ function confetti(){const c=document.createElement('div');c.className='confetti'
  c.innerHTML=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${col[k%6]};--t:${2.2+Math.random()*1.8}s;--d:${Math.random()*.8}s;--r:${(Math.random()*4-2)*360}deg"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}
 function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9?3:a>=.6?2:1,gold=miss===0;
  if(pmode==='practice'){finishPractice(a,miss);return}
- const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
+ const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}
+ const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
  $('rSong').textContent=LV[cur].name;$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML=[0,1,2].map(i=>`<svg class="star ${i<st?kind:'empty'}" style="--d:${.15+i*.28}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
  $('rStars').setAttribute('aria-label',`${st} ${kind} star${st>1?'s':''} out of 3`);$('rStars').setAttribute('role','img');
  $('rMedal').className='medal '+kind;const pl=st>1?'s':'';$('rMedal').textContent=gold?`Gold star${pl}: you didn’t miss a single note!`:`Silver star${pl}. Miss nothing to make ${st>1?'them':'it'} gold (${miss} missed).`;
- $('rAcc').textContent=Math.round(a*100)+'%';$('rOK').textContent=G.cnt.p+G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
+ $('rAcc').textContent=Math.round(a*100)+'%';$('rScore').hidden=false;$('rScore').innerHTML=`Score <b>${G.score.toLocaleString()}</b>${newHi?'<span class="hi">New high score!</span>':prog['h:'+sid]?` · High score ${prog['h:'+sid].toLocaleString()}`:''}`;$('rOK').textContent=G.cnt.p+G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
  $('rBest').hidden=!better;
  const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;$('rLv').hidden=!(newAll||newGold);
  if(newAll||newGold){$('rLv').className='lvup'+(after.gold?' gold':'');$('rLv').innerHTML=`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'You’ve played every song in '+LVNAMES[ln-1]+'.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`;confetti()}
  $('rPic').hidden=newAll||newGold;resNext=null;if(newAll&&ln<10){const nx=LV.findIndex(L=>L.lvl===ln+1&&!prog['s:'+L.id]);resNext=nx>=0?nx:LV.findIndex(L=>L.lvl===ln+1)}
  $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('res').hidden=false;$('go').textContent='Start'}
-function finishPractice(a,miss){$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
+function finishPractice(a,miss){$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
  $('rTitle').textContent=a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising';$('rSong').textContent=LV[cur].name+' · Practice at '+Math.round(ptempo*100)+'% speed';$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML='';$('rStars').removeAttribute('role');$('rStars').removeAttribute('aria-label');
  $('rMedal').className='medal silver';$('rMedal').textContent=a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.';
@@ -983,7 +1001,7 @@ function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereI
  $('lvStars').innerHTML=(all?`<span class="lvok${gold?' g':''}">${gold?'★ All gold':'✓ Level complete'}</span>`:'')+`★ ${got}/${max}`;
  $('lvSongs').innerHTML=idx.map(i=>{const s=prog['s:'+LV[i].id]||0,g=!!prog['g:'+LV[i].id];
   const k=idx.indexOf(i),pv=k>0?(prog['s:'+LV[idx[k-1]].id]||0):0;
-  return `<li class="${k%2?'dn ':''}${i===here?'cur':''}${s?(g?' sgold':' ssilver'):''}${pv?' walked':''}">${i===here?'<span class="here">You are here</span>':''}<span class="info"><span class="pic">${art(i)}<span class="snum">Song ${k+1}</span></span><span><span class="t">${LV[i].name}${LYR[LV[i].id]?' <small class="lyt">♪ lyrics</small>':''}</span><span class="s">${LV[i].sub}</span><span class="stars" aria-label="${s} of 3 stars"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></span></span><span class="acts"><button class="btn-main" data-i="${i}" data-m="perform">Play</button><button class="prac" data-i="${i}" data-m="practice">Practice</button></span></li>`}).join('');requestAnimationFrame(drawRoad)}
+  return `<li class="${k%2?'dn ':''}${i===here?'cur':''}${s?(g?' sgold':' ssilver'):''}${pv?' walked':''}">${i===here?'<span class="here">You are here</span>':''}<span class="info"><span class="pic">${art(i)}<span class="snum">Song ${k+1}</span></span><span><span class="t">${LV[i].name}${LYR[LV[i].id]?' <small class="lyt">♪ lyrics</small>':''}</span><span class="s">${LV[i].sub}</span><span class="stars" aria-label="${s} of 3 stars"><span class="${g?'gd':'sv'}">${'★'.repeat(s)}</span>${'★'.repeat(3-s)}</span></span></span><button class="cardbtn" data-open="${i}" aria-label="${LV[i].name}: open song"></button></li>`}).join('');requestAnimationFrame(drawRoad)}
 function drawRoad(){const ol=$('lvSongs'),lis=[...ol.querySelectorAll('li')];if(!lis.length)return;let svg=ol.querySelector('svg.road');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','road');svg.setAttribute('aria-hidden','true');ol.prepend(svg)}
  const ob=ol.getBoundingClientRect(),pts=lis.map(li=>{const b=li.getBoundingClientRect();return [b.left-ob.left+b.width/2,b.top-ob.top+b.height*.42]});
  svg.setAttribute('width',ol.scrollWidth);svg.setAttribute('height',ol.scrollHeight);svg.setAttribute('viewBox',`0 0 ${ol.scrollWidth} ${ol.scrollHeight}`);
@@ -998,7 +1016,20 @@ function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw'
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 function startSong(i,m){pmode=m==='practice'?'practice':'perform';pick(i);enterImm();play()}
 $('path').addEventListener('click',e=>{const b=e.target.closest('.lvcard');if(b){lvlSel=+b.dataset.l;location.hash='#level'}});
-$('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)startSong(+b.dataset.i,b.dataset.m)});
+$('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
+let siIdx=0;
+function openSong(i){siIdx=i;const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id],kind=g?'gold':'silver',hi=prog['h:'+L.id],ac=prog['a:'+L.id];
+ $('siPic').innerHTML=art(i);$('siLv').textContent=`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;$('siName').textContent=L.name;
+ $('siSub').textContent=L.sub+(LYR[L.id]?' · ♪ lyrics':'');
+ $('siStars').innerHTML=[0,1,2].map(k=>`<svg class="star ${k<s?kind:'empty'}" style="--d:${.05+k*.12}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
+ $('siStars').setAttribute('role','img');$('siStars').setAttribute('aria-label',s?`${s} ${kind} star${s>1?'s':''} out of 3`:'No stars yet');
+ $('siMedal').className='medal '+(s?kind:'');$('siMedal').textContent=!s?'Not played yet. Play it to earn up to three stars.':g?`Gold star${s>1?'s':''}: played with no misses!`:`Silver star${s>1?'s':''}. Miss nothing to make ${s>1?'them':'it'} gold.`;
+ $('siHi').textContent=hi?hi.toLocaleString():'–';$('siAcc').textContent=ac!=null?ac+'%':'–';$('siN').textContent=prog['n:'+L.id]||0;
+ $('sInfo').hidden=false;$('siPlay').focus()}
+function closeSong(){$('sInfo').hidden=true}
+$('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
+$('siPlay').onclick=()=>{closeSong();startSong(siIdx,'perform')};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,'practice')};
 function refreshView(){const v=location.hash.slice(1);if(v==='home')renderHome();if(v==='level')renderLevel()}
 /* ---------- home ---------- */
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
