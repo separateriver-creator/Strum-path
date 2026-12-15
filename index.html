@@ -157,7 +157,7 @@ body.imm #play .hero{display:none}
 .partsh{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
 .res .part{display:block;height:auto;flex:0 1 auto;line-height:1.25;min-width:76px;min-height:0;padding:8px 10px;border:0;border-radius:14px;background:#ffffff1a;color:inherit;font:inherit;cursor:pointer}.part:hover,.part:focus-visible{background:#ffffff2e}.part em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#ff8a6b}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
 .part i{display:block;font-style:normal;font-size:20px;letter-spacing:1px;line-height:1.2}.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}.part small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.part.gold{box-shadow:inset 0 0 0 2px #f5b80088}.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a26}
+.res .part{position:relative}.part.done{box-shadow:inset 0 0 0 2px #c3ccd2}.part.gold{box-shadow:inset 0 0 0 2px #f5b800;background:#f5b8001f}.part.done::after{content:'✓';position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:#c3ccd2;color:#24333a}.part.gold::after{background:#f5b800;color:#4a3000}.part.on{box-shadow:inset 0 0 0 3px #ff8a6b!important}.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a26}
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -486,7 +486,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.11 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.12 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -768,7 +768,7 @@ const lenOf=L=>{const e=L.ev[L.ev.length-1];return e.t+e.d};
 async function wake(on){try{if(on&&navigator.wakeLock&&!lock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
 function start(){audio();$('res').hidden=true;lastLyr=-2;const L=LV[cur],spb=60/(L.bpm*tempo),bpb=L.bpb||4;
  const sg=segPart,o=sg?sg.t0:0,t1=sg?sg.t1:1e9,inR=e=>e.t>=o-1e-6&&e.t<t1-1e-6,hb=buildHarm(L);
- G={L,spb,bpb,part:sg,off:o,ev:L.ev.filter(inR).map(e=>({...e,t:e.t-o,j:null,sch:0})),bg:(L.bg||[]).filter(e=>e.t<t1-1e-6&&e.t+e.d>o+1e-6).map(e=>({...e,t:Math.max(0,e.t-o),d:Math.min(e.t+e.d,t1)-Math.max(e.t,o),sch:0})),t0:ac.currentTime+.2+bpb*spb,len:sg?Math.min(lenOf(L),t1)-o:lenOf(L),nc:-bpb,mb:0,harm:sg?bi=>hb(bi+o/bpb):hb,score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};$('go').textContent='Stop';hud();wake(true)}
+ G={L,spb,bpb,part:sg,off:o,ev:L.ev.filter(inR).map(e=>({...e,t:e.t-o,j:null,sch:0})),bg:(L.bg||[]).filter(e=>e.t<t1-1e-6&&e.t+e.d>o+1e-6).map(e=>({...e,t:Math.max(0,e.t-o),d:Math.min(e.t+e.d,t1)-Math.max(e.t,o),sch:0})),t0:ac.currentTime+.2+bpb*spb,len:sg?Math.min(lenOf(L),t1)-o:lenOf(L),nc:-bpb,mb:0,harm:sg?bi=>hb(bi+o/bpb):hb,score:0,combo:0,best:0,cnt:{p:0,g:0,m:0},fx:[],run:true};if(!G.part){const pb=partsOf(L);pb[pb.length-1]=G.len;G.pb=pb;G.pdone=[]}$('go').textContent='Stop';hud();wake(true)}
 function stop(){G=null;$('pause').hidden=true;try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}$('go').textContent='Start';hud();wake(false)}
 const tOf=e=>G.t0+e.t*G.spb;
 /* Leniency: how early a note may be played, how late (longer notes get longer), and how far out of tune (in semitones) */
@@ -897,7 +897,17 @@ function paint(){
  if(G)showLyrics(b+(G.off||0));
  if(G){for(const f of G.fx){const t=now-f.at;if(t>.8||t<0)continue;cx.globalAlpha=1-t/.8;cx.fillStyle=f.q==='p'?'#ffc93c':f.q==='g'?'#4fd1c5':'#ff9c87';cx.font='700 20px Fredoka,sans-serif';cx.fillText(f.q==='p'?'Perfect!':f.q==='g'?'Good':'Miss',nowX+62,(f.s<0?top+gap*1.5:y(f.s))-24-t*40);cx.globalAlpha=1}
   G.fx=G.fx.filter(f=>now-f.at<.8);if(b<0){cx.fillStyle='#fff';cx.font='700 60px Fredoka,sans-serif';cx.fillText(Math.ceil(-b),W/2,H/2)}
-  cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}
+  if(!G.pb){cx.fillStyle='#0006';cx.fillRect(0,H-6,W,6);cx.fillStyle='#ff6b4a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,b/G.len)),6)}else partBar(b,H,W)}
+function partBar(b,H,W){const pb=G.pb,n=pb.length-1,now=ac.currentTime;
+ for(let k=0;k<n;k++){if(G.pdone[k])continue;let ok=0,m=0,open=false;for(const e of G.ev){if(e.t<pb[k]-1e-6||e.t>=pb[k+1]-1e-6)continue;if(!e.j){open=true;break}if(e.j==='m')m++;else ok++}
+  if(!open&&b>=pb[k+1]-1e-6||(!open&&k===n-1&&b>=pb[k+1]-.5)){const a=ok+m?ok/(ok+m):1;G.pdone[k]={st:a>=.9?3:a>=.6?2:1,gold:m===0,at:now}}}
+ const gap=4,h=8,y=H-h;for(let k=0;k<n;k++){const x0=W*pb[k]/G.len+(k?gap/2:0),x1=W*pb[k+1]/G.len-(k<n-1?gap/2:0),d=G.pdone[k];
+  cx.fillStyle='#0007';cx.fillRect(x0,y,x1-x0,h);
+  if(d){cx.fillStyle=d.gold?'#f2b200':'#c3ccd2';cx.fillRect(x0,y,x1-x0,h)}
+  else{const f=Math.max(0,Math.min(1,(b-pb[k])/(pb[k+1]-pb[k])));cx.fillStyle='#ff6b4a';cx.fillRect(x0,y,(x1-x0)*f,h)}}
+ for(let k=0;k<n;k++){const d=G.pdone[k];if(!d)continue;const t=now-d.at;if(t>2.2)continue;const al=t<.2?t/.2:t>1.7?Math.max(0,(2.2-t)/.5):1;
+  cx.globalAlpha=al;const tx=`Part ${k+1}  `+'★'.repeat(d.st)+'☆'.repeat(3-d.st);cx.font='700 20px Fredoka, Nunito, sans-serif';const tw=cx.measureText(tx).width+36,px=W/2-tw/2,py=Math.max(54,H*.16)-(t<.2?(.2-t)*40:0);
+  cx.fillStyle=d.gold?'#f2b200':'#e8edf0';rr(px,py,tw,40,20);cx.fill();cx.fillStyle=d.gold?'#4a3000':'#24333a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tx,W/2,py+21);cx.globalAlpha=1}}
  
  nextCard(ev,b)}
 
@@ -1061,7 +1071,7 @@ let siMode='perform',siNextIdx=null;
 const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
 function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L);
  return b.slice(0,-1).map((t0,k)=>{const r=res?res[k]:null,bb=best[k]||[0,false],st=r?r.st:bb[0],g=r?r.gold:bb[1],b1=Math.floor(t0/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb);
-  return `<button class="part${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
+  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
 function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
