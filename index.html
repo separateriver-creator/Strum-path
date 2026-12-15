@@ -489,7 +489,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.13 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.14 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -816,7 +816,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  $('rAcc').textContent=Math.round(a*100)+'%';$('rScore').hidden=false;$('rScore').innerHTML=`Score <b>${G.score.toLocaleString()}</b>${newHi?'<span class="hi">New high score!</span>':prog['h:'+sid]?` · High score ${prog['h:'+sid].toLocaleString()}`:''}`;$('rOK').textContent=G.cnt.p+G.cnt.g;$('rM').textContent=miss;$('rC').textContent=G.best;
  $('rBest').hidden=!better;
  const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;$('rLv').hidden=!(newAll||newGold);
- if(newAll||newGold){$('rLv').className='lvup'+(after.gold?' gold':'');$('rLv').innerHTML=`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'You’ve played every song in '+LVNAMES[ln-1]+'.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`;confetti()}
+ if(newAll||newGold){$('rLv').className='lvup'+(after.gold?' gold':'');$('rLv').innerHTML=`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'Every song in '+LVNAMES[ln-1]+' has three stars.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`;confetti()}
  $('rPic').hidden=newAll||newGold;resNext=null;if(newAll&&ln<10){const nx=LV.findIndex(L=>L.lvl===ln+1&&!prog['s:'+L.id]);resNext=nx>=0?nx:LV.findIndex(L=>L.lvl===ln+1)}
  $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('go').textContent='Start';
  showRun({prac:false,st,gold,a,miss,score:G.score,newHi,hi:prog['h:'+sid]||0,parts:runParts,partsUp,title:$('rTitle').textContent,banner:(newAll||newGold)?{cls:$('rLv').className,html:$('rLv').innerHTML}:null,next:cur<LV.length-1?(resNext!=null?resNext:cur+1):null,nextLabel:$('rNext').textContent})}
@@ -826,7 +826,7 @@ function partsToSong(L){const b=partsOf(L),n=b.length-1,best=prog['p:'+L.id]||[]
  const ob=prog['s:'+L.id]||0,og=!!prog['g:'+L.id];if(st>ob||(st===ob&&g&&!og)){prog['s:'+L.id]=st;prog['g:'+L.id]=g;return {st,g}}return false}
 function finishPart(a,miss,st,gold){const L=LV[cur],sg=G.part,pk='p:'+L.id,bestArr=prog[pk]||[],ob=bestArr[sg.k]||[0,false],prac=pmode==='practice';
  let better=false,songUp=false,banner=null;const ln=L.lvl,before=lvDone(ln);if(!prac&&(st>ob[0]||(st===ob[0]&&gold&&!ob[1]))){bestArr[sg.k]=[st,gold];prog[pk]=bestArr;better=true;songUp=partsToSong(L)}
- if(songUp){const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;if(newAll||newGold){banner={cls:'lvup'+(after.gold?' gold':''),html:`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'You’ve played every song in '+LVNAMES[ln-1]+'.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`};confetti()}}
+ if(songUp){const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;if(newAll||newGold){banner={cls:'lvup'+(after.gold?' gold':''),html:`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'Every song in '+LVNAMES[ln-1]+' has three stars.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`};confetti()}}
  {const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();$('go').textContent='Start';
  showRun({prac,part:sg,st,gold,a,miss,score:G.score,better,songUp,banner,tempo:ptempo,title:prac?(a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising'):gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising'})}
 function finishPractice(a,miss){$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
@@ -1026,13 +1026,13 @@ $('cl').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){
 function smooth(p){let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
  d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d}
 /* The earliest song on the path you haven't completed (no stars yet); if all are done, the earliest without 3 stars. */
-function hereIdx(){let i=LV.findIndex(l=>!(prog['s:'+l.id]));if(i<0)i=LV.findIndex(l=>(prog['s:'+l.id]||0)<3);return i<0?LV.length-1:i}
+function hereIdx(){const i=LV.findIndex(l=>(prog['s:'+l.id]||0)<3);return i<0?LV.length-1:i}
 /* ---------- levels: a name for what each level teaches, and a picture made from its songs ---------- */
 const LVNAMES=['First Notes','First Chords','Steady Rhythm','Moving Around','Up the Neck','Mixing It Up','Picking Up Speed','Fast Fingers','Expert','Master'];
 function levelArt(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id)).slice(0,4);
  return `<span class="coll c${idx.length}" role="img" aria-label="Level ${n}: ${LVNAMES[n-1]}">${idx.map(i=>art(i)).join('')}</span>`}
 let lvlSel=1;
-function lvStats(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));return {idx,got:idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0),max:idx.length*3,played:idx.filter(i=>prog['s:'+LV[i].id]).length}}
+function lvStats(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));return {idx,got:idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0),max:idx.length*3,played:idx.filter(i=>(prog['s:'+LV[i].id]||0)>=3).length}}
 function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  let html='<div class="lvrow">';
  LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
