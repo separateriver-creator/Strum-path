@@ -486,7 +486,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.10 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.11 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
   </div>
 </section>
@@ -798,7 +798,8 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  if(G.part){finishPart(a,miss,st,gold);return}
  if(pmode==='practice'){finishPractice(a,miss);return}
  const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}
- const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
+ const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;
+ const runParts=partStats(G.L,G.ev),pb=prog['p:'+sid]||[],partsUp=[];runParts.forEach((r,k)=>{const o=pb[k]||[0,false];if(r.st>o[0]||(r.st===o[0]&&r.gold&&!o[1])){pb[k]=[r.st,r.gold];partsUp.push(k+1)}});if(partsUp.length)prog['p:'+sid]=pb;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
  $('rSong').textContent=LV[cur].name;$('rPic').innerHTML=art(cur);
@@ -811,7 +812,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  if(newAll||newGold){$('rLv').className='lvup'+(after.gold?' gold':'');$('rLv').innerHTML=`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'You’ve played every song in '+LVNAMES[ln-1]+'.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`;confetti()}
  $('rPic').hidden=newAll||newGold;resNext=null;if(newAll&&ln<10){const nx=LV.findIndex(L=>L.lvl===ln+1&&!prog['s:'+L.id]);resNext=nx>=0?nx:LV.findIndex(L=>L.lvl===ln+1)}
  $('rNext').textContent=resNext!=null?'Start Level '+(ln+1):'Next song';$('rRetry').textContent='Play again';$('rNext').hidden=cur>=LV.length-1;$('go').textContent='Start';
- showRun({prac:false,st,gold,a,miss,score:G.score,newHi,hi:prog['h:'+sid]||0,parts:partStats(G.L,G.ev),title:$('rTitle').textContent,banner:(newAll||newGold)?{cls:$('rLv').className,html:$('rLv').innerHTML}:null,next:cur<LV.length-1?(resNext!=null?resNext:cur+1):null,nextLabel:$('rNext').textContent})}
+ showRun({prac:false,st,gold,a,miss,score:G.score,newHi,hi:prog['h:'+sid]||0,parts:runParts,partsUp,title:$('rTitle').textContent,banner:(newAll||newGold)?{cls:$('rLv').className,html:$('rLv').innerHTML}:null,next:cur<LV.length-1?(resNext!=null?resNext:cur+1):null,nextLabel:$('rNext').textContent})}
 /* Earning stars on every part counts for the whole song: the song gets the lowest part's stars, gold only if every part is gold. */
 function partsToSong(L){const b=partsOf(L),n=b.length-1,best=prog['p:'+L.id]||[];if(best.filter(Boolean).length<n)return false;
  let st=3,g=true;for(let k=0;k<n;k++){const x=best[k];if(!x)return false;st=Math.min(st,x[0]);g=g&&x[1]}
@@ -1065,7 +1066,7 @@ function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`;
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
  else{const kind=r.gold?'gold':'silver';$('siStars').innerHTML=starRow(r.st,kind,.28);$('siStars').setAttribute('aria-label',`${r.st} ${kind} star${r.st>1?'s':''} out of 3`);
-  $('siMedal').className='medal '+kind;$('siMedal').textContent=r.gold?`Gold star${r.st>1?'s':''}: you didn’t miss a single note!`:`Silver star${r.st>1?'s':''}. Miss nothing to make ${r.st>1?'them':'it'} gold (${r.miss} missed).`}
+  $('siMedal').className='medal '+kind;$('siMedal').textContent=(r.gold?`Gold star${r.st>1?'s':''}: you didn’t miss a single note!`:`Silver star${r.st>1?'s':''}. Miss nothing to make ${r.st>1?'them':'it'} gold (${r.miss} missed).`)+(r.partsUp&&r.partsUp.length?` New best on part${r.partsUp.length>1?'s':''} ${r.partsUp.length>1?r.partsUp.slice(0,-1).join(', ')+' and '+r.partsUp.at(-1):r.partsUp[0]}.`:'')}
  if(r.part){$('siLv').textContent=`Part ${r.part.k+1} of ${r.part.n}`+(r.prac?` · practice at ${Math.round(r.tempo*100)}% speed`:'');$('siParts').innerHTML=partCards(i,null,r.part.k)}else $('siParts').innerHTML=partCards(i,r.parts);$('siPartsH').textContent=r.part?'Parts · tap one to play it':'Stars for each part · tap one to play it';
  $('siL1').textContent=r.prac?'Accuracy':'Score';$('siHi').textContent=r.prac?Math.round(r.a*100)+'%':r.score.toLocaleString();
  $('siL2').textContent=r.prac?'Missed':'Accuracy';$('siAcc').textContent=r.prac?r.miss:Math.round(r.a*100)+'%';
