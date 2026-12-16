@@ -510,7 +510,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.19 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.20 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -798,7 +798,10 @@ async function fbLoad(){if(fbm||!FB)return fbm;const b=`https://www.gstatic.com/
  auth.onAuthStateChanged(fbAuth,u=>{fbUser=u;acctUI();if(u)pullProg()});return fbm}
 async function pullProg(){if(!fbUser)return;const {fs}=fbm;syncState='Syncing…';acctUI();
  try{const ref=fs.doc(fbDb,'users',fbUser.uid),snap=await fs.getDoc(ref);let remote={};if(snap.exists()){try{remote=JSON.parse(snap.data().prog||'{}')}catch(e){}}
-  const cid=prog.curId;prog=mergeProg(prog,remote);prog.curId=cid||prog.curId;try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}
+  let last='';try{last=localStorage.getItem('uke-acct')||''}catch(e){}
+  /* Same account as before, or progress made before signing in: merge. A different account: load its own progress instead. */
+  const cid=prog.curId;prog=last&&last!==fbUser.uid?remote:mergeProg(prog,remote);if(last===fbUser.uid||!last)prog.curId=cid||prog.curId;
+  try{localStorage.setItem('uke-acct',fbUser.uid)}catch(e){}try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}
   await fs.setDoc(ref,{prog:JSON.stringify(prog),updated:fs.serverTimestamp()});syncState='Your progress is synced.';
   try{renderPath();refreshView();renderHome()}catch(e){}}
  catch(e){syncState='Couldn’t sync right now ('+(e.code||'offline')+'). It will try again next time.'}acctUI()}
@@ -1233,7 +1236,11 @@ function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
 $('acctIn').onclick=async()=>{try{const {auth}=await fbLoad();const pr=new auth.GoogleAuthProvider();
  try{await auth.signInWithPopup(fbAuth,pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))await auth.signInWithRedirect(fbAuth,pr);else throw e}}
  catch(e){syncState=/cancelled|closed/.test(e.code||'')?'':'Sign-in didn’t work ('+(e.code||e.message)+').';acctUI()}};
-$('acctOut').onclick=async()=>{try{if(fbm)await fbm.auth.signOut(fbAuth)}catch(e){}fbUser=null;syncState='Signed out. Your progress stays on this device.';acctUI()};
+$('acctOut').onclick=async()=>{clearTimeout(syncT);if(fbUser&&fbm){try{await fbm.fs.setDoc(fbm.fs.doc(fbDb,'users',fbUser.uid),{prog:JSON.stringify(prog),updated:fbm.fs.serverTimestamp()})}catch(e){}}
+ try{if(fbm)await fbm.auth.signOut(fbAuth)}catch(e){}fbUser=null;
+ /* signing out takes this account's progress off the device; it stays saved in the account */
+ prog={};try{localStorage.removeItem('uke-prog');localStorage.removeItem('uke-acct')}catch(e){}cur=0;
+ syncState='Signed out. Your progress is saved in your account. Sign in again to get it back.';acctUI();try{renderPath();refreshView();renderHome()}catch(e){}};
 acctUI();if(FB)fbLoad().catch(()=>{syncState='Couldn’t reach the sign-in service. Check your internet connection.';acctUI()});
 $('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
