@@ -292,7 +292,7 @@ body.imm #play .hero{display:none}
 .chest.ready{animation:wiggle 1.6s ease-in-out infinite}.chest.ready>svg{filter:drop-shadow(0 0 10px #ffd54a) drop-shadow(0 0 18px #ffd54a99)}
 @keyframes wiggle{0%,60%,100%{transform:translate(-50%,-62%) rotate(0)}70%{transform:translate(-50%,-66%) rotate(-8deg)}80%{transform:translate(-50%,-66%) rotate(8deg)}90%{transform:translate(-50%,-64%) rotate(-4deg)}}
 .chest .ctap{position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#f2b200;color:#4a3000;font:800 12px Nunito,sans-serif;white-space:nowrap}
-.chest .clid{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:8px 24px}.chest.opening .clid{transform:rotate(-38deg)}
+.chest .clid{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50px 9px}.chest.opening .clid{transform:translateY(-8px) rotate(-14deg)}
 .chest .cbadge{position:absolute;left:50%;top:-30px;width:30px;transform:translateX(-50%)}.chest .cbadge svg{width:100%}
 .chest.nope{animation:nope .35s}@keyframes nope{25%{transform:translate(-56%,-62%)}75%{transform:translate(-44%,-62%)}}
 .bdgart{width:120px;margin:0 auto 6px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}.bdgart svg{width:100%}
@@ -581,7 +581,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.31 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.32 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1260,7 +1260,24 @@ function levelArt(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id)).s
 let lvlSel=1;
 function lvStats(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));return {idx,got:idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0),max:idx.length*3,played:idx.filter(i=>(prog['s:'+LV[i].id]||0)>=3).length}}
 /* ---- Treasure chests: one after each level. Locked until every song in the level has three stars, then it can be opened for that level's badge. */
-const CHEST=(open)=>`<svg viewBox="0 0 64 56" aria-hidden="true"><g class="cbody"><rect x="6" y="24" width="52" height="28" rx="4" fill="#9a5b22"/><rect x="6" y="24" width="52" height="28" rx="4" fill="none" stroke="#5a3311" stroke-width="2.5"/><rect x="6" y="34" width="52" height="5" fill="#c98a3a"/><rect x="27" y="30" width="10" height="12" rx="2" fill="#f2b200" stroke="#7a4a00" stroke-width="1.5"/></g>${open?'<g class="cglow"><path d="M14 24L32 2L50 24Z" fill="#ffe27a" opacity=".45"/></g>':''}<g class="clid"${open?' transform="rotate(-38 8 24)"':''}><path d="M6 24V16Q6 6 18 6H46Q58 6 58 16V24Z" fill="#b06a2a" stroke="#5a3311" stroke-width="2.5"/><rect x="6" y="18" width="52" height="5" fill="#c98a3a"/></g></svg>`;
+let chestN=0;
+const CHEST=(open)=>{const u='cq'+(chestN++),G=(id,a,b,v=1)=>`<linearGradient id="${u}${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`,f=id=>`url(#${u}${id})`;
+ const band=(x,y1,y2,side)=>side?`<path d="M${x} ${y1}l10-6v24l-10 6z" fill="${f('ms')}"/>`:`<rect x="${x}" y="${y1}" width="5" height="${y2-y1}" fill="${f('m')}"/><rect x="${x}" y="${y1}" width="1.2" height="${y2-y1}" fill="#fff6c8" opacity=".7"/>`;
+ return `<svg viewBox="0 0 64 58" aria-hidden="true"><defs>${G('f','#d4893f','#8e4f1d')}${G('s','#8a4a1a','#5a2e0f')}${G('t','#e7a35b','#b46a2a')}${G('lf','#c98040','#9a5520')}${G('m','#fff0a6','#c99400')}${G('ms','#d9a91a','#8a6200')}${G('in','#3a1d08','#6a3a14')}<radialGradient id="${u}gl" cx=".5" cy=".9" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="31" cy="53" rx="28" ry="4.5" fill="#000" opacity=".28"/>
+ ${open?`<path d="M14 22L16 3H60L58 22Z" fill="${f('in')}" stroke="#3a1d08" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 3H60L58 7H15.6Z" fill="${f('m')}"/><path d="M5 28L15 22H58L48 28Z" fill="${f('in')}"/><ellipse cx="31" cy="25" rx="20" ry="5" fill="${f('gl')}"/><g class="cglow"><path d="M8 26L20 -6H46L56 24Z" fill="#ffe27a" opacity=".22"/><circle cx="24" cy="24" r="3" fill="#ffd54a"/><circle cx="31" cy="23" r="3.2" fill="#ffe58a"/><circle cx="38" cy="24.5" r="2.8" fill="#f2b200"/><path d="M28 21l2-4 2 4z" fill="#7fe0ff"/></g>`:''}
+ <g class="cbody"><path d="M48 28L58 22V46L48 52Z" fill="${f('s')}"/><rect x="4" y="28" width="44" height="24" rx="1.5" fill="${f('f')}"/>
+  <path d="M4 36H48M4 44H48" stroke="#6a3a14" stroke-width="1" opacity=".55"/><path d="M48 36L58 30M48 44L58 38" stroke="#3a1d08" stroke-width="1" opacity=".5"/>
+  ${band(8,28,52)}${band(39,28,52)}<path d="M49.6 27l1.6-1v24l-1.6 1z" fill="${f('ms')}"/><path d="M55.2 23.5l1.4-.85v24l-1.4.85z" fill="${f('ms')}"/>
+  <path d="M4 50H48L58 44V46L48 52H4Z" fill="#000" opacity=".18"/>
+  <rect x="21.5" y="30" width="9" height="11" rx="1.8" fill="${f('m')}" stroke="#7a4a00" stroke-width="1"/><circle cx="26" cy="34.5" r="1.6" fill="#3a2200"/><path d="M25.3 35h1.4l.5 3.4h-2.4z" fill="#3a2200"/>
+  <rect x="4" y="28" width="44" height="24" rx="1.5" fill="none" stroke="#4a2608" stroke-width="1.6"/><path d="M48 28L58 22V46L48 52" fill="none" stroke="#4a2608" stroke-width="1.6" stroke-linejoin="round"/></g>
+ ${open?'':`<g class="clid"><path d="M48 28L58 22V15Q58 9 54 7L44 13Q48 15 48 21Z" fill="${f('s')}"/><path d="M4 28V21Q4 13 12 13H40Q48 13 48 21V28Z" fill="${f('lf')}"/><path d="M12 13H40L50 7H22Z" fill="${f('t')}"/><path d="M40 13Q48 13 48 21L58 15Q58 7 50 7Z" fill="${f('t')}" opacity=".85"/>
+  ${band(8,13,28)}${band(39,13,28)}<path d="M8 13h5l10-6h-5z" fill="${f('m')}"/><path d="M39 13h5l10-6h-5z" fill="${f('m')}"/>
+  <path d="M4 26H48L58 20V22L48 28H4Z" fill="${f('ms')}"/>
+  <path d="M12 14.5H40" stroke="#fff" stroke-width="1.2" opacity=".35" stroke-linecap="round"/>
+  <path d="M4 28V21Q4 13 12 13H40Q48 13 48 21V28ZM48 28L58 22V15Q58 7 50 7H22L12 13" fill="none" stroke="#4a2608" stroke-width="1.6" stroke-linejoin="round"/></g>`}
+ </svg>`};
 const LOCK='<svg class="clock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#5f7288"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#5f7288" stroke-width="2.4" fill="none"/></svg>';
 function chestState(n){const d=lvDone(n);return prog['c:'+n]?'opened':d.all?'ready':'locked'}
 function chestBtn(n){const st=chestState(n),g=lvDone(n).gold;
