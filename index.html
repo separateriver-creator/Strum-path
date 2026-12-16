@@ -539,7 +539,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.22 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.23 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1391,6 +1391,8 @@ $('libF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]'
 function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
+/* the app always opens on Home, whatever page was open last time */
+if(location.hash!=='#home')history.replaceState(null,'','#home');
 addEventListener('hashchange',route);route();
 requestAnimationFrame(draw);
 
