@@ -510,7 +510,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.18 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.19 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -770,7 +770,7 @@ try{const v=+localStorage.getItem('uke-ptempo');if(v>=.4&&v<=1.2)ptempo=v}catch(
 const save=()=>{try{prog.curId=LV[cur].id;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
 /* ---- Accounts: sign in with Google (Firebase) so progress follows you between devices.
    FB is the Firebase project's web config (public identifiers, not secrets). Until it is filled in, sign-in is shown as not set up. */
-const FB=null;
+const FB={apiKey:"AIzaSyBrkodUciGgRMsi0YpHnXEnImLDcEHMO54",authDomain:"strum-path-c07fd.firebaseapp.com",projectId:"strum-path-c07fd",storageBucket:"strum-path-c07fd.firebasestorage.app",messagingSenderId:"572578389937",appId:"1:572578389937:web:a379afc7d55adb141f6790"};
 const FBV='10.12.2';
 let fbm=null,fbAuth=null,fbDb=null,fbUser=null,syncT=0,syncState='';
 /* Merge two saved progress objects, keeping the best of each: more stars, gold, higher score, every practice day. */
