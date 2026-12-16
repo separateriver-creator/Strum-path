@@ -581,7 +581,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.32 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.33 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1281,7 +1281,7 @@ const CHEST=(open)=>{const u='cq'+(chestN++),G=(id,a,b,v=1)=>`<linearGradient id
 const LOCK='<svg class="clock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#5f7288"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#5f7288" stroke-width="2.4" fill="none"/></svg>';
 function chestState(n){const d=lvDone(n);return prog['c:'+n]?'opened':d.all?'ready':'locked'}
 function chestBtn(n){const st=chestState(n),g=lvDone(n).gold;
- return `<button class="chest ${st}${g?' cg':''}" data-c="${n}" aria-label="Level ${n} treasure chest, ${st==='opened'?'opened. Show the badge':st==='ready'?'ready to open!':'locked'}">${CHEST(st==='opened')}${st==='locked'?LOCK:''}${st==='opened'?`<span class="cbadge">${badgeSVG(n,g)}</span>`:''}${st==='ready'?'<span class="ctap">Tap!</span>':''}</button>`}
+ return `<button class="chest ${st}${g?' cg':''}" data-c="${n}" aria-label="Level ${n} treasure chest, ${st==='opened'?'opened. Tap to open it again':st==='ready'?'ready to open!':'locked'}">${CHEST(st==='opened')}${st==='locked'?LOCK:''}${st==='ready'?'<span class="ctap">Tap!</span>':''}</button>`}
 function badgeSVG(n,gold){const c=gold?['#ffe58a','#f2b200','#7a4a00']:['#f4f7f9','#aeb8be','#24333a'];
  return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 0h8l-4 18zM26 0h8l-4 18z" fill="#e5383b"/><path d="M10 0h6l6 16-6 2zM32 0h6l-6 18-6-2z" fill="#c8202a"/><circle cx="24" cy="34" r="18" fill="${c[1]}"/><circle cx="24" cy="34" r="14" fill="${c[0]}"/><text x="24" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="${c[2]}">${n}</text></svg>`}
 /* drifting clouds behind the path */
@@ -1292,7 +1292,10 @@ function sceneryHTML(){let h='<div class="scenery" aria-hidden="true">';
 function openChest(n,b){const st=chestState(n);
  if(st==='locked'){toast(`Get three stars on every song in Level ${n} to open this chest.`);b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
  if(st==='ready'){b.classList.add('opening');prog['c:'+n]=1;save();confetti();setTimeout(()=>{showBadge(n,true);renderPath()},700);return}
- showBadge(n,false)}
+ /* already open: shut the lid, then play the opening again */
+ if(b.classList.contains('opening'))return;
+ b.innerHTML=CHEST(false);b.classList.remove('opened');b.classList.add('ready');void b.offsetWidth;
+ setTimeout(()=>{b.classList.add('opening');confetti();setTimeout(()=>{showBadge(n,false);renderPath()},700)},350)}
 function showBadge(n,fresh){const g=lvDone(n).gold,got=LEVELS.filter((_,i)=>prog['c:'+(i+1)]).length;
  $('bdgArt').innerHTML=badgeSVG(n,g);$('bdgArt').classList.remove('off');$('bdgT').textContent=fresh?`You opened the Level ${n} chest!`:`Level ${n} badge`;
  $('bdgS').textContent=`${LVNAMES[n-1]} badge, ${g?'gold: every song is gold!':'silver: make every song gold to turn it gold.'}`;
