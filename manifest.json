@@ -1,6 +1,6 @@
 {
-  "name": "Strum Path Ukulele",
-  "short_name": "Strum Path",
+  "name": "Ukelab Ukulele",
+  "short_name": "Ukelab",
   "description": "Learn ukulele with a scrolling note highway, chord library and tuner.",
   "start_url": "./index.html#home",
   "scope": "./",
