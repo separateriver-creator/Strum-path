@@ -46,9 +46,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <img src="icon-192.png" alt="" class="gicon"><h1 id="gateT">Strum Path</h1>
   <p class="gsub">Learn the ukulele, one song at a time.</p>
   <p class="gmsg" id="gateMsg">Checking your account…</p>
-  <button class="btn-main gbtn" id="gateIn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.7H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14c-.2-.7-.4-1.4-.4-2s.1-1.4.4-2V7.2H2.1a11 11 0 0 0 0 9.6z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.1-3.1A11 11 0 0 0 2.1 7.2L5.7 10c.9-2.7 3.4-4.6 6.3-4.6z"/></svg>Sign in with Google</button>
+  <form class="gform" id="gateForm" hidden novalidate>
+    <label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="email" inputmode="email" required>
+    <label for="gPass">Password</label><input id="gPass" type="password" autocomplete="current-password" minlength="6" required>
+    <button class="btn-main" id="gGo" type="submit">Sign in</button>
+    <div class="glinks"><button type="button" class="glink" id="gMode">New here? Create an account</button><button type="button" class="glink" id="gForgot">Forgot password?</button></div>
+    <div class="gor"><span>or</span></div>
+    <button type="button" class="gbtn galt" id="gateIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.7H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14c-.2-.7-.4-1.4-.4-2s.1-1.4.4-2V7.2H2.1a11 11 0 0 0 0 9.6z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.1-3.1A11 11 0 0 0 2.1 7.2L5.7 10c.9-2.7 3.4-4.6 6.3-4.6z"/></svg>Continue with Google</button>
+  </form>
   <button id="gateRetry" hidden>Try again</button>
-  <p class="gfine">Your stars and scores are saved to your Google account, so they follow you to every device.</p>
+  <p class="gfine">Your stars and scores are saved to your account, so they follow you to every device.</p>
 </div></div>
 <script>/* hide the app until sign-in is known, so nothing flashes before the sign-in page */
 try{if(location.hostname==='separateriver-creator.github.io'&&!localStorage.getItem('uke-acct'))document.documentElement.classList.add('gated')}catch(e){}</script>
@@ -78,7 +85,12 @@ html.gated .gate{display:grid}.gate[hidden]{display:none}html.gated .gate[hidden
 html.gated body>:not(.gate):not(script){visibility:hidden}
 .gbox{width:min(360px,100%);text-align:center}.gicon{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 30px -10px #000}
 .gbox h1{margin:16px 0 4px;font:600 36px Fredoka,sans-serif;color:#fff}.gsub{margin:0 0 24px;opacity:.85}
-.gmsg{min-height:1.4em;margin:0 0 14px;font-weight:700}.gbox .gbtn{margin:0 auto}.gbox #gateRetry{width:100%;margin-top:8px}
+.gmsg{min-height:1.4em;margin:0 0 14px;font-weight:700}.gform{display:grid;gap:6px;text-align:left}.gform label{font-weight:800;font-size:14px;margin-top:6px}
+.gform input{height:48px;padding:0 14px;border-radius:14px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font:inherit;font-size:16px}
+.gform input:focus{outline:2px solid #ff8a6b;outline-offset:1px}.gform .btn-main{margin-top:14px;width:100%}
+.glinks{display:flex;justify-content:space-between;gap:8px;margin-top:6px}.glink{background:none!important;border:0!important;color:#ffd0c2!important;padding:6px 0!important;min-height:0!important;height:auto!important;font-weight:700;font-size:14px;text-decoration:underline}
+.gor{display:flex;align-items:center;gap:10px;margin:14px 0 6px;opacity:.7;font-size:13px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:#ffffff50}
+.gbox .gbtn{margin:0 auto}.gbox .galt{width:100%}.gbox #gateRetry{width:100%;margin-top:8px}
 .gfine{margin-top:22px;font-size:13px;opacity:.7}
 .acct .acctrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.acct .avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--line);display:grid;place-items:center;font:600 20px Fredoka,sans-serif}.acct .avatar img{width:100%;height:100%;object-fit:cover}
 .acct .acctwho b{display:block;font-size:16px}.acct .acctwho small{color:var(--mute)}
@@ -527,7 +539,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.21 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.22 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -804,14 +816,14 @@ function mergeProg(a,b){const o={...b,...a};
 const GATED=location.hostname==='separateriver-creator.github.io';let authKnown=false;
 function gateUI(){if(!GATED)return;let had='';try{had=localStorage.getItem('uke-acct')||''}catch(e){}
  const show=!fbUser&&(authKnown||!had);document.documentElement.classList.toggle('gated',show);$('gate').hidden=!show;
- if(show){$('gateIn').hidden=!authKnown;$('gateRetry').hidden=authKnown||!gateErr;$('gateMsg').textContent=gateErr||(authKnown?(syncState&&/didn|Signed out/.test(syncState)?syncState:'Sign in to start playing.'):'Checking your account…')}}
+ if(show){$('gateForm').hidden=!authKnown;$('gateRetry').hidden=authKnown||!gateErr;$('gateMsg').textContent=gateErr||(authKnown?(syncState&&/didn|Signed out/.test(syncState)?syncState:'Sign in to start playing.'):'Checking your account…')}}
 let gateErr='';
 function acctUI(){gateUI();if(!$('acct'))return;const on=!!fbUser;
  $('acctIn').hidden=!FB||on;$('acctOut').hidden=!on;$('acctPic').hidden=!on;$('acctWho').hidden=!on;
  if(!FB){$('acctMsg').textContent='Sign-in isn’t switched on yet. Once it is, you’ll be able to sign in with Google and keep your progress in sync on every device.';return}
  if(!on){$('acctMsg').textContent=syncState||'Sign in to keep your stars, scores and streak in sync on all your devices.';return}
  const nm=fbUser.displayName||fbUser.email||'You';$('acctPic').innerHTML=fbUser.photoURL?`<img src="${fbUser.photoURL}" alt="" referrerpolicy="no-referrer">`:nm[0].toUpperCase();
- $('acctWho').innerHTML=`<b></b><small></small>`;$('acctWho').querySelector('b').textContent=nm;$('acctWho').querySelector('small').textContent=fbUser.email||'';
+ $('acctWho').innerHTML=`<b></b><small></small>`;$('acctWho').querySelector('b').textContent=nm;$('acctWho').querySelector('small').textContent=fbUser.displayName?(fbUser.email||''):'';
  $('acctMsg').textContent=syncState||'Your progress is synced.'}
 async function fbLoad(){if(fbm||!FB)return fbm;const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
  const [app,auth,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
@@ -1259,12 +1271,26 @@ async function doSignIn(){try{const {auth}=await fbLoad();const pr=new auth.Goog
  try{await auth.signInWithPopup(fbAuth,pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))await auth.signInWithRedirect(fbAuth,pr);else throw e}}
  catch(e){syncState=/cancelled|closed/.test(e.code||'')?'':'Sign-in didn’t work ('+(e.code||e.message)+').';acctUI()}}
 $('acctIn').onclick=doSignIn;$('gateIn').onclick=doSignIn;
+let gNew=false;
+const authMsg=c=>({'auth/invalid-credential':'That email and password don’t match. Check them, or create an account.','auth/wrong-password':'That password isn’t right.','auth/user-not-found':'No account uses that email yet. Tap “Create an account”.',
+ 'auth/email-already-in-use':'An account already uses that email. Sign in instead.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-email':'That email address doesn’t look right.',
+ 'auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'No internet connection. Check it and try again.',
+ 'auth/operation-not-allowed':'Email sign-in isn’t switched on yet. Use Google for now.'}[c]||('Something went wrong ('+c+').'));
+const setMode=v=>{gNew=v;$('gGo').textContent=gNew?'Create account':'Sign in';$('gMode').textContent=gNew?'Have an account? Sign in':'New here? Create an account';$('gPass').autocomplete=gNew?'new-password':'current-password';$('gForgot').hidden=gNew;$('gateMsg').textContent=gNew?'Create your Strum Path account.':'Sign in to start playing.'};
+$('gMode').onclick=()=>setMode(!gNew);
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('gEmail').value.trim(),pw=$('gPass').value;
+ if(!em||!pw){$('gateMsg').textContent=!em?'Type your email address.':'Type your password.';return}
+ $('gGo').disabled=true;$('gateMsg').textContent=gNew?'Creating your account…':'Signing in…';
+ try{const {auth}=await fbLoad();if(gNew)await auth.createUserWithEmailAndPassword(fbAuth,em,pw);else await auth.signInWithEmailAndPassword(fbAuth,em,pw);$('gPass').value=''}
+ catch(err){$('gateMsg').textContent=authMsg(err.code||'')}$('gGo').disabled=false});
+$('gForgot').onclick=async()=>{const em=$('gEmail').value.trim();if(!em){$('gateMsg').textContent='Type your email above, then tap “Forgot password?” again.';$('gEmail').focus();return}
+ try{const {auth}=await fbLoad();await auth.sendPasswordResetEmail(fbAuth,em);$('gateMsg').textContent='If that email has an account, a reset link is on its way. Check your inbox.'}catch(err){$('gateMsg').textContent=authMsg(err.code||'')}};
 $('gateRetry').onclick=()=>{gateErr='';fbm=null;gateUI();fbLoad().catch(()=>{gateErr='Couldn’t reach the sign-in service. Check your internet connection.';gateUI()})};
 $('acctOut').onclick=async()=>{clearTimeout(syncT);if(fbUser&&fbm){try{await fbm.fs.setDoc(fbm.fs.doc(fbDb,'users',fbUser.uid),{prog:JSON.stringify(prog),updated:fbm.fs.serverTimestamp()})}catch(e){}}
  try{if(fbm)await fbm.auth.signOut(fbAuth)}catch(e){}fbUser=null;
  /* signing out takes this account's progress off the device; it stays saved in the account */
  prog={};try{localStorage.removeItem('uke-prog');localStorage.removeItem('uke-acct')}catch(e){}cur=0;
- syncState='Signed out. Your progress is saved in your account. Sign in again to get it back.';acctUI();try{renderPath();refreshView();renderHome()}catch(e){}};
+ syncState='Signed out. Your progress is saved in your account. Sign in again to get it back.';if(typeof setMode==='function'&&gNew)setMode(false);acctUI();try{renderPath();refreshView();renderHome()}catch(e){}};
 acctUI();if(FB)fbLoad().catch(()=>{syncState='Couldn’t reach the sign-in service. Check your internet connection.';gateErr='Couldn’t reach the sign-in service. Check your internet connection.';acctUI()});
 $('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
