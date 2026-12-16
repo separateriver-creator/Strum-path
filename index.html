@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ukelab">
+<meta name="apple-mobile-web-app-title" content="Uke Lab">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Ukelab Ukulele</title>
+<title>Uke Lab Ukulele</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </head>
 <body>
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gbox">
-  <img src="icon-192.png" alt="" class="gicon"><h1 id="gateT">Ukelab</h1>
+  <img src="icon-192.png" alt="" class="gicon"><h1 id="gateT">Uke Lab</h1>
   <p class="gsub">Learn the ukulele, one song at a time.</p>
   <p class="gmsg" id="gateMsg">Checking your account…</p>
   <form class="gform" id="gateForm" hidden novalidate>
@@ -109,7 +109,7 @@ html.gated body>:not(.gate):not(script){visibility:hidden}
 .libg li:active{transform:scale(.97)}
 </style>
 <header class="top">
-  <div class="logo"><img src="icon-192.png" alt="">Ukelab</div>
+  <div class="logo"><img src="icon-192.png" alt="">Uke Lab</div>
   <div class="xp"><span id="totStars">★ 0</span><span id="totLv">0/18</span></div>
   <a class="gear" href="#tuner" aria-label="Tuner"><svg viewBox="0 0 24 24"><path d="M8 2.5v8a4 4 0 0 0 8 0v-8"/><path d="M12 14.5v7"/><path d="M9.5 21.5h5"/></svg></a>
 </header>
@@ -482,7 +482,7 @@ body:not(.imm) .lyr{display:none!important}
       <div class="pspd" id="pzSpd" hidden><span>Practice speed</span><div class="spd"><button data-d="-5" aria-label="Slower">−</button><b id="pzV">75%</b><button data-d="5" aria-label="Faster">+</button></div></div>
       <div class="prow"><button class="btn-main" id="pzGo">Resume</button><button id="pzRe">Restart</button><button id="pzQ">Quit</button></div>
     </div></div>
-    <div class="mban" id="mban" hidden>Ukelab needs your microphone to hear your ukulele. Allow microphone access for this site in your browser settings, then tap the highway and choose Restart.</div>
+    <div class="mban" id="mban" hidden>Uke Lab needs your microphone to hear your ukulele. Allow microphone access for this site in your browser settings, then tap the highway and choose Restart.</div>
     <div class="res" id="res" hidden role="dialog" aria-labelledby="rTitle"><div class="rbox">
       <div class="lvup" id="rLv" hidden></div><div class="rpic" id="rPic"></div><h2 id="rTitle">Nice playing!</h2><p class="song" id="rSong"></p>
       <div class="stars3" id="rStars"></div>
@@ -522,7 +522,7 @@ body:not(.imm) .lyr{display:none!important}
 </style>
 <section id="learn" class="view" hidden>
   <h1>Your path</h1>
-  <div class="install" id="inst" hidden><p id="instText">Add Ukelab to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
+  <div class="install" id="inst" hidden><p id="instText">Add Uke Lab to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <div class="map" id="mapw"><div class="mapin" id="path"></div></div>
   <p class="note maptip">Swipe sideways along the road · tap a level to see its songs</p>
 </section>
@@ -581,7 +581,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Ukelab</b><span id="ver">Version 1.30 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.31 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1439,7 +1439,7 @@ const authMsg=c=>({'auth/invalid-credential':'That email and password don’t ma
  'auth/email-already-in-use':'An account already uses that email. Sign in instead.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-email':'That email address doesn’t look right.',
  'auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'No internet connection. Check it and try again.',
  'auth/operation-not-allowed':'Email sign-in isn’t switched on yet. Use Google for now.'}[c]||('Something went wrong ('+c+').'));
-const setMode=v=>{gNew=v;$('gGo').textContent=gNew?'Create account':'Sign in';$('gMode').textContent=gNew?'Have an account? Sign in':'New here? Create an account';$('gPass').autocomplete=gNew?'new-password':'current-password';$('gForgot').hidden=gNew;$('gateMsg').textContent=gNew?'Create your Ukelab account.':'Sign in to start playing.'};
+const setMode=v=>{gNew=v;$('gGo').textContent=gNew?'Create account':'Sign in';$('gMode').textContent=gNew?'Have an account? Sign in':'New here? Create an account';$('gPass').autocomplete=gNew?'new-password':'current-password';$('gForgot').hidden=gNew;$('gateMsg').textContent=gNew?'Create your Uke Lab account.':'Sign in to start playing.'};
 $('gMode').onclick=()=>setMode(!gNew);
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('gEmail').value.trim(),pw=$('gPass').value;
  if(!em||!pw){$('gateMsg').textContent=!em?'Type your email address.':'Type your password.';return}
@@ -1565,7 +1565,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 let deferred=null;
 if(!standalone){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('inst').hidden=false;
  $('instText').textContent=ios?'To install: tap Share, then Add to Home Screen.':'To install: open your browser menu and choose Add to Home screen or Install app.'}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false;$('instText').textContent='Install Ukelab on your phone to use it like an app, offline too.'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false;$('instText').textContent='Install Uke Lab on your phone to use it like an app, offline too.'});
 $('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('instBtn').hidden=true};
 $('upd').onclick=async()=>{$('upd').textContent='Getting the newest version…';try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()};
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){

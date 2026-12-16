@@ -1,6 +1,6 @@
 {
-  "name": "Ukelab Ukulele",
-  "short_name": "Ukelab",
+  "name": "Uke Lab Ukulele",
+  "short_name": "Uke Lab",
   "description": "Learn ukulele with a scrolling note highway, chord library and tuner.",
   "start_url": "./index.html#home",
   "scope": "./",

@@ -1,4 +1,4 @@
-# Ukelab
+# Uke Lab
 
 A ukulele practice app that you can install on your phone. Notes scroll along a highway and you score points for playing them on time. Tap the string buttons, or play a real ukulele into the microphone.
 
