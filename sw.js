@@ -1,7 +1,7 @@
 // Strum Path offline cache.
 // The app page itself is fetched network-first, so a new version shows up the next time
 // the app opens online; the cached copy is only used offline.
-const VERSION = 'strum-path-v34';
+const VERSION = 'strum-path-v35';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -26,10 +26,12 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Other sites (sign-in, the cloud database) are left alone so live connections work.
-  if (url.origin !== self.location.origin && !url.hostname.includes('fonts.g')) return;
+  // Google's sign-in code is kept too, so a signed-in device still opens offline.
+  const sdk = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+  if (url.origin !== self.location.origin && !url.hostname.includes('fonts.g') && !sdk) return;
   // Icons, fonts and other files: saved copy first, refreshed in the background.
   e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(res => (url.origin === self.location.origin || url.hostname.includes('fonts.g')) ? save(req, res) : res).catch(() => hit);
+    const net = fetch(req).then(res => (url.origin === self.location.origin || url.hostname.includes('fonts.g') || sdk) ? save(req, res) : res).catch(() => hit);
     return hit || net;
   }));
 });
