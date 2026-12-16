@@ -63,6 +63,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .tabs a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--coral)}
+.acct .acctrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.acct .avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--line);display:grid;place-items:center;font:600 20px Fredoka,sans-serif}.acct .avatar img{width:100%;height:100%;object-fit:cover}
+.acct .acctwho b{display:block;font-size:16px}.acct .acctwho small{color:var(--mute)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important}.gbtn svg{width:20px;height:20px}
+#acctOut{width:100%;margin-top:6px}
 .libf{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.libf button{min-height:36px;height:36px;padding:0 14px;border-radius:999px;font-weight:800}
 .libf button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .libg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -476,6 +480,13 @@ body:not(.imm) .lyr{display:none!important}
 </style>
 <section id="settings" class="view" hidden>
   <h1>Settings</h1>
+  <h2>Account</h2>
+  <div class="sgrp acct" id="acct">
+    <p class="note" id="acctMsg">Sign in to keep your stars and scores in sync on all your devices.</p>
+    <div class="acctrow"><span class="avatar" id="acctPic" hidden></span><span class="acctwho" id="acctWho" hidden></span></div>
+    <button class="btn-main gbtn" id="acctIn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.7H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14c-.2-.7-.4-1.4-.4-2s.1-1.4.4-2V7.2H2.1a11 11 0 0 0 0 9.6z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.1-3.1A11 11 0 0 0 2.1 7.2L5.7 10c.9-2.7 3.4-4.6 6.3-4.6z"/></svg>Sign in with Google</button>
+    <button id="acctOut" hidden>Sign out</button>
+  </div>
   <h2>Theme</h2>
   <div class="sgrp">
     <div class="modes" role="group" aria-label="Light or dark">
@@ -499,7 +510,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.17 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.18 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -756,7 +767,42 @@ let prog={};try{prog=JSON.parse(localStorage.getItem('uke-prog')||'{}')}catch(e)
 if(!prog.v2){const np={v2:1,days:prog.days||[]};OLDIDS.forEach((id,i)=>{const os=prog['s'+i],og=prog['g'+i];if(os){np['s:'+id]=os;if(og)np['g:'+id]=true}});np.curId=OLDIDS[+prog.cur||0];prog=np;try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}}
 let cur=Math.max(0,LV.findIndex(L=>L.id===prog.curId)),mode='tap',tempo=1,G=null,lock=null,pmode='perform',ptempo=.75;
 try{const v=+localStorage.getItem('uke-ptempo');if(v>=.4&&v<=1.2)ptempo=v}catch(e){}
-const save=()=>{try{prog.curId=LV[cur].id;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}};
+const save=()=>{try{prog.curId=LV[cur].id;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
+/* ---- Accounts: sign in with Google (Firebase) so progress follows you between devices.
+   FB is the Firebase project's web config (public identifiers, not secrets). Until it is filled in, sign-in is shown as not set up. */
+const FB=null;
+const FBV='10.12.2';
+let fbm=null,fbAuth=null,fbDb=null,fbUser=null,syncT=0,syncState='';
+/* Merge two saved progress objects, keeping the best of each: more stars, gold, higher score, every practice day. */
+function mergeProg(a,b){const o={...b,...a};
+ const ks=new Set([...Object.keys(a),...Object.keys(b)]);
+ for(const k of ks){const x=a[k],y=b[k];if(x===undefined){o[k]=y;continue}if(y===undefined){o[k]=x;continue}
+  if(k.startsWith('s:')){const id=k.slice(2),sx=x||0,sy=y||0;o[k]=Math.max(sx,sy);o['g:'+id]=sx>sy?!!a['g:'+id]:sy>sx?!!b['g:'+id]:!!(a['g:'+id]||b['g:'+id])}
+  else if(k.startsWith('g:'))continue;
+  else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
+  else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
+  else if(k==='days')o[k]=[...new Set([...(x||[]),...(y||[])])].sort().slice(-400);
+  else o[k]=x}
+ return o}
+function acctUI(){if(!$('acct'))return;const on=!!fbUser;
+ $('acctIn').hidden=!FB||on;$('acctOut').hidden=!on;$('acctPic').hidden=!on;$('acctWho').hidden=!on;
+ if(!FB){$('acctMsg').textContent='Sign-in isn’t switched on yet. Once it is, you’ll be able to sign in with Google and keep your progress in sync on every device.';return}
+ if(!on){$('acctMsg').textContent=syncState||'Sign in to keep your stars, scores and streak in sync on all your devices.';return}
+ const nm=fbUser.displayName||fbUser.email||'You';$('acctPic').innerHTML=fbUser.photoURL?`<img src="${fbUser.photoURL}" alt="" referrerpolicy="no-referrer">`:nm[0].toUpperCase();
+ $('acctWho').innerHTML=`<b></b><small></small>`;$('acctWho').querySelector('b').textContent=nm;$('acctWho').querySelector('small').textContent=fbUser.email||'';
+ $('acctMsg').textContent=syncState||'Your progress is synced.'}
+async function fbLoad(){if(fbm||!FB)return fbm;const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
+ const [app,auth,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+ const a=app.initializeApp(FB);fbAuth=auth.getAuth(a);fbDb=fs.getFirestore(a);fbm={auth,fs};
+ auth.getRedirectResult(fbAuth).catch(()=>{});
+ auth.onAuthStateChanged(fbAuth,u=>{fbUser=u;acctUI();if(u)pullProg()});return fbm}
+async function pullProg(){if(!fbUser)return;const {fs}=fbm;syncState='Syncing…';acctUI();
+ try{const ref=fs.doc(fbDb,'users',fbUser.uid),snap=await fs.getDoc(ref);let remote={};if(snap.exists()){try{remote=JSON.parse(snap.data().prog||'{}')}catch(e){}}
+  const cid=prog.curId;prog=mergeProg(prog,remote);prog.curId=cid||prog.curId;try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}
+  await fs.setDoc(ref,{prog:JSON.stringify(prog),updated:fs.serverTimestamp()});syncState='Your progress is synced.';
+  try{renderPath();refreshView();renderHome()}catch(e){}}
+ catch(e){syncState='Couldn’t sync right now ('+(e.code||'offline')+'). It will try again next time.'}acctUI()}
+function syncSoon(){if(!fbUser||!fbm)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const {fs}=fbm;try{await fs.setDoc(fs.doc(fbDb,'users',fbUser.uid),{prog:JSON.stringify(prog),updated:fs.serverTimestamp()});syncState='Your progress is synced.'}catch(e){syncState='Couldn’t sync right now. It will try again.'}acctUI()},1500)}
 const buzz=ms=>{try{if($('buzz').checked&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 
 /* ---------- audio ---------- */
@@ -1184,6 +1230,11 @@ function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  siMode=r.prac?'practice':'perform';siPart=r.part?r.part.k:null;$('siPlay').textContent=r.prac?'Practise again':r.part?'Play part again':'Play again';$('siPrac').textContent=r.prac?'Perform it':'Practice';
  if(r.part){siNextIdx=null;siNextPart=r.part.k+1<r.part.n?r.part.k+1:null;$('siNext').hidden=false;$('siNext').textContent=siNextPart!=null?'Next part':'Full song'}
  else{siNextPart=null;siNextIdx=r.prac?null:r.next;$('siNext').hidden=siNextIdx==null;$('siNext').textContent=r.nextLabel||'Next song'}$('siNext').focus()}
+$('acctIn').onclick=async()=>{try{const {auth}=await fbLoad();const pr=new auth.GoogleAuthProvider();
+ try{await auth.signInWithPopup(fbAuth,pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))await auth.signInWithRedirect(fbAuth,pr);else throw e}}
+ catch(e){syncState=/cancelled|closed/.test(e.code||'')?'':'Sign-in didn’t work ('+(e.code||e.message)+').';acctUI()}};
+$('acctOut').onclick=async()=>{try{if(fbm)await fbm.auth.signOut(fbAuth)}catch(e){}fbUser=null;syncState='Signed out. Your progress stays on this device.';acctUI()};
+acctUI();if(FB)fbLoad().catch(()=>{syncState='Couldn’t reach the sign-in service. Check your internet connection.';acctUI()});
 $('siX').onclick=closeSong;$('sInfo').addEventListener('click',e=>{if(e.target.id==='sInfo')closeSong()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sInfo').hidden)closeSong()});
 $('siPlay').onclick=()=>{closeSong();startSong(siIdx,siMode,siPart)};$('siPrac').onclick=()=>{closeSong();startSong(siIdx,siMode==='practice'?'perform':'practice',siPart)};
