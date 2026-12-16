@@ -432,6 +432,22 @@ body:not(.imm) .lyr{display:none!important}
 .tools a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
 .tools svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--coral);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tools small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.bdglink{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
+.bdglink .bl{flex:1;min-width:0}.bdglink small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.bdglink .bmini{display:flex}.bdglink .bmini svg{width:34px;height:40px;margin-left:-6px;filter:drop-shadow(0 1px 2px #0003)}
+.bdglink .bmini svg:first-child{margin-left:0}.bdglink .arr{font-size:22px;color:var(--mute)}
+#badges .back{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:800;min-height:44px}
+#badges .lvhead2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}#badges h1{font-size:clamp(26px,7vw,38px);margin:0}
+#bgCount{font-weight:800;color:var(--mute)}
+#bgList h2{margin:18px 0 8px;font-size:18px}
+.bggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.bgt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:12.5px;line-height:1.2;text-align:center;cursor:pointer;min-height:44px}
+.bgt svg{width:52px;height:60px;filter:drop-shadow(0 2px 3px #0003)}
+.bgt small{font-weight:700;color:var(--mute);font-size:11px}
+.bgt.off svg{filter:grayscale(1);opacity:.35}.bgt.off{color:var(--mute)}
+.bgt .pbar{width:70%;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.bgt .pbar i{display:block;height:100%;background:var(--mute)}
+.bgt:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#bdgArt.off svg{filter:grayscale(1);opacity:.4}
 @media(max-width:380px){.statg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="home" class="view">
@@ -443,6 +459,7 @@ body:not(.imm) .lyr{display:none!important}
     <div>Played<b id="hDone">0</b><small id="hDoneOf">of 18</small></div>
     <div>Streak<b id="hStreak">0</b><small>days</small></div>
   </div>
+  <a class="bdglink" href="#badges" id="hBdg"></a>
   <h2>Up next</h2>
   <div class="nexts" id="hNext"></div>
   <h2>Tools</h2>
@@ -564,7 +581,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.27 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.28 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -575,6 +592,12 @@ body:not(.imm) .lyr{display:none!important}
   <div class="lvhead2"><h1 id="lvTitle"></h1><span id="lvStars"></span></div>
   <div class="map lvmap" id="lvMap"><ol class="songs row" id="lvSongs"></ol></div>
   <p class="note maptip">Swipe sideways to see every song in this level</p>
+</section>
+
+<section id="badges" class="view" hidden>
+  <a class="back" href="#home">‹ Home</a>
+  <div class="lvhead2"><h1>Badges</h1><span id="bgCount"></span></div>
+  <div id="bgList"></div>
 </section>
 
 <section id="library" class="view" hidden>
@@ -821,7 +844,7 @@ let prog={};try{prog=JSON.parse(localStorage.getItem('uke-prog')||'{}')}catch(e)
 if(!prog.v2){const np={v2:1,days:prog.days||[]};OLDIDS.forEach((id,i)=>{const os=prog['s'+i],og=prog['g'+i];if(os){np['s:'+id]=os;if(og)np['g:'+id]=true}});np.curId=OLDIDS[+prog.cur||0];prog=np;try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}}
 let cur=Math.max(0,LV.findIndex(L=>L.id===prog.curId)),mode='tap',tempo=1,G=null,lock=null,pmode='perform',ptempo=.75;
 try{const v=+localStorage.getItem('uke-ptempo');if(v>=.4&&v<=1.2)ptempo=v}catch(e){}
-const save=()=>{try{prog.curId=LV[cur].id;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
+const save=()=>{if(typeof checkBadges==='function')checkBadges();try{prog.curId=LV[cur].id;localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
 /* ---- Accounts: sign in with Google (Firebase) so progress follows you between devices.
    FB is the Firebase project's web config (public identifiers, not secrets). Until it is filled in, sign-in is shown as not set up. */
 const FB={apiKey:"AIzaSyBrkodUciGgRMsi0YpHnXEnImLDcEHMO54",authDomain:"strum-path-c07fd.firebaseapp.com",projectId:"strum-path-c07fd",storageBucket:"strum-path-c07fd.firebasestorage.app",messagingSenderId:"572578389937",appId:"1:572578389937:web:a379afc7d55adb141f6790"};
@@ -835,7 +858,8 @@ function mergeProg(a,b){const o={...b,...a};
   else if(k.startsWith('g:'))continue;
   else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
   else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
-  else if(k.startsWith('c:'))o[k]=x||y;
+  else if(k.startsWith('c:')||k.startsWith('b:'))o[k]=x||y;
+  else if(k.startsWith('x:'))o[k]=Math.max(+x||0,+y||0);
   else if(k==='days')o[k]=[...new Set([...(x||[]),...(y||[])])].sort().slice(-400);
   else o[k]=x}
  return o}
@@ -860,7 +884,7 @@ async function pullProg(){if(!fbUser)return;const {fs}=fbm;syncState='Syncing…
  try{const ref=fs.doc(fbDb,'users',fbUser.uid),snap=await fs.getDoc(ref);let remote={};if(snap.exists()){try{remote=JSON.parse(snap.data().prog||'{}')}catch(e){}}
   let last='';try{last=localStorage.getItem('uke-acct')||''}catch(e){}
   /* Same account as before, or progress made before signing in: merge. A different account: load its own progress instead. */
-  const cid=prog.curId;prog=last&&last!==fbUser.uid?remote:mergeProg(prog,remote);if(last===fbUser.uid||!last)prog.curId=cid||prog.curId;
+  bQuiet=true;setTimeout(()=>{bQuiet=false},3000);const cid=prog.curId;prog=last&&last!==fbUser.uid?remote:mergeProg(prog,remote);if(last===fbUser.uid||!last)prog.curId=cid||prog.curId;
   try{localStorage.setItem('uke-acct',fbUser.uid)}catch(e){}try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}
   await fs.setDoc(ref,{prog:JSON.stringify(prog),updated:fs.serverTimestamp()});syncState='Your progress is synced.';
   try{renderPath();refreshView();renderHome()}catch(e){}}
@@ -969,7 +993,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  if(G.part){finishPart(a,miss,st,gold);return}
  if(pmode==='practice'){finishPractice(a,miss);return}
  const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}
- const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;
+ const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;{const h=new Date().getHours();if(h>=21||h<4)prog['x:owl']=1;if(h>=4&&h<8)prog['x:bird']=1}
  const runParts=partStats(G.L,G.ev),pb=prog['p:'+sid]||[],partsUp=[];runParts.forEach((r,k)=>{const o=pb[k]||[0,false];if(r.st>o[0]||(r.st===o[0]&&r.gold&&!o[1])){pb[k]=[r.st,r.gold];partsUp.push(k+1)}});if(partsUp.length)prog['p:'+sid]=pb;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
@@ -993,7 +1017,7 @@ function finishPart(a,miss,st,gold){const L=LV[cur],sg=G.part,pk='p:'+L.id,bestA
  if(songUp){const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;if(newAll||newGold){banner={cls:'lvup'+(after.gold?' gold':''),html:`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'Every song in '+LVNAMES[ln-1]+' has three stars.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`};confetti()}}
  {const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();$('go').textContent='Start';
  showRun({prac,part:sg,st,gold,a,miss,score:G.score,better,songUp,banner,tempo:ptempo,title:prac?(a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising'):gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising'})}
-function finishPractice(a,miss){$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
+function finishPractice(a,miss){prog['x:prac']=(prog['x:prac']||0)+1;$('rScore').hidden=true;$('rLv').hidden=true;$('rPic').hidden=false;resNext=null;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();refreshView();
  $('rTitle').textContent=a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising';$('rSong').textContent=LV[cur].name+' · Practice at '+Math.round(ptempo*100)+'% speed';$('rPic').innerHTML=art(cur);
  $('rStars').innerHTML='';$('rStars').removeAttribute('role');$('rStars').removeAttribute('aria-label');
  $('rMedal').className='medal silver';$('rMedal').textContent=a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.';
@@ -1250,11 +1274,96 @@ function openChest(n,b){const st=chestState(n);
  if(st==='ready'){b.classList.add('opening');prog['c:'+n]=1;save();confetti();setTimeout(()=>{showBadge(n,true);renderPath()},700);return}
  showBadge(n,false)}
 function showBadge(n,fresh){const g=lvDone(n).gold,got=LEVELS.filter((_,i)=>prog['c:'+(i+1)]).length;
- $('bdgArt').innerHTML=badgeSVG(n,g);$('bdgT').textContent=fresh?`You opened the Level ${n} chest!`:`Level ${n} badge`;
+ $('bdgArt').innerHTML=badgeSVG(n,g);$('bdgArt').classList.remove('off');$('bdgT').textContent=fresh?`You opened the Level ${n} chest!`:`Level ${n} badge`;
  $('bdgS').textContent=`${LVNAMES[n-1]} badge, ${g?'gold: every song is gold!':'silver: make every song gold to turn it gold.'}`;
- $('bdgN').textContent=`${got} of 10 badges collected`;$('bdg').hidden=false;$('bdgOk').focus()}
+ $('bdgOk').textContent='Nice!';$('bdgN').textContent=`${earnedCount()} of ${BTOTAL} badges collected`;$('bdg').hidden=false;$('bdgOk').focus()}
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
+
+/* ---------- Badges: level chests plus badges earned in other ways ---------- */
+const GLY={
+ note:'<path d="M9 17V6l9-2v11" fill="none"/><circle cx="7" cy="17" r="2.6"/><circle cx="16" cy="15" r="2.6"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',
+ stars:'<path d="M8 4l1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 12.7l-3.4 1.8.7-3.8L2.5 8l3.8-.5zM17 10l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z"/>',
+ crown:'<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9z"/><rect x="4" y="18.5" width="16" height="2" rx="1"/>',
+ flame:'<path d="M12 21c-4 0-6.5-2.8-6.5-6.2 0-3.6 2.8-5.5 3.6-9.3 2 1.6 2.6 3.6 2.5 5.3 1-.7 1.8-2 1.9-3.6 2.6 2 4.9 4.6 4.9 7.7 0 3.5-2.6 6.1-6.4 6.1z"/>',
+ cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2" fill="none"/><path d="M4 10h16M8 3.5v4M16 3.5v4" fill="none"/><circle cx="12" cy="15" r="2"/>',
+ book:'<path d="M4 5.5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z" fill="none"/><path d="M12 6.5v13" fill="none"/>',
+ target:'<circle cx="12" cy="12" r="8" fill="none"/><circle cx="12" cy="12" r="4.5" fill="none"/><circle cx="12" cy="12" r="1.6"/>',
+ repeat:'<path d="M5 11V9a3 3 0 0 1 3-3h10l-3-3M19 13v2a3 3 0 0 1-3 3H6l3 3" fill="none"/>',
+ parts:'<rect x="3" y="9" width="5" height="6" rx="1.5"/><rect x="9.5" y="9" width="5" height="6" rx="1.5"/><rect x="16" y="9" width="5" height="6" rx="1.5"/>',
+ slow:'<path d="M5 19l4-14h6l4 14z" fill="none"/><path d="M12 15l3-7" fill="none"/>',
+ fork:'<path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7M9 21h6" fill="none"/>',
+ grid:'<rect x="5" y="3.5" width="14" height="17" rx="2" fill="none"/><path d="M5 9h14M10 3.5v17M14 3.5v17" fill="none"/><circle cx="12" cy="11.5" r="1.6"/>',
+ moon:'<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none"/>',
+ path:'<path d="M5 20c0-5 14-4 14-9S9 7 9 3" fill="none" stroke-dasharray="2.5 2.5"/><circle cx="9" cy="3.5" r="2"/><path d="M5 20l-1.5-3.5h3z"/>',
+ chest:'<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M4 10V8a4 3 0 0 1 4-3h8a4 3 0 0 1 4 3v2z"/>'};
+const BCOL={start:['#ff6b4a','#c94a2e'],song:['#3f9ff5','#1f6fbf'],star:['#f2b200','#a87800'],gold:['#e0a800','#8a6200'],streak:['#ff7a3d','#c2501a'],lib:['#9a5bd6','#6a36a0'],skill:['#25b0a0','#157a6e'],fun:['#f062c0','#b03a88']};
+function medalSVG(g,c){const [f,d]=BCOL[c];return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 0h8l-4 18zM26 0h8l-4 18z" fill="${d}"/><path d="M10 0h6l6 16-6 2zM32 0h6l-6 18-6-2z" fill="${f}"/><circle cx="24" cy="34" r="18" fill="${d}"/><circle cx="24" cy="34" r="15" fill="${f}"/><g transform="translate(13 23) scale(.92)" fill="#fff" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLY[g]}</g></svg>`}
+function bestStreak(){const ds=[...new Set(prog.days||[])].sort();let best=0,run=0,prev=null;for(const k of ds){const t=new Date(k+'T12:00:00').getTime();run=prev!=null&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}return best}
+function bStats(){const P=LV.slice(0,NP),Lb=LV.slice(NP),s=id=>prog['s:'+id]||0;
+ return {played:P.filter(L=>prog['n:'+L.id]||s(L.id)).length,anyPlay:LV.filter(L=>prog['n:'+L.id]||s(L.id)).length,
+  stars:P.reduce((a,L)=>a+s(L.id),0),anyStar:LV.some(L=>s(L.id))?1:0,three:LV.filter(L=>s(L.id)>=3).length,gold:LV.filter(L=>s(L.id)&&prog['g:'+L.id]).length,
+  libPlayed:Lb.filter(L=>prog['n:'+L.id]||s(L.id)).length,libThree:Lb.filter(L=>s(L.id)>=3).length,
+  acc:Math.max(0,...LV.map(L=>prog['a:'+L.id]||0)),most:Math.max(0,...LV.map(L=>prog['n:'+L.id]||0)),
+  partGold:LV.some(L=>(prog['p:'+L.id]||[]).some(p=>p&&p[1])),best:bestStreak(),days:new Set(prog.days||[]).size,
+  chests:LEVELS.filter((_,i)=>prog['c:'+(i+1)]).length,lvls:LEVELS.filter((_,i)=>lvDone(i+1).all).length}}
+/* [id, group, glyph, colour, name, how to earn, value(st), goal] */
+const BADGES=[
+ ['first','Getting started','note','start','First Strum','Play any song all the way through.',t=>t.anyPlay,1],
+ ['star1','Getting started','star','start','First Star','Earn a star on any song.',t=>t.anyStar,1],
+ ['three1','Getting started','stars','star','Three in a Row','Get three stars on any song.',t=>t.three,1],
+ ['gold1','Getting started','crown','gold','Golden Touch','Play a whole song with no misses.',t=>t.gold,1],
+ ['part1','Getting started','parts','skill','Piece by Piece','Get gold on one part of a song.',t=>t.partGold?1:0,1],
+ ['play10','Songs','note','song','Ten Tunes','Play 10 different songs on the path.',t=>t.played,10],
+ ['play25','Songs','note','song','Song Collector','Play 25 different songs on the path.',t=>t.played,25],
+ ['playall','Songs','path','song','Whole Path','Play every song on the path.',t=>t.played,NP],
+ ['lvl1','Songs','chest','song','Level Up','Finish a whole level with three stars on every song.',t=>t.lvls,1],
+ ['lvl5','Songs','chest','song','Halfway There','Finish five levels.',t=>t.lvls,5],
+ ['stars25','Stars','star','star','Star Catcher','Earn 25 stars on the path.',t=>t.stars,25],
+ ['stars75','Stars','stars','star','Star Gazer','Earn 75 stars on the path.',t=>t.stars,75],
+ ['starsall','Stars','stars','star','All the Stars','Earn every star on the path.',t=>t.stars,NP*3],
+ ['gold5','Stars','crown','gold','Gold Rush','Get gold on 5 songs.',t=>t.gold,5],
+ ['gold20','Stars','crown','gold','Treasure Hoard','Get gold on 20 songs.',t=>t.gold,20],
+ ['acc100','Stars','target','gold','Bullseye','Hit 100% accuracy on a song.',t=>t.acc>=100?1:0,1],
+ ['streak3','Practice','flame','streak','On a Roll','Play 3 days in a row.',t=>t.best,3],
+ ['streak7','Practice','flame','streak','Week Warrior','Play 7 days in a row.',t=>t.best,7],
+ ['streak30','Practice','flame','streak','Unstoppable','Play 30 days in a row.',t=>t.best,30],
+ ['days10','Practice','cal','streak','Regular','Play on 10 different days.',t=>t.days,10],
+ ['days50','Practice','cal','streak','Dedicated','Play on 50 different days.',t=>t.days,50],
+ ['prac10','Practice','slow','skill','Slow and Steady','Finish 10 practice runs.',t=>prog['x:prac']||0,10],
+ ['enc10','Practice','repeat','skill','Encore!','Play the same song 10 times.',t=>t.most,10],
+ ['lib1','Library','book','lib','Bookworm','Play a song from the Library.',t=>t.libPlayed,1],
+ ['lib10','Library','book','lib','Explorer','Play 10 Library songs.',t=>t.libPlayed,10],
+ ['lib3s','Library','stars','lib','Library Star','Get three stars on 10 Library songs.',t=>t.libThree,10],
+ ['tune','Extras','fork','fun','In Tune','Open the tuner.',t=>prog['x:tune']||0,1],
+ ['chord','Extras','grid','fun','Chord Curious','Look up chords on the Chords page.',t=>prog['x:chord']||0,1],
+ ['owl','Extras','moon','fun','Night Owl','Finish a song after 9 at night.',t=>prog['x:owl']||0,1],
+ ['bird','Extras','sun','fun','Early Bird','Finish a song before 8 in the morning.',t=>prog['x:bird']||0,1]];
+const BTOTAL=BADGES.length+LEVELS.length;
+var bReady=true,bQuiet=true;
+function checkBadges(){if(!bReady)return;const st=bStats(),fresh=[];
+ for(const b of BADGES){if(prog['b:'+b[0]])continue;if(b[6](st)>=b[7]){prog['b:'+b[0]]=1;fresh.push(b)}}
+ if(fresh.length&&!bQuiet){const b=fresh[0];setTimeout(()=>toast(`New badge: ${b[4]}!${fresh.length>1?` (+${fresh.length-1} more)`:''}`),900)}}
+function earnedCount(){return BADGES.filter(b=>prog['b:'+b[0]]).length+LEVELS.filter((_,i)=>prog['c:'+(i+1)]).length}
+function renderBdgLink(){const got=BADGES.filter(b=>prog['b:'+b[0]]).slice(-3).map(b=>medalSVG(b[2],b[3])),ch=LEVELS.map((_,i)=>i+1).filter(n=>prog['c:'+n]).slice(-3).map(n=>badgeSVG(n,lvDone(n).gold));
+ const mini=[...ch,...got].slice(-3);
+ $('hBdg').innerHTML=`<span class="bmini">${mini.length?mini.join(''):medalSVG('note','start').replace('<svg','<svg style="filter:grayscale(1);opacity:.4"')}</span><span class="bl">Badges<small>${earnedCount()} of ${BTOTAL} earned</small></span><span class="arr" aria-hidden="true">›</span>`}
+function renderBadges(){const st=bStats();let h='<h2>Level chests</h2><div class="bggrid">';
+ LEVELS.forEach((_,i)=>{const n=i+1,on=!!prog['c:'+n];h+=`<button class="bgt${on?'':' off'}" data-lv="${n}">${badgeSVG(n,on&&lvDone(n).gold)}<span>${LVNAMES[i]}</span><small>${on?(lvDone(n).gold?'Gold':'Silver'):'Locked'}</small></button>`});
+ h+='</div>';let grp='';
+ BADGES.forEach((b,k)=>{if(b[1]!==grp){if(grp)h+='</div>';grp=b[1];h+=`<h2>${grp}</h2><div class="bggrid">`}
+  const on=!!prog['b:'+b[0]],v=Math.min(b[6](st),b[7]);
+  h+=`<button class="bgt${on?'':' off'}" data-b="${k}">${medalSVG(b[2],b[3])}<span>${b[4]}</span>${on?'<small>Earned</small>':b[7]>1?`<span class="pbar" aria-hidden="true"><i style="width:${Math.round(v/b[7]*100)}%"></i></span><small>${v} of ${b[7]}</small>`:'<small>Not yet</small>'}</button>`});
+ $('bgList').innerHTML=h+'</div>';$('bgCount').textContent=`${earnedCount()} of ${BTOTAL} earned`}
+function showOther(k){const b=BADGES[k],on=!!prog['b:'+b[0]],v=Math.min(b[6](bStats()),b[7]);
+ $('bdgArt').innerHTML=medalSVG(b[2],b[3]);$('bdgArt').classList.toggle('off',!on);$('bdgT').textContent=b[4];
+ $('bdgS').textContent=on?`Earned! ${b[5]}`:`How to earn it: ${b[5]}`;
+ $('bdgOk').textContent=on?'Nice!':'OK';$('bdgN').textContent=on?`${earnedCount()} of ${BTOTAL} badges collected`:b[7]>1?`Progress: ${v} of ${b[7]}`:'Not earned yet';$('bdg').hidden=false;$('bdgOk').focus()}
+$('bgList').addEventListener('click',e=>{const t=e.target.closest('.bgt');if(!t)return;
+ if(t.dataset.lv){const n=+t.dataset.lv;if(prog['c:'+n]){showBadge(n,false)}else{$('bdgArt').innerHTML=badgeSVG(n,false);$('bdgArt').classList.add('off');$('bdgT').textContent=`Level ${n} badge`;$('bdgS').textContent=lvDone(n).all?`Your Level ${n} chest is ready. Open it on the Path!`:`Get three stars on every song in Level ${n}, then open its chest on the Path.`;$('bdgOk').textContent='OK';$('bdgN').textContent=`${lvStats(n).played} of ${lvStats(n).idx.length} songs at three stars`;$('bdg').hidden=false;$('bdgOk').focus()}return}
+ showOther(+t.dataset.b)});
 function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.slice(0,NP).forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  let html='<div class="lvrow">';
  LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
@@ -1357,6 +1466,7 @@ function renderHome(){
  const hr=new Date().getHours();$('hGreet').textContent=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
  let tot=0,gold=0,done=0;LV.slice(0,NP).forEach((l,i)=>{const s=prog['s:'+LV[i].id]||0;tot+=s;if(s)done++;if(s&&prog['g:'+LV[i].id])gold++});
  const sk=streak();$('hStars').textContent=tot;$('hStarsOf').textContent='of '+NP*3;$('hGold').textContent=gold;$('hDone').textContent=done;$('hDoneOf').textContent='of '+LV.length;$('hStreak').textContent=sk;
+ renderBdgLink();
  $('hStreakTxt').textContent=sk?`${sk}-day streak, keep it going`:'Play a song to start a streak';
  const hi=hereIdx(),played=!!prog['s:'+LV[hi].id];
  $('hCont').innerHTML=`<div class="pic">${art(hi)}</div><div class="bd"><span class="k">${played?'Go for 3 stars':'Continue your path'}</span><div><h3>${LV[hi].name}</h3><div class="meta">${difChip(hi)}${starHtml(hi)}</div></div><button class="btn-main go" id="hGo">Play</button><button class="go2" id="hPr">Practice</button></div>`;
@@ -1419,7 +1529,7 @@ function tune(){if(tOn&&!$('tuner').hidden&&an){an.getFloatTimeDomainData(td);le
 tune();
 
 /* ---------- views ---------- */
-const VIEWS=['home','play','learn','level','library','chords','tuner','settings'];
+const VIEWS=['home','play','learn','level','library','chords','tuner','settings','badges'];
 /* ---------- theme ---------- */
 const ACC=[['lagoon','Lagoon','#0e4a5a','#ff6b4a'],['sunset','Sunset','#7a2e4a','#ff7a3d'],['forest','Forest','#1f5a3a','#e8590c'],['ocean','Ocean','#1d3f8a','#ff5c8a'],['berry','Berry','#5a2a82','#ff8a1f'],['graphite','Graphite','#2b2f36','#00a99a']];
 let theme={mode:'auto',accent:'lagoon'};try{Object.assign(theme,JSON.parse(localStorage.getItem('uke-theme')||'{}'))}catch(e){}
@@ -1439,12 +1549,12 @@ function renderLibrary(){const band3=d=>d<=3?'e':d<=6?'m':'h';
   return `<li class="${st?(g?'sgold':'ssilver'):''}"><span class="pic">${art(i)}</span><span class="bd"><span class="t">${L.name}</span><span class="s">${L.sub.split(' · ')[0]}${LYR[L.id]?' · ♪ lyrics':''}</span><span class="ft">${difChip(i)}<span class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span style="opacity:.3">${'★'.repeat(3-st)}</span></span></span></span><button class="cardbtn" data-open="${i}" aria-label="${L.name}: open song"></button></li>`}).join('')}
 $('libG').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 $('libF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;libFilter=b.dataset.f;$('libF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLibrary()});
-function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 /* the app always opens on Home, whatever page was open last time */
 if(location.hash!=='#home')history.replaceState(null,'','#home');
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();checkBadges();try{localStorage.setItem('uke-prog',JSON.stringify(prog))}catch(e){}bQuiet=false;renderBdgLink();
 requestAnimationFrame(draw);
 
 /* ---------- install as an app ---------- */
