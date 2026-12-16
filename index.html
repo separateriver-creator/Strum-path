@@ -62,6 +62,7 @@ try{if(location.hostname==='separateriver-creator.github.io'&&!localStorage.getI
       <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
         <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
         <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
+    <div class="res bdg" id="bdg" hidden role="dialog" aria-modal="true" aria-labelledby="bdgT"><div class="rbox"><div class="bdgart" id="bdgArt"></div><h2 id="bdgT"></h2><p id="bdgS"></p><p class="note" id="bdgN"></p><div class="row"><button class="btn-main" id="bdgOk">Nice!</button></div></div></div>
     <div class="res sinfo" id="sInfo" hidden role="dialog" aria-modal="true" aria-labelledby="siName"><div class="rbox">
       <button class="siX" id="siX" aria-label="Close">✕</button>
       <div class="lvup" id="siLvUp" hidden></div><div class="rpic" id="siPic"></div><p class="sihead" id="siHead" hidden></p><p class="silv" id="siLv"></p><h2 id="siName"></h2><p class="song" id="siSub"></p>
@@ -280,6 +281,30 @@ body.imm #play .hero{display:none}
 @media (prefers-reduced-motion:reduce){.confetti{display:none}.lvup{animation:none}}
 .lvrow .link{flex:none;width:30px;height:12px;margin:0;align-self:center;background:light-dark(#e6dccd,#1d353a)}
 .lvrow .link.walked{background:var(--coral)}
+.link{position:relative;overflow:visible}
+.link::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:repeating-linear-gradient(90deg,#ffffffcc 0 8px,transparent 8px 16px);animation:roadmove 1.2s linear infinite;opacity:.8}
+@keyframes roadmove{to{background-position:16px 0}}
+.link.haschest{width:86px}
+.chest{position:absolute;left:50%;top:50%;width:62px;height:56px;min-height:0;padding:0;border:0;background:none!important;transform:translate(-50%,-62%);cursor:pointer;z-index:2}
+.chest>svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px #0006)}
+.chest.locked>svg{filter:grayscale(.85) brightness(.85) drop-shadow(0 6px 6px #0005)}
+.chest .clock{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;filter:drop-shadow(0 1px 1px #fff)}
+.chest.ready{animation:wiggle 1.6s ease-in-out infinite}.chest.ready>svg{filter:drop-shadow(0 0 10px #ffd54a) drop-shadow(0 0 18px #ffd54a99)}
+@keyframes wiggle{0%,60%,100%{transform:translate(-50%,-62%) rotate(0)}70%{transform:translate(-50%,-66%) rotate(-8deg)}80%{transform:translate(-50%,-66%) rotate(8deg)}90%{transform:translate(-50%,-64%) rotate(-4deg)}}
+.chest .ctap{position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#f2b200;color:#4a3000;font:800 12px Nunito,sans-serif;white-space:nowrap}
+.chest .clid{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:8px 24px}.chest.opening .clid{transform:rotate(-38deg)}
+.chest .cbadge{position:absolute;left:50%;top:-30px;width:30px;transform:translateX(-50%)}.chest .cbadge svg{width:100%}
+.chest.nope{animation:nope .35s}@keyframes nope{25%{transform:translate(-56%,-62%)}75%{transform:translate(-44%,-62%)}}
+.bdgart{width:120px;margin:0 auto 6px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}.bdgart svg{width:100%}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(92vw,420px);padding:12px 16px;border-radius:14px;background:#123f4a;color:#fff;font-weight:700;text-align:center;box-shadow:0 10px 24px -8px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* living scenery */
+.mapin{position:relative;width:max-content;min-width:100%}#path .lvrow{padding-top:62px}.scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:linear-gradient(light-dark(#d7eefb,#12313a),light-dark(#eef7f2,#0e262c) 70%)}.lvrow{position:relative;z-index:1}
+.cloud{position:absolute;left:0;width:120px;height:50px;fill:light-dark(#ffffff,#2a4a52);opacity:.95;filter:drop-shadow(0 3px 4px light-dark(#9cc4de66,#0006));transform:translateX(-140px) scale(var(--sc));animation:drift var(--dur) linear var(--del) infinite}
+@keyframes drift{to{transform:translateX(3300px) scale(var(--sc))}}
+.lvcard.tap{animation:boing .26s ease-out}@keyframes boing{40%{transform:scale(.93)}80%{transform:scale(1.03)}}
+.lvcard.atme{animation:float 3.2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.link::after,.cloud,.chest.ready,.lvcard.atme,.lvcard.tap,.chest.nope{animation:none}.cloud{transform:translateX(calc(var(--i,0)*300px))}}
 #level .back{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:800;min-height:44px}
 .lvhero{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:2/1;max-height:34dvh;width:100%;margin:4px 0 12px;box-shadow:0 14px 30px -18px #000}.lvhero svg{display:block;width:100%;height:100%}
 .lvhero .lnum{position:absolute;left:12px;top:12px;color:#fff;font:600 16px/1 Fredoka,sans-serif;padding:8px 12px;border-radius:12px}
@@ -539,7 +564,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.25 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Strum Path</b><span id="ver">Version 1.26 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -810,6 +835,7 @@ function mergeProg(a,b){const o={...b,...a};
   else if(k.startsWith('g:'))continue;
   else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
   else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
+  else if(k.startsWith('c:'))o[k]=x||y;
   else if(k==='days')o[k]=[...new Set([...(x||[]),...(y||[])])].sort().slice(-400);
   else o[k]=x}
  return o}
@@ -1206,12 +1232,36 @@ function levelArt(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id)).s
  return `<span class="coll c${idx.length}" role="img" aria-label="Level ${n}: ${LVNAMES[n-1]}">${idx.map(i=>art(i)).join('')}</span>`}
 let lvlSel=1;
 function lvStats(n){const idx=LEVELS[n-1].map(id=>LV.findIndex(L=>L.id===id));return {idx,got:idx.reduce((a,i)=>a+(prog['s:'+LV[i].id]||0),0),max:idx.length*3,played:idx.filter(i=>(prog['s:'+LV[i].id]||0)>=3).length}}
+/* ---- Treasure chests: one after each level. Locked until every song in the level has three stars, then it can be opened for that level's badge. */
+const CHEST=(open)=>`<svg viewBox="0 0 64 56" aria-hidden="true"><g class="cbody"><rect x="6" y="24" width="52" height="28" rx="4" fill="#9a5b22"/><rect x="6" y="24" width="52" height="28" rx="4" fill="none" stroke="#5a3311" stroke-width="2.5"/><rect x="6" y="34" width="52" height="5" fill="#c98a3a"/><rect x="27" y="30" width="10" height="12" rx="2" fill="#f2b200" stroke="#7a4a00" stroke-width="1.5"/></g>${open?'<g class="cglow"><path d="M14 24L32 2L50 24Z" fill="#ffe27a" opacity=".45"/></g>':''}<g class="clid"${open?' transform="rotate(-38 8 24)"':''}><path d="M6 24V16Q6 6 18 6H46Q58 6 58 16V24Z" fill="#b06a2a" stroke="#5a3311" stroke-width="2.5"/><rect x="6" y="18" width="52" height="5" fill="#c98a3a"/></g></svg>`;
+const LOCK='<svg class="clock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#5f7288"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#5f7288" stroke-width="2.4" fill="none"/></svg>';
+function chestState(n){const d=lvDone(n);return prog['c:'+n]?'opened':d.all?'ready':'locked'}
+function chestBtn(n){const st=chestState(n),g=lvDone(n).gold;
+ return `<button class="chest ${st}${g?' cg':''}" data-c="${n}" aria-label="Level ${n} treasure chest, ${st==='opened'?'opened. Show the badge':st==='ready'?'ready to open!':'locked'}">${CHEST(st==='opened')}${st==='locked'?LOCK:''}${st==='opened'?`<span class="cbadge">${badgeSVG(n,g)}</span>`:''}${st==='ready'?'<span class="ctap">Tap!</span>':''}</button>`}
+function badgeSVG(n,gold){const c=gold?['#ffe58a','#f2b200','#7a4a00']:['#f4f7f9','#aeb8be','#24333a'];
+ return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 0h8l-4 18zM26 0h8l-4 18z" fill="#e5383b"/><path d="M10 0h6l6 16-6 2zM32 0h6l-6 18-6-2z" fill="#c8202a"/><circle cx="24" cy="34" r="18" fill="${c[1]}"/><circle cx="24" cy="34" r="14" fill="${c[0]}"/><text x="24" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="${c[2]}">${n}</text></svg>`}
+/* drifting clouds behind the path */
+function sceneryHTML(){let h='<div class="scenery" aria-hidden="true">';
+ for(let k=0;k<12;k++){const top=2+(k*13)%34,dur=60+(k*23)%50,del=-(k*41)%90,sc=.6+((k*7)%5)/8;
+  h+=`<svg class="cloud" style="top:${top}px;--dur:${dur}s;--del:${del}s;--sc:${sc}" viewBox="0 0 120 50"><ellipse cx="40" cy="30" rx="30" ry="16"/><ellipse cx="66" cy="22" rx="28" ry="20"/><ellipse cx="88" cy="32" rx="24" ry="14"/></svg>`}
+ return h+'</div>'}
+function openChest(n,b){const st=chestState(n);
+ if(st==='locked'){toast(`Get three stars on every song in Level ${n} to open this chest.`);b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
+ if(st==='ready'){b.classList.add('opening');prog['c:'+n]=1;save();confetti();setTimeout(()=>{showBadge(n,true);renderPath()},700);return}
+ showBadge(n,false)}
+function showBadge(n,fresh){const g=lvDone(n).gold,got=LEVELS.filter((_,i)=>prog['c:'+(i+1)]).length;
+ $('bdgArt').innerHTML=badgeSVG(n,g);$('bdgT').textContent=fresh?`You opened the Level ${n} chest!`:`Level ${n} badge`;
+ $('bdgS').textContent=`${LVNAMES[n-1]} badge, ${g?'gold: every song is gold!':'silver: make every song gold to turn it gold.'}`;
+ $('bdgN').textContent=`${got} of 10 badges collected`;$('bdg').hidden=false;$('bdgOk').focus()}
+function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}
+ el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.slice(0,NP).forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  let html='<div class="lvrow">';
  LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
-  if(li)html+=`<div class="link${n<=hl?' walked':''}"></div>`;
+  if(li)html+=`<div class="link haschest${n<=hl?' walked':''}">${chestBtn(n-1)}</div>`;
   html+=`<button class="lvcard ${band(n)}${n===hl?' atme':''}${gold?' lgold':all?' lsilver':''}" data-l="${n}" aria-label="Level ${n}, ${LVNAMES[li]}${all?(gold?', complete, all gold':', complete'):''}, ${got} of ${max} stars, ${idx.length} songs">${n===hl?'<span class="here">You are here</span>':''}<span class="lpic">${levelArt(n)}${all?`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}</span><span class="lnum">Level ${n}</span><span class="lbody"><b>${LVNAMES[li]}</b><span class="lmeta">★ ${got}/${max} · ${idx.length} songs</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span>${all?`<span class="ltag">${gold?'★ All gold':'✓ Level complete'}</span>`:''}</span></button>`});
- const m=$('path');m.style.width='';m.style.height='';m.innerHTML=html+'</div>';
+ html+=`<div class="link haschest end${hl>=10&&lvDone(10).all?' walked':''}">${chestBtn(10)}</div>`;
+ const m=$('path');m.style.width='';m.style.height='';m.innerHTML=sceneryHTML()+html+'</div>';
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${NP}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
 function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereIdx(),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
  $('lvTitle').innerHTML=`<span class="lvn" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>${LVNAMES[n-1]}`;
@@ -1233,7 +1283,8 @@ function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw'
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 let segPart=null;
 function startSong(i,m,k){pmode=m==='practice'?'practice':'perform';pick(i);segPart=null;if(k!=null){const b=partsOf(LV[i]);segPart={k,n:b.length-1,t0:b[k],t1:b[k+1]}}enterImm();play();$('imName').textContent=LV[i].name+(segPart?` · Part ${k+1} of ${segPart.n}`:'')}
-$('path').addEventListener('click',e=>{const b=e.target.closest('.lvcard');if(b){lvlSel=+b.dataset.l;location.hash='#level'}});
+$('path').addEventListener('click',e=>{const c=e.target.closest('.chest');if(c){openChest(+c.dataset.c,c);return}const b=e.target.closest('.lvcard');if(b){if(b.classList.contains('tap'))return;b.classList.add('tap');setTimeout(()=>{lvlSel=+b.dataset.l;location.hash='#level'},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260)}});
+$('bdgOk').onclick=()=>{$('bdg').hidden=true};$('bdg').addEventListener('click',e=>{if(e.target.id==='bdg')$('bdg').hidden=true});
 $('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 let siIdx=0;
 let siPart=null,siNextPart=null;
