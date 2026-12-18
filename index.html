@@ -579,7 +579,7 @@ body:not(.imm) .lyr{display:none!important}
 .coinlink .cbig{font-size:30px;line-height:1}
 .avprog b{color:var(--ink)}
 .avsw.lock.on,.avch.lock.on{border-style:solid;border-color:var(--coral);opacity:1;filter:none}.avch.lock.on span{filter:none;opacity:1}.avch.lock.on span::after{display:none}
-.avsw.afford,.avch.afford{border-color:#e0a800}.avch.lock em{white-space:normal}.avch.afford em{color:#b88400}
+.avsw.afford,.avch.afford{border-color:#e0a800}.avch.lock em{white-space:normal}.avch.lock .ln{font-weight:800;color:var(--ink);opacity:.75}.avch.afford em{color:#b88400}
 .avbuy{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:6px;background:light-dark(#fff6d6,#3a3214);border:2px solid #e0a800}
 .avbuy[hidden]{display:none}.avbuy span{flex:1;font-size:13.5px}.avbuy .btn-main{min-height:44px;white-space:nowrap;padding:0 14px}.avbuy .btn-main:disabled{opacity:.55;cursor:not-allowed}
 .avbuy.nope{animation:nope .35s}
@@ -733,7 +733,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.51 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.52 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1823,7 +1823,7 @@ function avOpen(){avDraft=avGet();if(prog['x:avnew']){prog['x:avnew']=0;save()}$
 function avRender(){const a=avDraft,P=!a.k,F=FURRY.includes(a.k);$('avPrev').innerHTML=avatarSVG(a);
  const cn=coins(),L=(k,i)=>!avOwned(k,i),pr=(k,i)=>avPrice(k,i);
  const sw=(k,cols,lab)=>cols.map((c,i)=>L(k,i)?`<button class="avsw lock${!avEarn(k,i)&&pr(k,i)<=cn?' afford':''}${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${lab} ${i+1}, ${avEarn(k,i)?'earn the '+BNAME(avEarn(k,i))+' badge to get it':'costs '+pr(k,i)+' coins'}"><i>${avEarn(k,i)?'🏅':pr(k,i)}</i></button>`:`<button class="avsw${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${lab} ${i+1}" aria-pressed="${a[k]===i}"></button>`).join('');
- const ch=(k,names)=>names.map((n,i)=>{const t=Object.assign({},a,{[k]:i});return L(k,i)?`<button class="avch lock${!avEarn(k,i)&&pr(k,i)<=cn?' afford':''}${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-label="${n}, costs ${pr(k,i)} coins. Tap to try it on"><span>${avatarSVG(t)}</span><em>${avEarn(k,i)?'🏅 '+BNAME(avEarn(k,i)):'🪙 '+pr(k,i)}</em></button>`:`<button class="avch${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-pressed="${a[k]===i}"><span>${avatarSVG(t)}</span>${n}</button>`}).join('');
+ const ch=(k,names)=>names.map((n,i)=>{const t=Object.assign({},a,{[k]:i});return L(k,i)?`<button class="avch lock${!avEarn(k,i)&&pr(k,i)<=cn?' afford':''}${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-label="${n}, costs ${pr(k,i)} coins. Tap to try it on"><span>${avatarSVG(t)}</span><b class="ln">${n}</b><em>${avEarn(k,i)?'🏅 '+BNAME(avEarn(k,i)):'🪙 '+pr(k,i)}</em></button>`:`<button class="avch${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-pressed="${a[k]===i}"><span>${avatarSVG(t)}</span>${n}</button>`}).join('');
  $('avProg').innerHTML=`<b>🪙 ${cn}</b> coins · ${avOwnedCount()} of ${avTotal()} styles owned`;
  const need=Object.keys(AVLOCK).find(k=>a[k]!=null&&!avOwned(k,a[k])&&avShown(k,a));
  if(need&&avEarn(need,a[need])){$('avBuy').hidden=false;$('avBuy').innerHTML=`<span>Trying on <b>${avItemName(need,a[need])}</b>. This one can't be bought: earn the <b>${BNAME(avEarn(need,a[need]))}</b> badge to get it.</span>`}
