@@ -452,6 +452,45 @@ body:not(.imm) .lyr{display:none!important}
 @keyframes nbup{from{transform:translateY(14px);opacity:0}}
 @keyframes nbtw{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){#nb,#nb *,#nb .nbrays{animation:none!important}}
+
+#path .lvrow{padding-top:clamp(62px,13vh,118px);padding-bottom:clamp(22px,10vh,92px);pointer-events:none}#path .lvrow>*{pointer-events:auto}
+#path .link.haschest{width:130px}
+.worlds{position:absolute;inset:0}
+.world{position:absolute;top:0;bottom:0;overflow:hidden}
+.world.blend,.fog.blend{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
+.world svg{position:absolute;left:0;top:0;overflow:visible}.world .far{will-change:transform}
+.world::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:light-dark(#0000,#06141a94)}.world.wdark::after{background:light-dark(#0000,#0000002e)}
+.wname{position:absolute;right:10px;bottom:6px;z-index:2;font:800 11px/1 Space Grotesk,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#10262dcc,#e7f2f1cc);background:light-dark(#ffffffb0,#0009);padding:4px 7px;border-radius:4px}
+.world.wdark .wname{color:#fff;background:#0006}
+.scenery .cloud{opacity:.8}
+.secret{position:absolute;z-index:2;pointer-events:auto;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:peek 6s ease-in-out infinite}
+.secret svg{width:44px;height:44px;overflow:visible;display:block}
+.secret:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:50%}
+.secret.got::before{content:"";position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#34d27b;box-shadow:0 0 0 2px #fff}
+.secret.hop{animation:hop .7s cubic-bezier(.3,1.6,.5,1)}
+.secret .flap{animation:flap .35s ease-in-out infinite alternate;transform-origin:0 0}
+.spark{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6 0 20%,transparent 21%),conic-gradient(from 0deg,#ffd54a 0 6deg,transparent 6deg 30deg,#ff6b4a 30deg 36deg,transparent 36deg 60deg,#4fd1c5 60deg 66deg,transparent 66deg 90deg);-webkit-mask:radial-gradient(circle,transparent 30%,#000 32%,#000 48%,transparent 50%);mask:radial-gradient(circle,transparent 30%,#000 32%,#000 48%,transparent 50%);animation:spark .8s ease-out forwards}
+@keyframes peek{0%,84%,100%{transform:none}88%{transform:translateY(-3px) rotate(-7deg)}92%{transform:translateY(-3px) rotate(7deg)}96%{transform:none}}
+@keyframes hop{35%{transform:translateY(-26px) scale(1.3) rotate(-12deg)}70%{transform:translateY(2px) scale(.95)}}
+@keyframes flap{to{transform:scaleX(.55)}}
+@keyframes spark{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.world .wave{animation:wave 3s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(10px)}}
+.world .tw{animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d)}@keyframes tw{50%{opacity:.2}}
+.world .snow{animation:fall 7s linear infinite;animation-delay:calc(var(--d) * -1)}@keyframes fall{to{transform:translate(var(--x),460px)}}
+.world .lava{animation:lava 1.6s ease-in-out infinite alternate}@keyframes lava{to{opacity:.55}}
+.world .smoke{animation:smoke 5s ease-in-out infinite alternate}@keyframes smoke{to{transform:translate(8px,-10px);opacity:.25}}
+.world .mist{animation:wave 6s ease-in-out infinite alternate}
+.world .vine{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.fogs{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.fog{position:absolute;top:0;bottom:0;background:light-dark(#e9eff2ec,#12232af0)}
+.fog i{position:absolute;width:220px;height:140px;border-radius:50%;background:radial-gradient(closest-side,light-dark(#ffffff,#2a3f47),transparent);opacity:.9;animation:fogdrift 9s ease-in-out infinite alternate}
+.fog i:nth-child(1){left:-30px;top:10%}.fog i:nth-child(2){left:30%;top:45%;animation-duration:12s}.fog i:nth-child(3){right:-40px;top:20%;animation-duration:10s;animation-direction:alternate-reverse}
+.fog span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 12px/1 Space Grotesk,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:light-dark(#53686e,#9db4b6);white-space:nowrap}
+.fog.go{animation:fogout 1.8s ease-in forwards}.fog.go i{animation:puff 1.8s ease-in forwards}
+@keyframes fogdrift{to{transform:translateX(40px)}}
+@keyframes fogout{to{opacity:0}}
+@keyframes puff{to{transform:scale(2.2) translateY(-30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.secret,.world .wave,.world .tw,.world .snow,.world .lava,.world .smoke,.world .mist,.world .vine,.fog i,.secret .flap{animation:none!important}}
 .bdglink{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
 .bdglink .bl{flex:1;min-width:0}.bdglink small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .bdglink .bmini{display:flex}.bdglink .bmini svg{width:34px;height:40px;margin-left:-6px;filter:drop-shadow(0 1px 2px #0003)}
@@ -601,7 +640,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.36 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.37 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -880,7 +919,7 @@ function mergeProg(a,b){const o={...b,...a};
   else if(k.startsWith('g:'))continue;
   else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
   else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
-  else if(k.startsWith('c:')||k.startsWith('b:'))o[k]=x||y;
+  else if(k.startsWith('c:')||k.startsWith('b:')||k.startsWith('f:'))o[k]=x||y;
   else if(k.startsWith('x:'))o[k]=Math.max(+x||0,+y||0);
   else if(k==='days')o[k]=[...new Set([...(x||[]),...(y||[])])].sort().slice(-400);
   else o[k]=x}
@@ -1323,6 +1362,103 @@ function showBadge(n,fresh){const g=lvDone(n).gold,got=LEVELS.filter((_,i)=>prog
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 
+/* ---------- Worlds: a landscape per level, fog over unexplored levels, hidden things to find ---------- */
+const WORLDS=[
+ {n:'Sunny Beach',sky:['#7fcdf2','#e6f7ff'],gr:'#f2d79b',g2:'#e5c27c',sec:'crab',what:'a shy crab'},
+ {n:'Flower Meadow',sky:['#9fdcff','#effaff'],gr:'#79c95a',g2:'#5fb046',sec:'fly',what:'a butterfly'},
+ {n:'Pine Forest',sky:['#a8dcc6','#eef8f1'],gr:'#4d9a4c',g2:'#3c8340',sec:'fox',what:'a sleepy fox'},
+ {n:'Misty Lake',sky:['#96d2ee','#e4f5ff'],gr:'#6db56b',g2:'#4f9a55',sec:'frog',what:'a frog'},
+ {n:'High Mountains',sky:['#9dbfe9','#e9f1fb'],gr:'#8ea56d',g2:'#76905a',sec:'goat',what:'a mountain goat'},
+ {n:'Golden Desert',sky:['#ffcf8f','#fff1d8'],gr:'#f2c983',g2:'#e0b26a',sec:'liz',what:'a lizard'},
+ {n:'Wild Jungle',sky:['#8fdcb8','#e6fff1'],gr:'#3d8a3d',g2:'#2f7334',sec:'parrot',what:'a parrot'},
+ {n:'Snowy Peaks',sky:['#c6e1f5','#f6fbff'],gr:'#f2f7fb',g2:'#dbe7f0',sec:'peng',what:'a penguin'},
+ {n:'Starry Night',sky:['#141b46','#39407a'],gr:'#262d5e',g2:'#1d2350',sec:'star',what:'a shooting star',dark:1},
+ {n:'Fire Mountain',sky:['#2e0f1e','#7a2a26'],gr:'#3a2526',g2:'#2a1a1c',sec:'gem',what:'a fire crystal',dark:1}];
+const R=(a,b,k)=>a+((Math.sin(k*12.9898)*43758.5453)%1+1)%1*(b-a);
+const W_={
+ palm:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C-4-30 2-62 10-88" stroke="#8a5a2b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 0C-4-30 2-62 10-88" stroke="#a8713a" stroke-width="3" fill="none" stroke-dasharray="4 6"/><g fill="#2f9e55"><path d="M10-88c18-12 40-8 50 6-16-6-32-6-50-6z"/><path d="M10-88c-14-14-38-14-50-2 16-4 34-3 50 2z"/><path d="M10-88c4-18 22-30 40-28-16 6-28 16-40 28z"/><path d="M10-88c-6-18-24-26-40-22 16 4 28 12 40 22z"/><path d="M10-88c14 2 30 14 34 32-10-14-22-24-34-32z"/></g><circle cx="12" cy="-84" r="4" fill="#7a4a1c"/><circle cx="6" cy="-82" r="4" fill="#6a3e16"/></g>`,
+ tree:(x,y,s=1,c='#4fae4a',c2='#3d9440')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-30" width="8" height="30" fill="#7a4e2a"/><circle cx="0" cy="-44" r="22" fill="${c2}"/><circle cx="-10" cy="-38" r="15" fill="${c}"/><circle cx="9" cy="-50" r="14" fill="${c}"/></g>`,
+ pine:(x,y,s=1,c='#2f7d4a',snow=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3.5" y="-14" width="7" height="14" fill="#6a4426"/><path d="M0-90L22-50H12L28-26H16L34 -12H-34L-16-26H-28L-12-50H-22Z" fill="${c}"/>${snow?'<path d="M0-90L12-68 6-64 0-70-6-64-12-68ZM-12-50l5 4 5-4 5 4 5-4 4 0-6-8H-14zM-16-26l6 4 6-4 6 4 6-4 6 4 4 0-8-8H-20z" fill="#fff"/>':''}</g>`,
+ flower:(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0v-12" stroke="#3f8f3a" stroke-width="2"/><g fill="${c}"><circle cx="0" cy="-16" r="3.4"/><circle cx="4" cy="-12.5" r="3.4"/><circle cx="-4" cy="-12.5" r="3.4"/><circle cx="2.5" cy="-8" r="3"/><circle cx="-2.5" cy="-8" r="3"/></g><circle cx="0" cy="-12" r="2.4" fill="#ffd23f"/></g>`,
+ rock:(x,y,s=1,c='#8a8f96')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 0c-2-10 4-18 12-20 6-6 16-4 20 2 6 2 8 10 6 18z" fill="${c}"/><path d="M-6-20c6-6 16-4 20 2-8-2-14-1-20-2z" fill="#fff" opacity=".25"/></g>`,
+ cactus:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#3f9b57"><rect x="-6" y="-62" width="12" height="62" rx="6"/><path d="M-6-30h-10a6 6 0 0 1-6-6v-14a4 4 0 0 1 8 0v10h8zM6-38h10v-12a4 4 0 0 1 8 0v16a6 6 0 0 1-6 6H6z"/><path d="M0-58v52" stroke="#2f8045" stroke-width="2"/></g>`,
+ mush:(x,y,c='#e5483b')=>`<g transform="translate(${x} ${y})"><rect x="-3" y="-10" width="6" height="10" rx="2" fill="#f3e6cf"/><path d="M-11-9a11 9 0 0 1 22 0z" fill="${c}"/><circle cx="-4" cy="-13" r="1.8" fill="#fff"/><circle cx="4" cy="-14" r="1.4" fill="#fff"/></g>`,
+ reed:(x,y)=>`<g transform="translate(${x} ${y})" stroke="#5a8f3a" stroke-width="2.2" fill="none"><path d="M0 0q-2-20 2-38M5 0q2-18 8-30M-5 0q-4-16-10-26"/><rect x="0" y="-46" width="4.5" height="12" rx="2" fill="#8a5a2b" stroke="none"/></g>`,
+ leaf:(x,y,r,c='#2f9e55')=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0C10-14 34-16 46-6 30-2 14 2 0 0z" fill="${c}"/>`,
+ snowman:(x,y)=>`<g transform="translate(${x} ${y})"><circle cx="0" cy="-12" r="12" fill="#fff" stroke="#c9d8e4"/><circle cx="0" cy="-32" r="9" fill="#fff" stroke="#c9d8e4"/><path d="M0-31l8 2-8 2z" fill="#ff8a2a"/><circle cx="-3" cy="-35" r="1.3" fill="#223"/><circle cx="3" cy="-35" r="1.3" fill="#223"/><rect x="-8" y="-24" width="16" height="3" rx="1.5" fill="#e5483b"/></g>`
+};
+/* the hidden things: drawn around 0,0, about 40px across */
+const SECRET={
+ crab:'<g class="sb"><path d="M-14 2q14-16 28 0z" fill="#e5533b"/><path d="M-12 2l-6 6M12 2l6 6M-8 3l-3 7M8 3l3 7" stroke="#c23e2a" stroke-width="2.2" stroke-linecap="round"/><path d="M-14-4q-8-4-6-11 4 3 8 2-1 5-2 9zM14-4q8-4 6-11-4 3-8 2 1 5 2 9z" fill="#e5533b"/><path d="M-4-8v-6M4-8v-6" stroke="#c23e2a" stroke-width="1.6"/><circle cx="-4" cy="-15" r="2.6" fill="#fff"/><circle cx="4" cy="-15" r="2.6" fill="#fff"/><circle cx="-4" cy="-15" r="1.2" fill="#223"/><circle cx="4" cy="-15" r="1.2" fill="#223"/></g>',
+ fly:'<g class="sb flap"><path d="M0-2C-6-16-20-16-18-4-16 4-6 4 0-2zM0-2C6-16 20-16 18-4 16 4 6 4 0-2z" fill="#ff8ad8"/><path d="M0 0C-4 8-14 12-14 6-14 2-6 0 0 0zM0 0C4 8 14 12 14 6 14 2 6 0 0 0z" fill="#b462ff"/><circle cx="-11" cy="-8" r="2.4" fill="#fff" opacity=".8"/><circle cx="11" cy="-8" r="2.4" fill="#fff" opacity=".8"/><rect x="-1.4" y="-9" width="2.8" height="16" rx="1.4" fill="#332"/></g>',
+ fox:'<g class="sb"><path d="M-16 6q-2-14 16-16 18 2 16 16z" fill="#e8742a"/><path d="M-14-4l-2-14 10 8zM14-4l2-14-10 8z" fill="#e8742a"/><path d="M-6 6q6-10 12 0z" fill="#fff"/><path d="M-9-2q3 2 6 0M3-2q3 2 6 0" stroke="#332" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="0" cy="4" r="2" fill="#332"/></g>',
+ frog:'<g class="sb"><ellipse cx="0" cy="8" rx="18" ry="5" fill="#3f9b57" opacity=".6"/><path d="M-14 6q0-16 14-16 14 0 14 16z" fill="#5cc25a"/><circle cx="-7" cy="-10" r="6" fill="#5cc25a"/><circle cx="7" cy="-10" r="6" fill="#5cc25a"/><circle cx="-7" cy="-10" r="3.4" fill="#fff"/><circle cx="7" cy="-10" r="3.4" fill="#fff"/><circle cx="-7" cy="-10" r="1.6" fill="#223"/><circle cx="7" cy="-10" r="1.6" fill="#223"/><path d="M-6 0q6 4 12 0" stroke="#2f7a3a" stroke-width="1.6" fill="none"/></g>',
+ goat:'<g class="sb"><rect x="-14" y="-8" width="24" height="13" rx="6" fill="#f4f1ea"/><path d="M-12 4v8M-4 4v8M4 4v8" stroke="#8a8378" stroke-width="2.6" stroke-linecap="round"/><path d="M8-6q2-10 8-10 5 2 4 10-2 6-8 6z" fill="#f4f1ea"/><path d="M12-15q-4-8 2-10M16-15q0-8 6-8" stroke="#8a7a62" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="17" cy="-9" r="1.3" fill="#223"/><path d="M18-2l1 5" stroke="#cfc6b6" stroke-width="2"/></g>',
+ liz:'<g class="sb"><path d="M-22 4q8-4 14-2 8-6 18-2 8-2 12 2-6 4-12 2-10 6-18 2-8 2-14-2z" fill="#4fae7a"/><path d="M-10 4l-4 6M-2 4l-2 7M6 4l2 7M12 2l4 6" stroke="#3a8a5e" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="0" r="1.4" fill="#223"/><path d="M-4 0l2-2 2 2 2-2 2 2" stroke="#ffd23f" stroke-width="1.2" fill="none"/></g>',
+ parrot:'<g class="sb"><path d="M0-14q12 0 12 14 0 12-10 16-4-6-10-8 0-14 8-22z" fill="#e5383b"/><path d="M2 2q8 4 8 12-6 0-10-6z" fill="#2f7ed8"/><path d="M-2 14l-4 12 6-8z" fill="#ffc93c"/><path d="M-6-8q-6 0-6 6 4 0 6-2z" fill="#ffc93c"/><circle cx="2" cy="-7" r="2.6" fill="#fff"/><circle cx="2" cy="-7" r="1.2" fill="#223"/></g>',
+ peng:'<g class="sb"><ellipse cx="0" cy="0" rx="11" ry="15" fill="#223047"/><ellipse cx="0" cy="3" rx="7" ry="11" fill="#fff"/><circle cx="-3" cy="-7" r="1.5" fill="#fff"/><circle cx="3" cy="-7" r="1.5" fill="#fff"/><circle cx="-3" cy="-7" r=".8" fill="#223"/><circle cx="3" cy="-7" r=".8" fill="#223"/><path d="M-2-3h4l-2 3z" fill="#ff9a2a"/><path d="M-6 14h5M1 14h5" stroke="#ff9a2a" stroke-width="2.4" stroke-linecap="round"/></g>',
+ star:'<g class="sb"><path d="M-30 14L-4 0" stroke="#fff6c0" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M-36 18L-12 5" stroke="#fff6c0" stroke-width="1.6" stroke-linecap="round" opacity=".4"/><path d="M4-12l3.5 7.2 8 1.1-5.8 5.6 1.4 7.9L4 6.1l-7.1 3.7 1.4-7.9-5.8-5.6 8-1.1z" fill="#ffe27a"/></g>',
+ gem:'<g class="sb"><path d="M-10-4l6-10h8l6 10-10 16z" fill="#ff5a3a"/><path d="M-10-4h20M-4-14l4 10 4-10M0-4v16" stroke="#ffd0a0" stroke-width="1.2" fill="none"/><path d="M-4-14l-6 10h6z" fill="#ffb08a" opacity=".7"/></g>'};
+function worldArt(i,W,H,gy,road,cw){const w=WORLDS[i];let far='',near='',top='',S=W+240;
+ const ground=`<path d="M0 ${gy}Q${W*.3} ${gy-10} ${W*.55} ${gy}T${W} ${gy}V${H}H0Z" fill="${w.gr}"/><path d="M0 ${gy+14}Q${W*.4} ${gy+6} ${W*.7} ${gy+16}T${W} ${gy+12}V${H}H0Z" fill="${w.g2}" opacity=".6"/>`;
+ const gx=cw+(W-cw)/2,gL=cw+16,gR=W-12;
+ switch(i){
+ case 0:far=`<rect x="0" y="${gy-46}" width="${S}" height="60" fill="#3fb4d6"/><path d="M0 ${gy-46}H${S}" stroke="#bff0ff" stroke-width="3"/>`+Array.from({length:14},(_,k)=>`<path class="wave" d="M${k*S/14} ${gy-30+(k%3)*8}q8-5 16 0" stroke="#e8fbff" stroke-width="2" fill="none"/>`).join('');
+  top=`<circle cx="${W*.8}" cy="34" r="18" fill="#ffe27a"/><circle cx="${W*.8}" cy="34" r="26" fill="#ffe27a" opacity=".3"/>`;
+  near=W_.palm(gL+4,gy+10,.95)+W_.palm(gR-6,gy+18,.75)+`<path d="M${gx-30} ${gy+30}q4-6 8 0z" fill="#ffb6a0"/><circle cx="${cw*.3}" cy="${gy+34}" r="3" fill="#fff4d6"/><path d="M${cw*.7} ${gy+40}l6-6 6 6z" fill="#ff9fb0"/>`;break;
+ case 1:far=`<path d="M0 ${gy}Q${S*.15} ${gy-70} ${S*.35} ${gy-20}T${S*.7} ${gy-30}T${S} ${gy-10}V${H}H0Z" fill="#a6dd84"/><path d="M0 ${gy}Q${S*.25} ${gy-45} ${S*.5} ${gy-5}T${S} ${gy-25}V${H}H0Z" fill="#8fd16a"/>`;
+  near=W_.tree(gL+6,gy+12,.9)+W_.tree(gR-4,gy+20,.7,'#6cc25a','#55a84a')+[0,1,2,3,4,5,6,7,8].map(k=>W_.flower(R(8,W-8,i*30+k),R(gy+18,H-6,i*40+k),['#ff7aa8','#ffd23f','#fff','#b47aff'][k%4])).join('');break;
+ case 2:far=Array.from({length:12},(_,k)=>W_.pine(k*S/11,gy+4,R(.8,1.3,k+3),'#3f8f62')).join('');
+  near=W_.pine(gL+4,gy+16,1.25,'#2f7d4a')+W_.pine(gR-6,gy+22,1,'#2a6f42')+W_.mush(cw*.25,gy+30)+W_.mush(gx+28,H-12,'#f08a3a')+W_.mush(cw*.8,H-8);break;
+ case 3:far=`<path d="M0 ${gy-20}Q${S*.2} ${gy-80} ${S*.45} ${gy-30}T${S} ${gy-40}V${gy}H0Z" fill="#8fbfb2"/><rect x="0" y="${gy-24}" width="${S}" height="40" fill="#6fc3e6"/><path d="M0 ${gy-24}H${S}" stroke="#d8f4ff" stroke-width="2"/>`+Array.from({length:6},(_,k)=>`<ellipse class="mist" cx="${k*S/5}" cy="${gy-30}" rx="70" ry="10" fill="#fff" opacity=".45"/>`).join('');
+  near=W_.reed(gL,gy+14)+W_.reed(gL+14,gy+12)+W_.reed(gR-8,gy+16)+`<ellipse cx="${gx+30}" cy="${H-14}" rx="16" ry="5" fill="#3f9b57"/>`+W_.tree(cw*.15,gy+8,.6,'#5aa85a','#4a944a');break;
+ case 4:far=`<path d="M0 ${gy}L${S*.12} ${gy-120}L${S*.26} ${gy-40}L${S*.42} ${gy-150}L${S*.6} ${gy-50}L${S*.76} ${gy-130}L${S} ${gy-20}V${H}H0Z" fill="#7f8ea6"/><path d="M${S*.12} ${gy-120}l-14 30 8-4 6 6 6-8 8 4zM${S*.42} ${gy-150}l-18 36 10-6 8 8 8-10 10 6zM${S*.76} ${gy-130}l-15 32 8-5 7 6 7-8 9 5z" fill="#fff"/><path d="M0 ${gy}L${S*.3} ${gy-60}L${S*.55} ${gy-10}L${S*.85} ${gy-70}L${S} ${gy}Z" fill="#6c7b93"/>`;
+  near=W_.rock(gL+10,gy+26,1.4)+W_.rock(gR-10,gy+20,1)+W_.pine(gR-2,gy+10,.7,'#3f7d52')+W_.rock(cw*.2,H-6,.8,'#9aa0a6');break;
+ case 5:far=`<path d="M0 ${gy}Q${S*.2} ${gy-60} ${S*.4} ${gy-10}T${S*.8} ${gy-20}T${S} ${gy}V${H}H0Z" fill="#f0bd70"/><path d="M0 ${gy+2}Q${S*.3} ${gy-36} ${S*.6} ${gy}T${S} ${gy-10}V${H}H0Z" fill="#e8ad5e"/>`;
+  top=`<circle cx="${W*.25}" cy="36" r="22" fill="#fff1a8"/><circle cx="${W*.25}" cy="36" r="34" fill="#ffe08a" opacity=".35"/>`;
+  near=W_.cactus(gL+8,gy+20,1)+W_.cactus(gR-8,gy+14,.7)+W_.rock(gx+10,H-10,1.2,'#c9925a')+W_.rock(cw*.3,gy+34,.7,'#d4a06a');break;
+ case 6:far=Array.from({length:16},(_,k)=>`<circle cx="${k*S/15}" cy="${gy-30+R(-14,14,k)}" r="${R(30,46,k+9)}" fill="${k%2?'#2f8f5a':'#3aa064'}"/>`).join('');
+  top=Array.from({length:6},(_,k)=>`<path class="vine" d="M${R(0,W,k+4)} 0q6 ${30+k*6} 0 ${50+k*8}" stroke="#2f7a3a" stroke-width="3" fill="none"/>`).join('');
+  near=W_.leaf(gL-6,gy+20,-60)+W_.leaf(gL+4,gy+22,-110,'#3aa864')+W_.leaf(gR,gy+20,-130)+W_.leaf(gR-10,gy+24,-70,'#3aa864')+W_.leaf(gx,gy+20,-90,'#258a4a')+W_.flower(cw*.3,H-6,'#ff5a8a')+W_.flower(cw*.6,H-10,'#ffb02e');break;
+ case 7:far=`<path d="M0 ${gy}Q${S*.2} ${gy-70} ${S*.4} ${gy-20}T${S*.8} ${gy-40}T${S} ${gy-5}V${H}H0Z" fill="#e3eef7"/><path d="M0 ${gy}Q${S*.3} ${gy-40} ${S*.6} ${gy-5}T${S} ${gy-20}V${H}H0Z" fill="#cfe0ee"/>`;
+  top=Array.from({length:18},(_,k)=>`<circle class="snow" style="--d:${R(0,6,k)}s;--x:${R(-20,20,k+2)}px" cx="${R(0,W,k+7)}" cy="-6" r="${R(1.5,3,k)}" fill="#fff"/>`).join('');
+  near=W_.pine(gL+4,gy+16,1.1,'#2f6f52',1)+W_.pine(gR-6,gy+12,.8,'#2a6448',1)+W_.snowman(cw*.2,H-6);break;
+ case 8:far=`<path d="M0 ${gy}Q${S*.25} ${gy-60} ${S*.5} ${gy-15}T${S} ${gy-30}V${H}H0Z" fill="#1d2452"/>`;
+  top=Array.from({length:26},(_,k)=>`<circle class="tw" style="--d:${R(0,3,k)}s" cx="${R(0,W,k+1)}" cy="${R(4,gy-40,k+5)}" r="${R(.8,2,k+3)}" fill="#fff"/>`).join('')+`<circle cx="${W*.7}" cy="30" r="15" fill="#fff4c8"/><circle cx="${W*.7+6}" cy="26" r="13" fill="${w.sky[0]}"/>`;
+  near=W_.pine(gL+6,gy+14,1,'#152048')+W_.pine(gR-6,gy+18,.8,'#111a3d')+[0,1,2].map(k=>`<circle class="tw" style="--d:${k}s" cx="${gx-20+k*20}" cy="${H-16-k*6}" r="2" fill="#bff7ff"/>`).join('')+W_.mush(cw*.3,H-6,'#7af0ff');break;
+ case 9:far=`<path d="M${S*.2} ${gy}L${S*.42} ${gy-140}H${S*.52}L${S*.75} ${gy}Z" fill="#3a1d22"/><path d="M${S*.42} ${gy-140}H${S*.52}l-6 20-5-8-5 10z" fill="#ff6a2a" class="lava"/><path d="M${S*.47} ${gy-140}q-20-30 4-56 18 22 0 56" fill="#6a4a4a" opacity=".55" class="smoke"/><path d="M0 ${gy}Q${S*.15} ${gy-40} ${S*.25} ${gy}M${S*.7} ${gy}Q${S*.85} ${gy-50} ${S} ${gy}V${H}H0Z" fill="#2a1518"/>`;
+  near=`<path class="lava" d="M${cw*.1} ${gy+24}q20 6 40 0t40 4 40-2 40 6" stroke="#ff7a2a" stroke-width="3" fill="none"/>`+W_.rock(gL+10,gy+24,1.2,'#4a3232')+W_.rock(gR-8,gy+18,.9,'#3a2828')+W_.rock(cw*.75,H-8,.8,'#4a3232');break}
+ return {far,near:ground+near,top}}
+function secretPos(i,W,H,gy,road,cw,topPad){const gx=cw+(W-cw)/2;
+ return [[gx+34,Math.min(H-24,road+70)],[cw*.55,topPad*.45],[cw+28,gy+2],[gx+30,H-24],[gR(W)-14,gy+2],[cw+40,gy+10],[cw+22,gy-4],[gx+36,Math.min(H-24,road+64)],[cw*.35,topPad*.4],[gx+30,Math.min(H-22,road+66)]][i];
+ function gR(W){return W-12}}
+function revealedLevel(){let r=LV[hereIdx()].lvl||1;LEVELS.forEach((ids,li)=>{if(ids.some(id=>prog['s:'+id]))r=Math.max(r,li+1)});return r}
+function foundCount(){return WORLDS.filter((_,i)=>prog['f:'+(i+1)]).length}
+function layoutWorlds(){const m=$('path'),row=m&&m.querySelector('.lvrow');if(!row||!m.offsetWidth)return;
+ const cards=[...row.querySelectorAll('.lvcard')],H=m.offsetHeight,rv=revealedLevel();
+ if(prog['x:fog']==null){prog['x:fog']=rv;save()}
+ const seen=prog['x:fog']||1;let wh='',fh='';
+ cards.forEach((c,i)=>{const x0=i?c.offsetLeft:0,x1=i<cards.length-1?cards[i+1].offsetLeft:m.offsetWidth,W=x1-x0,cw=c.offsetLeft-x0+c.offsetWidth,ct=c.offsetTop,ch=c.offsetHeight,gy=ct+ch-46,road=ct+ch/2,ov=i?36:0;
+  const a=worldArt(i,W+ov,H,gy,road,cw+ov),w=WORLDS[i],n=i+1,fog=n>seen,lift=n>seen&&n<=rv;
+  wh+=`<div class="world${w.dark?' wdark':''}${i?' blend':''}" data-w="${i}" style="left:${x0-ov}px;width:${W+ov}px;background:linear-gradient(${w.sky[0]},${w.sky[1]} 70%)"><svg class="wtop" width="${W+ov}" height="${H}" aria-hidden="true">${a.top}</svg><svg class="far" style="width:${W+ov+240}px" width="${W+ov+240}" height="${H}" aria-hidden="true"><g transform="translate(0 0)">${a.far}</g></svg><svg class="near" width="${W+ov}" height="${H}" aria-hidden="true">${a.near}</svg>`;
+  if(!fog||lift){const [sx,sy]=secretPos(i,W+ov,H,gy,road,cw+ov,ct),got=prog['f:'+n];wh+=`<button class="secret${got?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${got?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
+  wh+=`<span class="wname">${w.n}</span></div>`;
+  if(fog)fh+=`<div class="fog${lift?' lifting':''}${i&&n-1<=rv?' blend':''}" data-f="${n}" style="left:${x0-ov}px;width:${W+ov}px"><i></i><i></i><i></i><span>${lift?'':'Unexplored'}</span></div>`});
+ let wl=m.querySelector('.worlds');if(!wl){wl=document.createElement('div');wl.className='worlds';wl.setAttribute('aria-hidden','false');m.querySelector('.scenery').prepend(wl)}wl.innerHTML=wh;
+ let fl=m.querySelector('.fogs');if(!fl){fl=document.createElement('div');fl.className='fogs';fl.setAttribute('aria-hidden','true');m.appendChild(fl)}fl.innerHTML=fh;
+ parallax();if(!$('learn').hidden)setTimeout(liftFog,500)}
+function parallax(){const w=$('mapw'),c=w.scrollLeft+w.clientWidth/2;document.querySelectorAll('#path .world').forEach(z=>{const f=z.querySelector('.far');if(!f)return;const d=(z.offsetLeft+z.offsetWidth/2-c)*.22;f.style.transform=`translateX(${Math.max(-115,Math.min(115,d))-120}px)`})}
+let pxRaf=0;$('mapw').addEventListener('scroll',()=>{if(pxRaf)return;pxRaf=requestAnimationFrame(()=>{pxRaf=0;parallax()})},{passive:true});
+function liftFog(){const fs=[...document.querySelectorAll('#path .fog.lifting')];if(!fs.length)return;const rv=revealedLevel();
+ const first=fs[0],w=$('mapw');w.scrollTo({left:Math.max(0,first.offsetLeft+first.offsetWidth/2-w.clientWidth/2),behavior:'smooth'});
+ setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));const nm=WORLDS[+first.dataset.f-1].n;toast(`New world discovered: ${nm}!`);confetti();prog['x:fog']=Math.max(prog['x:fog']||1,rv);save();setTimeout(()=>fs.forEach(f=>f.remove()),1900)},700)}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#path .secret');if(!b)return;const n=+b.dataset.s,w=WORLDS[n-1];
+ b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
+ const sp=document.createElement('span');sp.className='spark';b.appendChild(sp);setTimeout(()=>sp.remove(),900);
+ if(prog['f:'+n]){toast(`You already found ${w.what} here.`);return}
+ prog['f:'+n]=1;b.classList.add('got');b.setAttribute('aria-label','Found: '+w.what);save();
+ toast(`You found ${w.what}! ${foundCount()} of ${WORLDS.length} secrets`)});
+
 /* ---------- Badges: level chests plus badges earned in other ways ---------- */
 /* one picture per badge, drawn in a 24x24 box in white; D = dark detail, N(t) = number */
 const D='fill="#0006" stroke="none"',N=(t,y=22.5,z=11)=>`<text x="12" y="${y}" text-anchor="middle" font-size="${z}" font-weight="900" font-family="system-ui,sans-serif" stroke="none" fill="#fff">${t}</text>`;
@@ -1358,6 +1494,8 @@ const GLY={
  lib1:BOOK+'<path d="M13.2 16.5c1.1-2.6 2.3-2.6 3.4 0s2.3 2.6 3.4 0" fill="none" stroke-width="2.2"/><circle cx="19.8" cy="13.6" r="2"/><circle cx="20.3" cy="13.2" r=".55" '+D+'/>',
  lib10:'<circle cx="12" cy="12" r="9.5" fill="none"/><path d="M16.6 7.4l-2.8 6.4-6.4 2.8 2.8-6.4z"/><circle cx="12" cy="12" r="1.2" '+D+'/><path d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23" fill="none"/>',
  lib3s:BOOK+ST(12,3.2,3.4),
+ secret1:'<circle cx="10" cy="10" r="6.5" fill="none" stroke-width="2.4"/><path d="M15 15l6.5 6.5" stroke-width="3.4"/><path d="M7 8a3.5 3.5 0 0 1 3-2.5" fill="none" stroke-width="1.4"/>',
+ secretall:'<path d="M2.5 6l6.5-2.2 6 2.2 6.5-2.2v14.4l-6.5 2.2-6-2.2-6.5 2.2z" fill="none"/><path d="M9 3.8v14.4M15 6v14.4" fill="none" stroke-width="1.1"/><path d="M16.6 8.6l3 3M19.6 8.6l-3 3" stroke-width="2"/><path d="M4.5 15.5q3-5 7-3t4-2" fill="none" stroke-dasharray="1.4 1.8" stroke-width="1.3"/>',
  tune:'<path d="M8 2.5v7.5a4 4 0 0 0 8 0V2.5M12 14v7.5M9 21.5h6" fill="none"/><path d="M4 7c-1 1.5-1 3.5 0 5M20 7c1 1.5 1 3.5 0 5" fill="none" stroke-width="1.3"/>',
  chord:'<rect x="5" y="2.5" width="14" height="19" rx="1.5" fill="none"/><path d="M5 7.5h14M5 12.5h14M5 17.5h14M9.7 2.5v19M14.3 2.5v19" fill="none" stroke-width="1.2"/><circle cx="14.3" cy="10" r="1.9"/><circle cx="9.7" cy="15" r="1.9"/>',
  owl:'<path d="M4.5 4.5l3.4 2.3h8.2l3.4-2.3V14a7.5 7.5 0 0 1-15 0z"/><circle cx="9" cy="11" r="2.7" '+D+'/><circle cx="15" cy="11" r="2.7" '+D+'/><circle cx="9" cy="11" r="1.1"/><circle cx="15" cy="11" r="1.1"/><path d="M11 14h2l-1 1.8z" '+D+'/><path d="M19.5 2.3a2.6 2.6 0 1 0 2.2 3.6 2.2 2.2 0 0 1-2.2-3.6z" stroke-width="1"/>',
@@ -1400,6 +1538,8 @@ const BADGES=[
  ['lib1','Songs tab','lib1','lib','Bookworm','Play a song from the Songs tab.',t=>t.libPlayed,1],
  ['lib10','Songs tab','lib10','lib','Explorer','Play 10 different songs from the Songs tab.',t=>t.libPlayed,10],
  ['lib3s','Songs tab','lib3s','lib','Songbook Star','Get three stars on 10 songs in the Songs tab.',t=>t.libThree,10],
+ ['secret1','Extras','secret1','fun','Curious','Find a secret hiding on the path.',t=>foundCount(),1],
+ ['secretall','Extras','secretall','fun','Collector','Find all 10 secrets hiding on the path.',t=>foundCount(),10],
  ['tune','Extras','tune','fun','In Tune','Open the tuner.',t=>prog['x:tune']||0,1],
  ['chord','Extras','chord','fun','Chord Curious','Look up chords on the Chords page.',t=>prog['x:chord']||0,1],
  ['owl','Extras','owl','fun','Night Owl','Finish a song after 9 at night.',t=>prog['x:owl']||0,1],
@@ -1446,7 +1586,7 @@ function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.s
   if(li)html+=`<div class="link haschest${n<=hl?' walked':''}">${chestBtn(n-1)}</div>`;
   html+=`<button class="lvcard ${band(n)}${n===hl?' atme':''}${gold?' lgold':all?' lsilver':''}" data-l="${n}" aria-label="Level ${n}, ${LVNAMES[li]}${all?(gold?', complete, all gold':', complete'):''}, ${got} of ${max} stars, ${idx.length} songs">${n===hl?'<span class="here">You are here</span>':''}<span class="lpic">${levelArt(n)}${all?`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}</span><span class="lnum">Level ${n}</span><span class="lbody"><b>${LVNAMES[li]}</b><span class="lmeta">★ ${got}/${max} · ${idx.length} songs</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span>${all?`<span class="ltag">${gold?'★ All gold':'✓ Level complete'}</span>`:''}</span></button>`});
  html+=`<div class="link haschest end${hl>=10&&lvDone(10).all?' walked':''}">${chestBtn(10)}</div>`;
- const m=$('path');m.style.width='';m.style.height='';m.innerHTML=sceneryHTML()+html+'</div>';
+ const m=$('path');m.style.width='';m.style.height='';m.innerHTML=sceneryHTML()+html+'</div>';requestAnimationFrame(layoutWorlds);
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${NP}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
 function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereIdx(),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
  $('lvTitle').innerHTML=`<span class="lvn" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>${LVNAMES[n-1]}`;
@@ -1462,7 +1602,7 @@ function drawRoad(){const ol=$('lvSongs'),lis=[...ol.querySelectorAll('li')];if(
  let w=0;lis.forEach((li,k)=>{if(k&&li.classList.contains('walked'))w=k});
  let dw=`M${pts[0][0]} ${pts[0][1]}`;for(let k=1;k<=w;k++)dw+=seg(pts[k-1],pts[k]);
  svg.innerHTML=`<path d="${d}" class="rd"/><path d="${d}" class="rdl"/>`+(w?`<path d="${dw}" class="rdw"/>`:'')}
-addEventListener('resize',()=>{if(location.hash==='#level')requestAnimationFrame(drawRoad)});
+addEventListener('resize',()=>{if(location.hash==='#level')requestAnimationFrame(drawRoad);if(location.hash==='#learn')requestAnimationFrame(layoutWorlds)});
 function scrollLevel(){drawRoad();const w=$('lvMap'),n=$('lvSongs').querySelector('li.cur')||[...$('lvSongs').children].find(li=>!/sgold|ssilver/.test(li.className));if(!w.clientWidth)return;if(!n){w.scrollLeft=0;return}const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}
 function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw');if(n&&w.clientWidth){const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
@@ -1625,7 +1765,7 @@ function renderLibrary(){const band3=d=>d<=3?'e':d<=6?'m':'h';
   return `<li class="${st?(g?'sgold':'ssilver'):''}"><span class="pic">${art(i)}</span><span class="bd"><span class="t">${L.name}</span><span class="s">${L.sub.split(' · ')[0]}${LYR[L.id]?' · ♪ lyrics':''}</span><span class="ft">${difChip(i)}<span class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span style="opacity:.3">${'★'.repeat(3-st)}</span></span></span></span><button class="cardbtn" data-open="${i}" aria-label="${L.name}: open song"></button></li>`}).join('')}
 $('libG').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 $('libF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;libFilter=b.dataset.f;$('libF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLibrary()});
-function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(scrollPath);if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(()=>{layoutWorlds();scrollPath();parallax()});if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 /* the app always opens on Home, whatever page was open last time */
