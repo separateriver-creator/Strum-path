@@ -713,7 +713,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.41 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.42 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1076,9 +1076,15 @@ function bandBeat(bi,t,sp){const bpb=G.bpb,pos=((bi%bpb)+bpb)%bpb,ch=G.harm(bi);
  else if((bpb===4&&pos===2)||(bpb===6&&pos===3))bassNote(t,ch!==prevCh?rt:rt+7,sp*1.9);
  else if(ch!==G.harm(bi-1))bassNote(t,rt,sp*.95)}
 function click(t,acc){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=acc?1500:1000;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(acc?.25:.14,t+.002);v.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.06)}
-let micStream=null;
-function micOff(){try{if(micStream)micStream.getTracks().forEach(t=>t.stop())}catch(e){}micStream=null;an=null}
-async function micOn(){audio();if(an)return true;try{const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;ac.createMediaStreamSource(st).connect(an);td=new Float32Array(2048);fd=new Float32Array(an.frequencyBinCount);return true}catch(e){return false}}
+let micStream=null,micSrc=null;
+function micOff(){try{if(micStream)micStream.getTracks().forEach(t=>t.stop())}catch(e){}try{micSrc&&micSrc.disconnect()}catch(e){}micStream=null;micSrc=null;an=null}
+/* connect the microphone to a fresh analyser (phones can silence the old connection after the audio engine is paused) */
+function micWire(){try{micSrc&&micSrc.disconnect()}catch(e){}an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.2;micSrc=ac.createMediaStreamSource(micStream);micSrc.connect(an);td=new Float32Array(2048);fd=new Float32Array(an.frequencyBinCount)}
+/* before every start or restart: wake the audio engine, reconnect the mic, or ask for it again only if the phone closed it */
+async function micReady(){audio();try{if(ac.state!=='running')await ac.resume()}catch(e){}
+ if(micStream&&micStream.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted)){try{micWire();return true}catch(e){}}
+ micOff();return micOn()}
+async function micOn(){audio();if(an)return true;try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});micWire();return true}catch(e){return false}}
 
 /* ---------- listening ---------- */
 let slow=0,lastOn=-9;
@@ -1843,7 +1849,7 @@ function exitImm(fromBack){if(!isImm())return;stop();if(!tOn)micOff();$('mban').
  refreshView()}
 addEventListener('popstate',()=>{if(isImm())exitImm(true)});
 $('imX').onclick=()=>exitImm();$('mban').onclick=()=>{$('mban').hidden=true};$('rExit').onclick=()=>exitImm();
-async function play(){audio();tempo=pmode==='practice'?ptempo:1;const pr=pmode==='practice';document.body.classList.toggle('prac',pr);$('imMode').hidden=!pr;$('imSpd').hidden=!pr;$('imSt').querySelectorAll('span')[0].hidden=pr;$('imSt').querySelectorAll('span')[1].hidden=pr;showSpeed();const ok=await micOn();mode=ok?'mic':'tap';$('mban').hidden=ok;clearTimeout(play.t);if(!ok)play.t=setTimeout(()=>{$('mban').hidden=true},7000);if(!ok)setHear('–');start()}
+async function play(){audio();tempo=pmode==='practice'?ptempo:1;const pr=pmode==='practice';document.body.classList.toggle('prac',pr);$('imMode').hidden=!pr;$('imSpd').hidden=!pr;$('imSt').querySelectorAll('span')[0].hidden=pr;$('imSt').querySelectorAll('span')[1].hidden=pr;showSpeed();const ok=await micReady();mode=ok?'mic':'tap';$('mban').hidden=ok;clearTimeout(play.t);if(!ok)play.t=setTimeout(()=>{$('mban').hidden=true},7000);if(!ok)setHear('–');start()}
 $('go').onclick=()=>{if(G&&G.run){stop();return}segPart=null;enterImm();play()};
 $('rRetry').onclick=()=>{segPart=null;play()};$('rNext').onclick=()=>{if(pmode==='practice'){pmode='perform';play();return}pick(resNext!=null?resNext:Math.min(cur+1,LV.length-1));resNext=null;$('imName').textContent=LV[cur].name;play()};
 try{const m=JSON.parse(localStorage.getItem('uke-music')||'{}');if(m.on===false)$('music').checked=false;if(m.vol!=null)$('mvol').value=m.vol}catch(e){}
