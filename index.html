@@ -63,7 +63,7 @@ try{if(location.hostname==='separateriver-creator.github.io'&&!localStorage.getI
         <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
         <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".55" stop-color="#c3ccd2"/><stop offset="1" stop-color="#8f9aa1"/></linearGradient></defs></svg>
     <div id="nb" hidden role="dialog" aria-modal="true" aria-labelledby="nbT"><div class="nbrays" aria-hidden="true"></div><div class="nbbox"><p class="nbkick">New badge!</p><div class="nbart" id="nbArt"></div><h2 id="nbT"></h2><p id="nbS"></p><p class="nbn" id="nbN"></p><button class="btn" id="nbOk">Awesome!</button></div></div>
-    <div class="avd" id="avd" hidden role="dialog" aria-modal="true" aria-labelledby="avT"><div class="avbox"><h2 id="avT">Your avatar</h2><div class="avprev" id="avPrev"></div><p class="avprog" id="avProg"></p><div class="avopts" id="avOpts"></div><div class="avbtns"><button class="btn" id="avRand">🎲 Random</button><button class="btn" id="avCancel">Cancel</button><button class="btn-main" id="avDone">Done</button></div></div></div>
+    <div class="avd" id="avd" hidden role="dialog" aria-modal="true" aria-labelledby="avT"><div class="avbox"><h2 id="avT">Your avatar</h2><div class="avprev" id="avPrev"></div><p class="avprog" id="avProg"></p><div class="avopts" id="avOpts"></div><div class="avbuy" id="avBuy" hidden></div><div class="avbtns"><button class="btn" id="avRand">🎲 Random</button><button class="btn" id="avCancel">Cancel</button><button class="btn-main" id="avDone">Done</button></div></div></div>
     <div class="res bdg" id="bdg" hidden role="dialog" aria-modal="true" aria-labelledby="bdgT"><div class="rbox"><div class="bdgart" id="bdgArt"></div><h2 id="bdgT"></h2><p id="bdgS"></p><p class="note" id="bdgN"></p><div class="row"><button class="btn-main" id="bdgOk">Nice!</button></div></div></div>
     <div class="res sinfo" id="sInfo" hidden role="dialog" aria-modal="true" aria-labelledby="siName"><div class="rbox">
       <button class="siX" id="siX" aria-label="Close">✕</button>
@@ -574,6 +574,15 @@ body:not(.imm) .lyr{display:none!important}
 @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .avbtn{position:relative;overflow:visible}.avbtn svg{border-radius:50%}
 .avbtn.new::after{content:"";position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--band);animation:tw 1.6s ease-in-out infinite}
+
+.coinlink{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.coinlink .cbig{font-size:30px;line-height:1}
+.avprog b{color:var(--ink)}
+.avsw.lock.on,.avch.lock.on{border-style:solid;border-color:var(--coral);opacity:1;filter:none}.avch.lock.on span{filter:none;opacity:1}.avch.lock.on span::after{display:none}
+.avsw.afford,.avch.afford{border-color:#e0a800}.avch.lock em{white-space:normal}.avch.afford em{color:#b88400}
+.avbuy{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:6px;background:light-dark(#fff6d6,#3a3214);border:2px solid #e0a800}
+.avbuy[hidden]{display:none}.avbuy span{flex:1;font-size:13.5px}.avbuy .btn-main{min-height:44px;white-space:nowrap;padding:0 14px}.avbuy .btn-main:disabled{opacity:.55;cursor:not-allowed}
+.avbuy.nope{animation:nope .35s}
 .bdglink{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
 .bdglink .bl{flex:1;min-width:0}.bdglink small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .bdglink .bmini{display:flex}.bdglink .bmini svg{width:34px;height:40px;margin-left:-6px;filter:drop-shadow(0 1px 2px #0003)}
@@ -602,6 +611,7 @@ body:not(.imm) .lyr{display:none!important}
     <div>Streak<b id="hStreak">0</b><small>days</small></div>
   </div>
   <a class="bdglink" href="#badges" id="hBdg"></a>
+  <button class="bdglink coinlink" id="hCoins" type="button"></button>
   <h2>Up next</h2>
   <div class="nexts" id="hNext"></div>
   <h2>Tools</h2>
@@ -723,7 +733,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.50 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.51 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1002,7 +1012,7 @@ function mergeProg(a,b){const o={...b,...a};
   else if(k.startsWith('g:'))continue;
   else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
   else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
-  else if(k.startsWith('c:')||k.startsWith('b:')||k.startsWith('f:'))o[k]=x||y;
+  else if(k.startsWith('c:')||k.startsWith('b:')||k.startsWith('f:')||k.startsWith('own:')||k.startsWith('gift:'))o[k]=x||y;
   else if(k.startsWith('x:'))o[k]=Math.max(+x||0,+y||0);
   else if(k==='av')o[k]=((x&&x.t)||0)>=((y&&y.t)||0)?x:y;
   else if(k==='days')o[k]=[...new Set([...(x||[]),...(y||[])])].sort().slice(-400);
@@ -1659,18 +1669,34 @@ const AVLOCK={
  a:[0,0,10,15,25,30,'lvl5',40,50,'streak3'],
  o:[0,5,15,30,'prac10','lib10','streak7','gold5','acc100','enc10','stars75',100],
  sh:[0,0,0,0,15,15,40,40,60,60],u:[0,0,0,10,20,30,'gold5',50],bg:[0,0,0,0,25,25,50,50,75,75]};
-const BNAME=id=>{const b=BADGES.find(x=>x[0]===id);return b?b[4]:id};
 function pathStars(){let t=0;for(let i=0;i<NP;i++)t+=prog['s:'+LV[i].id]||0;return t}
-function avReq(k,i){const r=(AVLOCK[k]||[])[i];return r||0}
-function avOpenOpt(k,i,st){const r=avReq(k,i);if(!r)return true;const own=prog.av&&+prog.av[k]===i;if(own)return true;return typeof r==='number'?st>=r:!!prog['b:'+r]}
-function avReqText(k,i){const r=avReq(k,i);return typeof r==='number'?`Earn ${r} stars on the path`:`Earn the ${BNAME(r)} badge`}
-function avUnlockedCount(){const st=pathStars();let n=0;for(const k in AVLOCK)AVLOCK[k].forEach((_,i)=>{if(avOpenOpt(k,i,st))n++});return n}
+/* ---------- Coins: earned by playing, spent on avatar styles ---------- */
+const PRICE_N={3:30,5:40,8:60,10:80,12:100,15:120,20:160,25:200,30:240,40:320,50:400,60:480,75:600,100:800};
+const PRICE_B={lvl1:350,lvl5:400,streak3:150,gold5:300,prac10:300,lib10:350,streak7:450,acc100:500,enc10:400,stars75:600};
+function avReq(k,i){return (AVLOCK[k]||[])[i]||0}
+/* a few special items can't be bought - you earn them with a badge */
+const AVEARN={'k:9':'lvl1','a:6':'lvl5','a:9':'streak3','u:6':'gold5','o:11':'secretall'};
+const avEarn=(k,i)=>AVEARN[k+':'+i]||null;
+const BNAME=id=>{const b=BADGES.find(x=>x[0]===id);return b?b[4]:id};
+function avPrice(k,i){const r=avReq(k,i);if(!r||avEarn(k,i))return 0;if(k==='o'&&r==='gold5')return 500;return typeof r==='number'?(PRICE_N[r]||r*8):(PRICE_B[r]||300)}
+function avOwned(k,i){const ea=avEarn(k,i);if(ea)return !!prog['b:'+ea]||!!prog['gift:'+k+':'+i]||(prog.av&&+prog.av[k]===i);return !avPrice(k,i)||!!prog['own:'+k+':'+i]||!!prog['gift:'+k+':'+i]||(prog.av&&+prog.av[k]===i)}
+function coinsEarned(){let c=0;
+ LV.forEach((L,i)=>{const s=prog['s:'+L.id]||0;c+=s*(i<NP?10:5);if(s&&prog['g:'+L.id])c+=15;c+=Math.min(prog['n:'+L.id]||0,10)*2});
+ for(const k in prog){if(k.startsWith('b:')&&prog[k])c+=25;else if(k.startsWith('c:')&&prog[k])c+=50;else if(k.startsWith('f:')&&prog[k])c+=20}
+ return c+new Set(prog.days||[]).size*10}
+function coinsSpent(){let c=0;for(const k in prog)if(k.startsWith('own:')&&prog[k]){const [,kk,ii]=k.split(':');c+=avPrice(kk,+ii)}return c}
+function coins(){return Math.max(0,coinsEarned()-coinsSpent())}
+function avOwnedCount(){let n=0;for(const k in AVLOCK)AVLOCK[k].forEach((_,i)=>{if(avOwned(k,i))n++});return n}
 function avTotal(){let n=0;for(const k in AVLOCK)n+=AVLOCK[k].length;return n}
-function avNext(){const st=pathStars();let best=null;for(const k in AVLOCK)AVLOCK[k].forEach(r=>{if(typeof r==='number'&&r>st&&(best==null||r<best))best=r});return best}
-function avCheck(){if(!bReady)return;const n=avUnlockedCount(),was=prog['x:avu'];
- if(was==null){prog['x:avu']=n;return}
- if(n>was){prog['x:avu']=n;prog['x:avnew']=1;if(!bQuiet)setTimeout(()=>toast(`New avatar style${n-was>1?'s':''} unlocked! Tap your avatar to see ${n-was>1?'them':'it'}.`),2600);try{$('avBtn').classList.add('new')}catch(e){}}}
-
+const AVNAMES={k:()=>AV.kind,h:()=>AV.hair,e:()=>AV.eyes,m:()=>AV.mouth,f:()=>AV.face,a:()=>AV.acc,o:()=>OUTFITS};
+const AVLAB={hc:'hair colour',fu:'fur colour',sh:'shirt colour',bg:'background',u:'ukulele colour',s:'skin tone'};
+function avItemName(k,i){const n=AVNAMES[k];return n?n()[i]:`this ${AVLAB[k]||'style'}`}
+/* coin pop-up whenever you earn some (runs on every save) */
+function avCheck(){if(!bReady)return;const c=coinsEarned(),was=prog['x:coin'];
+ if(was==null){prog['x:coin']=c;if(prog.av)for(const k in AVLOCK){const i=+prog.av[k];if(prog.av[k]!=null&&(avPrice(k,i)||avEarn(k,i)))prog['gift:'+k+':'+i]=1}return}
+ if(c>was){prog['x:coin']=c;if(!bQuiet){prog['x:avnew']=1;setTimeout(()=>coinToast(c-was),1500);try{$('avBtn').classList.add('new')}catch(e){}}}}
+function coinToast(n){toast(`+${n} coins! You have 🪙 ${coins()}`);try{renderCoinLink()}catch(e){}}
+function renderCoinLink(){const el=$('hCoins');if(el)el.innerHTML=`<span class="cbig" aria-hidden="true">🪙</span><span class="bl">${coins()} coins<small>Spend them on avatar styles</small></span><span class="arr" aria-hidden="true">›</span>`}
 /* ---------- Avatar: your own little character ---------- */
 const AV={skin:['#fbe0c8','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21'],
  hc:['#2b1b10','#5a3825','#a0522d','#e8b84f','#d94f2b','#9aa1aa','#6a4cff','#ff6fa8','#2fb7a3','#f4f1ea'],
@@ -1795,22 +1821,29 @@ function avPaint(){const h=avatarSVG();$('avBtn').innerHTML=h;$('avBtn').classLi
 let avDraft=null;
 function avOpen(){avDraft=avGet();if(prog['x:avnew']){prog['x:avnew']=0;save()}$('avBtn').classList.remove('new');avRender();$('avd').hidden=false;$('avDone').focus()}
 function avRender(){const a=avDraft,P=!a.k,F=FURRY.includes(a.k);$('avPrev').innerHTML=avatarSVG(a);
- const st=pathStars(),L=(k,i)=>!avOpenOpt(k,i,st);
- const sw=(k,cols,lab)=>cols.map((c,i)=>L(k,i)?`<button class="avsw lock" data-k="${k}" data-v="${i}" data-lock="1" style="--c:${c}" aria-label="${lab} ${i+1}, locked. ${avReqText(k,i)}"><i>${typeof avReq(k,i)==='number'?'★'+avReq(k,i):'🏅'}</i></button>`:`<button class="avsw${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${lab} ${i+1}" aria-pressed="${a[k]===i}"></button>`).join('');
- const ch=(k,names)=>names.map((n,i)=>{const t=Object.assign({},a,{[k]:i});return L(k,i)?`<button class="avch lock" data-k="${k}" data-v="${i}" data-lock="1" aria-label="${n}, locked. ${avReqText(k,i)}"><span>${avatarSVG(t)}</span><em>${typeof avReq(k,i)==='number'?'★ '+avReq(k,i):'🏅 '+BNAME(avReq(k,i))}</em></button>`:`<button class="avch${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-pressed="${a[k]===i}"><span>${avatarSVG(t)}</span>${n}</button>`}).join('');
- const nx=avNext();$('avProg').textContent=`${avUnlockedCount()} of ${avTotal()} unlocked`+(nx?` · next at ★ ${nx} (you: ★ ${st})`:'');
+ const cn=coins(),L=(k,i)=>!avOwned(k,i),pr=(k,i)=>avPrice(k,i);
+ const sw=(k,cols,lab)=>cols.map((c,i)=>L(k,i)?`<button class="avsw lock${!avEarn(k,i)&&pr(k,i)<=cn?' afford':''}${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${lab} ${i+1}, ${avEarn(k,i)?'earn the '+BNAME(avEarn(k,i))+' badge to get it':'costs '+pr(k,i)+' coins'}"><i>${avEarn(k,i)?'🏅':pr(k,i)}</i></button>`:`<button class="avsw${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${lab} ${i+1}" aria-pressed="${a[k]===i}"></button>`).join('');
+ const ch=(k,names)=>names.map((n,i)=>{const t=Object.assign({},a,{[k]:i});return L(k,i)?`<button class="avch lock${!avEarn(k,i)&&pr(k,i)<=cn?' afford':''}${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-label="${n}, costs ${pr(k,i)} coins. Tap to try it on"><span>${avatarSVG(t)}</span><em>${avEarn(k,i)?'🏅 '+BNAME(avEarn(k,i)):'🪙 '+pr(k,i)}</em></button>`:`<button class="avch${a[k]===i?' on':''}" data-k="${k}" data-v="${i}" aria-pressed="${a[k]===i}"><span>${avatarSVG(t)}</span>${n}</button>`}).join('');
+ $('avProg').innerHTML=`<b>🪙 ${cn}</b> coins · ${avOwnedCount()} of ${avTotal()} styles owned`;
+ const need=Object.keys(AVLOCK).find(k=>a[k]!=null&&!avOwned(k,a[k])&&avShown(k,a));
+ if(need&&avEarn(need,a[need])){$('avBuy').hidden=false;$('avBuy').innerHTML=`<span>Trying on <b>${avItemName(need,a[need])}</b>. This one can't be bought: earn the <b>${BNAME(avEarn(need,a[need]))}</b> badge to get it.</span>`}
+ else if(need){const i=a[need],p=avPrice(need,i),ok=p<=cn;$('avBuy').hidden=false;$('avBuy').innerHTML=`<span>Trying on <b>${avItemName(need,i)}</b></span><button class="btn-main" id="avBuyBtn" data-k="${need}" data-v="${i}" ${ok?'':'disabled'}>${ok?`Buy for 🪙 ${p}`:`Need 🪙 ${p-cn} more`}</button>`}else $('avBuy').hidden=true;
  $('avOpts').innerHTML=`<h3>Character</h3><div class="avrow ch">${ch('k',AV.kind)}</div>`+
   (P?`<h3>Skin</h3><div class="avrow">${sw('s',AV.skin,'Skin tone')}</div><h3>Hair</h3><div class="avrow ch">${ch('h',AV.hair)}</div><h3>Hair colour</h3><div class="avrow">${sw('hc',AV.hc,'Hair colour')}</div>`:'')+
   (F?`<h3>Fur</h3><div class="avrow">${sw('fu',AV.fur,'Fur colour')}</div>`:'')+
   `<h3>Outfit</h3><div class="avrow ch">${ch('o',OUTFITS)}</div><h3>Eyes</h3><div class="avrow ch">${ch('e',AV.eyes)}</div>`+(a.k===8?'':`<h3>Mouth</h3><div class="avrow ch">${ch('m',AV.mouth)}</div>`)+
   (P?`<h3>Face</h3><div class="avrow ch">${ch('f',AV.face)}</div>`:'')+
   `<h3>Extra</h3><div class="avrow ch">${ch('a',AV.acc)}</div>${a.o?'':`<h3>Shirt</h3><div class="avrow">${sw('sh',AV.shirt,'Shirt colour')}</div>`}<h3>Ukulele</h3><div class="avrow">${sw('u',AV.uke,'Ukulele colour')}</div><h3>Background</h3><div class="avrow">${sw('bg',AV.bg,'Background colour')}</div>`}
-$('avOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;if(b.dataset.lock){toast('Locked: '+avReqText(b.dataset.k,+b.dataset.v)+' to unlock it.');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}const y=$('avOpts').scrollTop;avDraft[b.dataset.k]=+b.dataset.v;avRender();$('avOpts').scrollTop=y});
-$('avRand').onclick=()=>{const st=pathStars(),pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOpenOpt(k,i,st));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*6|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:pk('fu',8),u:pk('u',8),o:Math.random()<.35?pk('o',12):0};avRender()};
-$('avDone').onclick=()=>{prog.av=Object.assign({},avDraft,{t:Date.now()});save();$('avd').hidden=true;avPaint();toast('Looking good!');$('avBtn').focus()};
+$('avOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const y=$('avOpts').scrollTop;avDraft[b.dataset.k]=+b.dataset.v;avRender();$('avOpts').scrollTop=y});
+$('avRand').onclick=()=>{const pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOwned(k,i));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*6|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:pk('fu',8),u:pk('u',8),o:Math.random()<.35?pk('o',12):0};avRender()};
+function avShown(k,a){const P=!a.k;if(['s','h','hc','f'].includes(k))return P;if(k==='fu')return FURRY.includes(a.k);if(k==='sh')return !a.o;if(k==='m')return a.k!==8;return true}
+$('avBuy').addEventListener('click',e=>{const b=e.target.closest('#avBuyBtn');if(!b||b.disabled)return;const k=b.dataset.k,i=+b.dataset.v,p=avPrice(k,i);if(coins()<p)return;
+ prog['own:'+k+':'+i]=1;save();confetti();toast(`Bought ${avItemName(k,i)}! 🪙 ${coins()} left`);const y=$('avOpts').scrollTop;avRender();$('avOpts').scrollTop=y;renderCoinLink()});
+$('avDone').onclick=()=>{const bad=Object.keys(AVLOCK).find(k=>avDraft[k]!=null&&!avOwned(k,avDraft[k])&&avShown(k,avDraft));if(bad){toast(avEarn(bad,avDraft[bad])?`Earn the ${BNAME(avEarn(bad,avDraft[bad]))} badge to wear ${avItemName(bad,avDraft[bad])}.`:`Buy ${avItemName(bad,avDraft[bad])} first, or pick something you own.`);const x=$('avBuy');x.classList.remove('nope');void x.offsetWidth;x.classList.add('nope');return}
+ prog.av=Object.assign({},avDraft,{t:Date.now()});save();$('avd').hidden=true;avPaint();toast('Looking good!');$('avBtn').focus()};
 $('avCancel').onclick=()=>{$('avd').hidden=true;$('avBtn').focus()};
 $('avd').addEventListener('click',e=>{if(e.target.id==='avd')$('avd').hidden=true});
-$('avBtn').onclick=avOpen;
+$('avBtn').onclick=avOpen;$('hCoins').onclick=avOpen;
 
 /* ---------- The trail: one path climbing up the screen, every song is a stop ---------- */
 const DECO=[
@@ -1959,7 +1992,7 @@ function renderHome(){
  const hr=new Date().getHours();$('hGreet').textContent=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
  let tot=0,gold=0,done=0;LV.slice(0,NP).forEach((l,i)=>{const s=prog['s:'+LV[i].id]||0;tot+=s;if(s)done++;if(s&&prog['g:'+LV[i].id])gold++});
  const sk=streak();$('hStars').textContent=tot;$('hStarsOf').textContent='of '+NP*3;$('hGold').textContent=gold;$('hDone').textContent=done;$('hDoneOf').textContent='of '+NP;$('hStreak').textContent=sk;
- renderBdgLink();if(typeof avPaint==='function')avPaint();
+ renderBdgLink();renderCoinLink();if(typeof avPaint==='function')avPaint();
  $('hStreakTxt').textContent=sk?`${sk}-day streak, keep it going`:'Play a song to start a streak';
  const hi=hereIdx(),played=!!prog['s:'+LV[hi].id];
  $('hCont').innerHTML=`<div class="pic">${art(hi)}</div><div class="bd"><span class="k">${played?'Go for 3 stars':'Continue your path'}</span><div><h3>${LV[hi].name}</h3><div class="meta">${difChip(hi)}${starHtml(hi)}</div></div><button class="btn-main go" id="hGo">Play</button><button class="go2" id="hPr">Practice</button></div>`;
