@@ -640,7 +640,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.37 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.38 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1432,12 +1432,13 @@ function worldArt(i,W,H,gy,road,cw){const w=WORLDS[i];let far='',near='',top='',
 function secretPos(i,W,H,gy,road,cw,topPad){const gx=cw+(W-cw)/2;
  return [[gx+34,Math.min(H-24,road+70)],[cw*.55,topPad*.45],[cw+28,gy+2],[gx+30,H-24],[gR(W)-14,gy+2],[cw+40,gy+10],[cw+22,gy-4],[gx+36,Math.min(H-24,road+64)],[cw*.35,topPad*.4],[gx+30,Math.min(H-22,road+66)]][i];
  function gR(W){return W-12}}
-function revealedLevel(){let r=LV[hereIdx()].lvl||1;LEVELS.forEach((ids,li)=>{if(ids.some(id=>prog['s:'+id]))r=Math.max(r,li+1)});return r}
+/* explored = the level you are on now (every earlier level has three stars on every song) */
+function revealedLevel(){return LV[hereIdx()].lvl||1}
 function foundCount(){return WORLDS.filter((_,i)=>prog['f:'+(i+1)]).length}
 function layoutWorlds(){const m=$('path'),row=m&&m.querySelector('.lvrow');if(!row||!m.offsetWidth)return;
  const cards=[...row.querySelectorAll('.lvcard')],H=m.offsetHeight,rv=revealedLevel();
- if(prog['x:fog']==null){prog['x:fog']=rv;save()}
- const seen=prog['x:fog']||1;let wh='',fh='';
+ if(prog['x:fogv']==null){prog['x:fogv']=rv;save()}
+ const seen=prog['x:fogv']||1;let wh='',fh='';
  cards.forEach((c,i)=>{const x0=i?c.offsetLeft:0,x1=i<cards.length-1?cards[i+1].offsetLeft:m.offsetWidth,W=x1-x0,cw=c.offsetLeft-x0+c.offsetWidth,ct=c.offsetTop,ch=c.offsetHeight,gy=ct+ch-46,road=ct+ch/2,ov=i?36:0;
   const a=worldArt(i,W+ov,H,gy,road,cw+ov),w=WORLDS[i],n=i+1,fog=n>seen,lift=n>seen&&n<=rv;
   wh+=`<div class="world${w.dark?' wdark':''}${i?' blend':''}" data-w="${i}" style="left:${x0-ov}px;width:${W+ov}px;background:linear-gradient(${w.sky[0]},${w.sky[1]} 70%)"><svg class="wtop" width="${W+ov}" height="${H}" aria-hidden="true">${a.top}</svg><svg class="far" style="width:${W+ov+240}px" width="${W+ov+240}" height="${H}" aria-hidden="true"><g transform="translate(0 0)">${a.far}</g></svg><svg class="near" width="${W+ov}" height="${H}" aria-hidden="true">${a.near}</svg>`;
@@ -1451,7 +1452,7 @@ function parallax(){const w=$('mapw'),c=w.scrollLeft+w.clientWidth/2;document.qu
 let pxRaf=0;$('mapw').addEventListener('scroll',()=>{if(pxRaf)return;pxRaf=requestAnimationFrame(()=>{pxRaf=0;parallax()})},{passive:true});
 function liftFog(){const fs=[...document.querySelectorAll('#path .fog.lifting')];if(!fs.length)return;const rv=revealedLevel();
  const first=fs[0],w=$('mapw');w.scrollTo({left:Math.max(0,first.offsetLeft+first.offsetWidth/2-w.clientWidth/2),behavior:'smooth'});
- setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));const nm=WORLDS[+first.dataset.f-1].n;toast(`New world discovered: ${nm}!`);confetti();prog['x:fog']=Math.max(prog['x:fog']||1,rv);save();setTimeout(()=>fs.forEach(f=>f.remove()),1900)},700)}
+ setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));const nm=WORLDS[+first.dataset.f-1].n;toast(`New world discovered: ${nm}!`);confetti();prog['x:fogv']=Math.max(prog['x:fogv']||1,rv);save();setTimeout(()=>fs.forEach(f=>f.remove()),1900)},700)}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#path .secret');if(!b)return;const n=+b.dataset.s,w=WORLDS[n-1];
  b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
  const sp=document.createElement('span');sp.className='spark';b.appendChild(sp);setTimeout(()=>sp.remove(),900);
