@@ -733,7 +733,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.52 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.53 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1813,7 +1813,14 @@ function avatarSVG(a,round=true){a=Object.assign({},AVDEF,a||avGet());const dk='
  const fsh=`<g clip-path="url(#avhead)"><rect x="50" y="18" width="30" height="50" fill="#000" opacity=".08"/><ellipse cx="40" cy="27" rx="9" ry="5" fill="#fff" opacity=".2"/></g>`;
  const O=x=>x?`<g filter="url(#avol)">${x}</g>`:'';
  const hatAcc=[3,4,6,7,8,9].includes(a.a%10),accX=(OF.hasHat&&hatAcc)?'':(a.a%10===1||a.a%10===2?acc:O(acc));
- if(OF.hasHat&&P&&[3,4,8].includes(a.h%10)){hair=`<path d="M27 38V33c0-12 10-19 23-19s23 7 23 19v5c-6-8-14-11-23-11-6 0-12 2-16 6l-2-4-5 9z" fill="${hc}"/>`;if(a.h%10===3)back=''}
+ /* headgear: hide hair that would poke through */
+ {const ho=a.o%12,ha=a.a%10,H=a.h%10,cover=(OF.hasHat&&ho!==11)||(!OF.hasHat&&[4,7].includes(ha)),topper=!cover&&(ho===11||ho===8||[6,9].includes(ha));
+  const SHORT=`<path d="M27 38V33c0-12 10-19 23-19s23 7 23 19v5c-6-8-14-11-23-11-6 0-12 2-16 6l-2-4-5 9z" fill="${hc}"/>`;
+  if(P&&cover){
+   hair=H===5||H===8?'':H===1?`<g fill="${hc}">${[[29,38],[35,33],[43,30],[51,29.5],[59,30],[66,33],[71,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6"/>`).join('')}</g>`
+    :`<path d="M27 42v-6q0-8 23-8t23 8v6q-7-6-23-6t-23 6z" fill="${hc}"/><rect x="26.5" y="36" width="4" height="${H===2?14:9}" rx="2" fill="${hc}"/><rect x="69.5" y="36" width="4" height="${H===2?14:9}" rx="2" fill="${hc}"/>`;
+   if(H===3)back='';if(H===6)back=`<circle cx="25" cy="46" r="11" fill="${hc}"/><circle cx="75" cy="46" r="11" fill="${hc}"/>`;if(H===7)back=`<path d="M70 40q14 6 9 30-3-12-11-18z" fill="${hc}"/>`}
+  else if(P&&topper){if(H===4||H===8)hair=SHORT;if(H===3)back=''}}
  const bodyX=a.o%12?OF.body:body;
  return `<svg viewBox="0 0 100 100" class="avsvg" aria-hidden="true">${round?`<circle cx="50" cy="50" r="50" fill="${bg}"/><circle cx="50" cy="50" r="50" fill="url(#avbgl)"/>`:''}<g ${round?'clip-path="url(#avclip)"':''}>${O(OF.back)}${O(back)}${O(bodyX)}${O(head)}${mz}${fsh}${O(hair)}${OF.mask}${eyes}${cheeks}${nose}${face}${mouth}${OF.front}${accX}${O(OF.hat)}${OF.helm}${O(armR)}${O(palm)}${O(uke)}${O(fingers)}${O(armL)}${O(strum)}</g></svg>`}
 
