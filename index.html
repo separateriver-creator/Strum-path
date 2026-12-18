@@ -116,7 +116,7 @@ html.gated body>:not(.gate):not(script){visibility:hidden}
   <a class="gear" href="#tuner" aria-label="Tuner"><svg viewBox="0 0 24 24"><path d="M8 2.5v8a4 4 0 0 0 8 0v-8"/><path d="M12 14.5v7"/><path d="M9.5 21.5h5"/></svg></a>
   <button class="avbtn" id="avBtn" aria-label="Your avatar: tap to change it"></button>
 </header>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="avclip" clipPathUnits="userSpaceOnUse"><circle cx="50" cy="50" r="50"/></clipPath></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="avclip" clipPathUnits="userSpaceOnUse"><circle cx="50" cy="50" r="50"/></clipPath><clipPath id="avhead" clipPathUnits="userSpaceOnUse"><circle cx="50" cy="48" r="20.6"/></clipPath><filter id="avol" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.7" result="d"/><feFlood flood-color="#1d2430"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="avbgl" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>
 
 <style>
 .lvhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -723,7 +723,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.45 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.46 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1738,7 +1738,11 @@ function avatarSVG(a,round=true){a=a||avGet();const dk='#2a1c14',K=a.k%11,person
   `<path d="M29 40c0-14 9-20 21-20s21 6 21 20z" fill="#e5383b"/><rect x="28" y="36" width="44" height="7" rx="3" fill="#b8282c"/><circle cx="50" cy="18" r="5" fill="#fff"/>`,
   `<path d="M50 26l-10-6v12zM50 26l10-6v12z" fill="#ff5a8a"/><circle cx="50" cy="26" r="3" fill="#d93a6a"/>`,
   `<path d="M38 30l12-26 12 26z" fill="#9a5bd6"/><path d="M41 24l6 3M44 17l5 3M47 10l3 2" stroke="#ffc93c" stroke-width="2"/><circle cx="50" cy="5" r="3.5" fill="#ffc93c"/>`][a.a%10];
- return `<svg viewBox="0 0 100 100" class="avsvg" aria-hidden="true">${round?`<circle cx="50" cy="50" r="50" fill="${bg}"/>`:''}<g ${round?'clip-path="url(#avclip)"':''}>${back}<path d="M20 100c0-18 13-28 30-28s30 10 30 28z" fill="${sh}"/><path d="M42 72q8 8 16 0" stroke="#0002" stroke-width="3" fill="none"/>${head}${front}${ex(ey)}${cheeks}${nose}${face}${mouth}${acc}</g></svg>`}
+ const O=x=>x?`<g filter="url(#avol)">${x}</g>`:'';
+ const fshade=`<g clip-path="url(#avhead)"><circle cx="58" cy="56" r="20" fill="#000" opacity=".10"/><circle cx="43" cy="40" r="7" fill="#fff" opacity=".18"/></g>`;
+ const sheen=person&&a.h%10!==5?`<path d="M37 31q7-7 16-7" stroke="#fff" stroke-opacity=".4" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:'';
+ const glint=a.e%6===0?`<circle cx="43" cy="${49+ey}" r=".9" fill="#fff"/><circle cx="59" cy="${49+ey}" r=".9" fill="#fff"/>`:'';
+ return `<svg viewBox="0 0 100 100" class="avsvg" aria-hidden="true">${round?`<circle cx="50" cy="50" r="50" fill="${bg}"/><circle cx="50" cy="50" r="50" fill="url(#avbgl)"/>${[18,30,42].map(r=>`<circle cx="50" cy="50" r="${r+8}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>`).join('')}`:''}<g ${round?'clip-path="url(#avclip)"':''}>${O(back)}${O(`<path d="M20 100c0-18 13-28 30-28s30 10 30 28z" fill="${sh}"/>`)}<path d="M42 73q8 8 16 0" stroke="#0003" stroke-width="3" fill="none"/><path d="M26 92q4-12 12-16" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>${O(head)}${fshade}${O(front)}${sheen}${ex(ey)}${glint}${cheeks}${nose}${face}${mouth}${a.a%10===1||a.a%10===2?acc:O(acc)}</g></svg>`}
 function avPaint(){const h=avatarSVG();$('avBtn').innerHTML=h;$('avBtn').classList.toggle('new',!!prog['x:avnew']);document.querySelectorAll('#path .node.nhere .avpin .avf').forEach(e=>e.innerHTML=h)}
 let avDraft=null;
 function avOpen(){avDraft=avGet();if(prog['x:avnew']){prog['x:avnew']=0;save()}$('avBtn').classList.remove('new');avRender();$('avd').hidden=false;$('avDone').focus()}
