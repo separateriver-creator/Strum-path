@@ -733,7 +733,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.53 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.54 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1681,9 +1681,9 @@ const BNAME=id=>{const b=BADGES.find(x=>x[0]===id);return b?b[4]:id};
 function avPrice(k,i){const r=avReq(k,i);if(!r||avEarn(k,i))return 0;if(k==='o'&&r==='gold5')return 500;return typeof r==='number'?(PRICE_N[r]||r*8):(PRICE_B[r]||300)}
 function avOwned(k,i){const ea=avEarn(k,i);if(ea)return !!prog['b:'+ea]||!!prog['gift:'+k+':'+i]||(prog.av&&+prog.av[k]===i);return !avPrice(k,i)||!!prog['own:'+k+':'+i]||!!prog['gift:'+k+':'+i]||(prog.av&&+prog.av[k]===i)}
 function coinsEarned(){let c=0;
- LV.forEach((L,i)=>{const s=prog['s:'+L.id]||0;c+=s*(i<NP?10:5);if(s&&prog['g:'+L.id])c+=15;c+=Math.min(prog['n:'+L.id]||0,10)*2});
- for(const k in prog){if(k.startsWith('b:')&&prog[k])c+=25;else if(k.startsWith('c:')&&prog[k])c+=50;else if(k.startsWith('f:')&&prog[k])c+=20}
- return c+new Set(prog.days||[]).size*10}
+ LV.forEach((L,i)=>{const s=prog['s:'+L.id]||0;c+=s*(i<NP?5:2);if(s&&prog['g:'+L.id])c+=8;c+=Math.min(prog['n:'+L.id]||0,5)});
+ for(const k in prog){if(k.startsWith('b:')&&prog[k])c+=10;else if(k.startsWith('c:')&&prog[k])c+=25;else if(k.startsWith('f:')&&prog[k])c+=10}
+ return c+new Set(prog.days||[]).size*5}
 function coinsSpent(){let c=0;for(const k in prog)if(k.startsWith('own:')&&prog[k]){const [,kk,ii]=k.split(':');c+=avPrice(kk,+ii)}return c}
 function coins(){return Math.max(0,coinsEarned()-coinsSpent())}
 function avOwnedCount(){let n=0;for(const k in AVLOCK)AVLOCK[k].forEach((_,i)=>{if(avOwned(k,i))n++});return n}
@@ -1693,6 +1693,7 @@ const AVLAB={hc:'hair colour',fu:'fur colour',sh:'shirt colour',bg:'background',
 function avItemName(k,i){const n=AVNAMES[k];return n?n()[i]:`this ${AVLAB[k]||'style'}`}
 /* coin pop-up whenever you earn some (runs on every save) */
 function avCheck(){if(!bReady)return;const c=coinsEarned(),was=prog['x:coin'];
+ if(was!=null&&c<was)prog['x:coin']=c;
  if(was==null){prog['x:coin']=c;if(prog.av)for(const k in AVLOCK){const i=+prog.av[k];if(prog.av[k]!=null&&(avPrice(k,i)||avEarn(k,i)))prog['gift:'+k+':'+i]=1}return}
  if(c>was){prog['x:coin']=c;if(!bQuiet){prog['x:avnew']=1;setTimeout(()=>coinToast(c-was),1500);try{$('avBtn').classList.add('new')}catch(e){}}}}
 function coinToast(n){toast(`+${n} coins! You have 🪙 ${coins()}`);try{renderCoinLink()}catch(e){}}
