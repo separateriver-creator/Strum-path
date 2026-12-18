@@ -482,9 +482,9 @@ body:not(.imm) .lyr{display:none!important}
 .world .mist{animation:wave 6s ease-in-out infinite alternate}
 .world .vine{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .fogs{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-.fog{position:absolute;top:0;bottom:0;background:light-dark(#e9eff2ec,#12232af0)}
-.fog i{position:absolute;width:220px;height:140px;border-radius:50%;background:radial-gradient(closest-side,light-dark(#ffffff,#2a3f47),transparent);opacity:.9;animation:fogdrift 9s ease-in-out infinite alternate}
-.fog i:nth-child(1){left:-30px;top:10%}.fog i:nth-child(2){left:30%;top:45%;animation-duration:12s}.fog i:nth-child(3){right:-40px;top:20%;animation-duration:10s;animation-direction:alternate-reverse}
+.fog{position:absolute;top:0;bottom:0;background:light-dark(#eef2f4fa,#14262dfa)}
+.fog i{position:absolute;width:280px;height:180px;border-radius:50%;background:radial-gradient(closest-side,light-dark(#ffffff,#2a3f47),transparent);opacity:.9;animation:fogdrift 9s ease-in-out infinite alternate}
+.fog i:nth-child(1){left:-30px;top:8%}.fog i:nth-child(2){left:30%;top:42%;animation-duration:12s}.fog i:nth-child(3){right:-40px;top:20%;animation-duration:10s;animation-direction:alternate-reverse}.fog i:nth-child(4){left:5%;top:65%;animation-duration:11s;animation-direction:alternate-reverse}.fog i:nth-child(5){right:0;top:80%;animation-duration:13s}
 .fog span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 12px/1 Space Grotesk,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:light-dark(#53686e,#9db4b6);white-space:nowrap}
 .fog.go{animation:fogout 1.8s ease-in forwards}.fog.go i{animation:puff 1.8s ease-in forwards}
 @keyframes fogdrift{to{transform:translateX(40px)}}
@@ -682,7 +682,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.39 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.40 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1637,7 +1637,7 @@ function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['
   if(!fog||lift){const sp=S.nodes[(n+1)%S.nodes.length],sky=n===2||n===9,sx=sky?(sp.x>=S.cx?S.cx-S.amp:S.cx+S.amp):(sp.x>=S.cx?Math.max(30,S.cx-S.amp-8):Math.min(W-30,S.cx+S.amp+8)),sy=sky?60+ov:sp.y-S.top+ov+44,gotS=prog['f:'+n];
    wh+=`<button class="secret${gotS?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${gotS?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
   wh+=`<span class="wname" style="top:${ov+10}px">${w.n}</span></div>`;
-  if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><span>${lift?'':'Unexplored'}</span></div>`;
+  if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><i></i><i></i></div>`;
   nh+=`<div class="lvban ${band(n)}${all?(gold?' bgold':' bdone'):''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><span class="bn">Level ${n}</span><b>${LVNAMES[n-1]}</b><span class="bm">★ ${got}/${max}${all?(gold?' · All gold':' · Complete'):''}</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></div>`;
   pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here)});
   pts.push([S.chest.x,S.chest.y,'c']);nh+=`<div class="chestspot" style="left:${S.chest.x}px;top:${S.chest.y}px">${chestBtn(n)}</div>`}
