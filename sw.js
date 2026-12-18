@@ -1,7 +1,7 @@
 // Uke Lab offline cache.
 // The app page itself is fetched network-first, so a new version shows up the next time
 // the app opens online; the cached copy is only used offline.
-const VERSION = 'strum-path-v52';
+const VERSION = 'strum-path-v53';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {

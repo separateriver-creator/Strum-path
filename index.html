@@ -491,6 +491,48 @@ body:not(.imm) .lyr{display:none!important}
 @keyframes fogout{to{opacity:0}}
 @keyframes puff{to{transform:scale(2.2) translateY(-30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.secret,.world .wave,.world .tw,.world .snow,.world .lava,.world .smoke,.world .mist,.world .vine,.fog i,.secret .flap{animation:none!important}}
+
+/* climbing trail */
+#learn .map{overflow:visible;background:none;border:0;margin-bottom:0}
+#path{position:relative;width:100%;min-width:0;overflow:hidden}
+#path .worlds,#path .stops,#path .fogs{position:absolute;inset:0}
+#path .stops{z-index:2;pointer-events:none}#path .stops>*{pointer-events:auto}
+#path .world{position:absolute;left:0;right:0;overflow:hidden}
+#path .world.vblend{-webkit-mask:linear-gradient(#000 calc(100% - 40px),transparent);mask:linear-gradient(#000 calc(100% - 40px),transparent)}
+#path .world .far{transform:translateX(-120px)}
+#path .wname{bottom:auto}
+.trail{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
+.trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trail .t0{stroke:#00000030;stroke-width:32}.trail .t1{stroke:light-dark(#f7efdf,#40565c);stroke-width:26}.trail .tw2{stroke:var(--coral);stroke-width:26;opacity:.9}
+.trail .t2{stroke:#ffffffcc;stroke-width:3;stroke-dasharray:10 12;animation:trailmove 1.6s linear infinite}
+@keyframes trailmove{to{stroke-dashoffset:-44}}
+.node{position:absolute;z-index:1;overflow:visible;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.node .npic{display:block;width:84px;height:84px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 3px light-dark(#10262d40,#000a),4px 5px 0 #0003;background:#fff}
+.node .npic .ph,.node .npic>svg{width:100%;height:100%}
+.node.nsilver .npic{border-color:#d7dee2;box-shadow:0 0 0 3px #8b9aa1,4px 5px 0 #0003}
+.node.ngold .npic{border-color:#ffd54a;box-shadow:0 0 0 3px #c99400,0 0 16px #ffd54a99,4px 5px 0 #0003}
+#path .node.nhere{z-index:6}.node.nhere .npic{border-color:var(--coral);box-shadow:0 0 0 3px #fff,0 0 0 10px #ff6b4a55,4px 5px 0 #0003;animation:herepulse 1.8s ease-in-out infinite}
+@keyframes herepulse{50%{box-shadow:0 0 0 3px #fff,0 0 0 16px #ff6b4a22,4px 5px 0 #0003;transform:scale(1.06)}}
+.node .here{position:absolute;left:50%;bottom:calc(100% + 8px);top:auto;transform:translateX(-50%);white-space:nowrap;background:var(--coral);color:#fff;font:800 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:4px;box-shadow:2px 2px 0 #0003;z-index:2}
+.node .here::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--coral)}
+.node .nlab{position:absolute;left:50%;top:90px;transform:translateX(-50%);width:max-content;max-width:150px;padding:3px 8px 4px;border-radius:4px;background:light-dark(#fffffff2,#0f262cf2);color:var(--ink);text-align:center;line-height:1.15;box-shadow:2px 2px 0 #0002}
+.node .nlab b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .nlab i{display:block;font-style:normal;font-size:11px;letter-spacing:1px;color:light-dark(#cfd8db,#3a5057)}.node .nlab em{font-style:normal}.node .nlab em.gd{color:#e0a800}.node .nlab em.sv{color:#5f7a82}
+.node.tap .npic{animation:boing .32s}
+@keyframes boing{40%{transform:scale(.88)}75%{transform:scale(1.08)}}
+.node:focus-visible .npic{outline:3px solid var(--coral);outline-offset:4px}
+.lvban{position:absolute;z-index:2;transform:translate(-50%,-50%);width:min(290px,calc(100vw - 48px));padding:8px 12px 10px;background:light-dark(#fff,#10272c);border:3px solid var(--bk);border-radius:6px;box-shadow:4px 4px 0 #0003;text-align:center;--bk:#1f9d55}
+.lvban.m{--bk:#2f7ed8}.lvban.h{--bk:#e8590c}.lvban.x{--bk:#d6303a}.lvban.bgold{border-color:#f2b200}
+.lvban .bn{display:inline-block;background:var(--bk);color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:3px}
+.lvban b{display:block;font:700 19px/1.15 Space Grotesk,sans-serif;margin-top:4px}
+.lvban .bm{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}
+.lvban .lbar{display:block;height:6px;margin-top:6px;background:var(--line);border-radius:3px;overflow:hidden}.lvban .lbar i{display:block;height:100%;background:var(--bk)}
+.chestspot{position:absolute;z-index:2;transform:translate(-50%,-50%)}
+#path .fog{left:0;right:0;bottom:auto}
+#path .fog.fbot{-webkit-mask:linear-gradient(#000 calc(100% - 60px),transparent);mask:linear-gradient(#000 calc(100% - 60px),transparent)}
+#path .fog span{top:40%}
+#path .world .snow{animation-name:fallv}@keyframes fallv{to{transform:translate(var(--x),820px)}}
+@media (prefers-reduced-motion:reduce){.trail .t2,.node.nhere .npic{animation:none!important}}
 .bdglink{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
 .bdglink .bl{flex:1;min-width:0}.bdglink small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .bdglink .bmini{display:flex}.bdglink .bmini svg{width:34px;height:40px;margin-left:-6px;filter:drop-shadow(0 1px 2px #0003)}
@@ -583,7 +625,7 @@ body:not(.imm) .lyr{display:none!important}
   <h1>Your path</h1>
   <div class="install" id="inst" hidden><p id="instText">Add Uke Lab to your home screen to use it like an app, offline too.</p><button class="btn-main" id="instBtn" hidden>Install</button></div>
   <div class="map" id="mapw"><div class="mapin" id="path"></div></div>
-  <p class="note maptip">Swipe sideways along the road · tap a level to see its songs</p>
+  <p class="note maptip">Climb the trail · tap any song to play it</p>
 </section>
 
 <style>
@@ -640,7 +682,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.38 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.39 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1428,31 +1470,9 @@ function worldArt(i,W,H,gy,road,cw){const w=WORLDS[i];let far='',near='',top='',
   near=W_.pine(gL+6,gy+14,1,'#152048')+W_.pine(gR-6,gy+18,.8,'#111a3d')+[0,1,2].map(k=>`<circle class="tw" style="--d:${k}s" cx="${gx-20+k*20}" cy="${H-16-k*6}" r="2" fill="#bff7ff"/>`).join('')+W_.mush(cw*.3,H-6,'#7af0ff');break;
  case 9:far=`<path d="M${S*.2} ${gy}L${S*.42} ${gy-140}H${S*.52}L${S*.75} ${gy}Z" fill="#3a1d22"/><path d="M${S*.42} ${gy-140}H${S*.52}l-6 20-5-8-5 10z" fill="#ff6a2a" class="lava"/><path d="M${S*.47} ${gy-140}q-20-30 4-56 18 22 0 56" fill="#6a4a4a" opacity=".55" class="smoke"/><path d="M0 ${gy}Q${S*.15} ${gy-40} ${S*.25} ${gy}M${S*.7} ${gy}Q${S*.85} ${gy-50} ${S} ${gy}V${H}H0Z" fill="#2a1518"/>`;
   near=`<path class="lava" d="M${cw*.1} ${gy+24}q20 6 40 0t40 4 40-2 40 6" stroke="#ff7a2a" stroke-width="3" fill="none"/>`+W_.rock(gL+10,gy+24,1.2,'#4a3232')+W_.rock(gR-8,gy+18,.9,'#3a2828')+W_.rock(cw*.75,H-8,.8,'#4a3232');break}
- return {far,near:ground+near,top}}
-function secretPos(i,W,H,gy,road,cw,topPad){const gx=cw+(W-cw)/2;
- return [[gx+34,Math.min(H-24,road+70)],[cw*.55,topPad*.45],[cw+28,gy+2],[gx+30,H-24],[gR(W)-14,gy+2],[cw+40,gy+10],[cw+22,gy-4],[gx+36,Math.min(H-24,road+64)],[cw*.35,topPad*.4],[gx+30,Math.min(H-22,road+66)]][i];
- function gR(W){return W-12}}
-/* explored = the level you are on now (every earlier level has three stars on every song) */
+ return {far,near:ground+near,ground,top}}
 function revealedLevel(){return LV[hereIdx()].lvl||1}
 function foundCount(){return WORLDS.filter((_,i)=>prog['f:'+(i+1)]).length}
-function layoutWorlds(){const m=$('path'),row=m&&m.querySelector('.lvrow');if(!row||!m.offsetWidth)return;
- const cards=[...row.querySelectorAll('.lvcard')],H=m.offsetHeight,rv=revealedLevel();
- if(prog['x:fogv']==null){prog['x:fogv']=rv;save()}
- const seen=prog['x:fogv']||1;let wh='',fh='';
- cards.forEach((c,i)=>{const x0=i?c.offsetLeft:0,x1=i<cards.length-1?cards[i+1].offsetLeft:m.offsetWidth,W=x1-x0,cw=c.offsetLeft-x0+c.offsetWidth,ct=c.offsetTop,ch=c.offsetHeight,gy=ct+ch-46,road=ct+ch/2,ov=i?36:0;
-  const a=worldArt(i,W+ov,H,gy,road,cw+ov),w=WORLDS[i],n=i+1,fog=n>seen,lift=n>seen&&n<=rv;
-  wh+=`<div class="world${w.dark?' wdark':''}${i?' blend':''}" data-w="${i}" style="left:${x0-ov}px;width:${W+ov}px;background:linear-gradient(${w.sky[0]},${w.sky[1]} 70%)"><svg class="wtop" width="${W+ov}" height="${H}" aria-hidden="true">${a.top}</svg><svg class="far" style="width:${W+ov+240}px" width="${W+ov+240}" height="${H}" aria-hidden="true"><g transform="translate(0 0)">${a.far}</g></svg><svg class="near" width="${W+ov}" height="${H}" aria-hidden="true">${a.near}</svg>`;
-  if(!fog||lift){const [sx,sy]=secretPos(i,W+ov,H,gy,road,cw+ov,ct),got=prog['f:'+n];wh+=`<button class="secret${got?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${got?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
-  wh+=`<span class="wname">${w.n}</span></div>`;
-  if(fog)fh+=`<div class="fog${lift?' lifting':''}${i&&n-1<=rv?' blend':''}" data-f="${n}" style="left:${x0-ov}px;width:${W+ov}px"><i></i><i></i><i></i><span>${lift?'':'Unexplored'}</span></div>`});
- let wl=m.querySelector('.worlds');if(!wl){wl=document.createElement('div');wl.className='worlds';wl.setAttribute('aria-hidden','false');m.querySelector('.scenery').prepend(wl)}wl.innerHTML=wh;
- let fl=m.querySelector('.fogs');if(!fl){fl=document.createElement('div');fl.className='fogs';fl.setAttribute('aria-hidden','true');m.appendChild(fl)}fl.innerHTML=fh;
- parallax();if(!$('learn').hidden)setTimeout(liftFog,500)}
-function parallax(){const w=$('mapw'),c=w.scrollLeft+w.clientWidth/2;document.querySelectorAll('#path .world').forEach(z=>{const f=z.querySelector('.far');if(!f)return;const d=(z.offsetLeft+z.offsetWidth/2-c)*.22;f.style.transform=`translateX(${Math.max(-115,Math.min(115,d))-120}px)`})}
-let pxRaf=0;$('mapw').addEventListener('scroll',()=>{if(pxRaf)return;pxRaf=requestAnimationFrame(()=>{pxRaf=0;parallax()})},{passive:true});
-function liftFog(){const fs=[...document.querySelectorAll('#path .fog.lifting')];if(!fs.length)return;const rv=revealedLevel();
- const first=fs[0],w=$('mapw');w.scrollTo({left:Math.max(0,first.offsetLeft+first.offsetWidth/2-w.clientWidth/2),behavior:'smooth'});
- setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));const nm=WORLDS[+first.dataset.f-1].n;toast(`New world discovered: ${nm}!`);confetti();prog['x:fogv']=Math.max(prog['x:fogv']||1,rv);save();setTimeout(()=>fs.forEach(f=>f.remove()),1900)},700)}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#path .secret');if(!b)return;const n=+b.dataset.s,w=WORLDS[n-1];
  b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
  const sp=document.createElement('span');sp.className='spark';b.appendChild(sp);setTimeout(()=>sp.remove(),900);
@@ -1581,14 +1601,60 @@ function showOther(k){const b=BADGES[k],on=!!prog['b:'+b[0]],v=Math.min(b[6](bSt
 $('bgList').addEventListener('click',e=>{const t=e.target.closest('.bgt');if(!t)return;
  if(t.dataset.lv){const n=+t.dataset.lv;if(prog['c:'+n]){showBadge(n,false)}else{$('bdgArt').innerHTML=badgeSVG(n,false);$('bdgArt').classList.add('off');$('bdgT').textContent=`Level ${n} badge`;$('bdgS').textContent=lvDone(n).all?`Your Level ${n} chest is ready. Open it on the Path!`:`Get three stars on every song in Level ${n}, then open its chest on the Path.`;$('bdgOk').textContent='OK';$('bdgN').textContent=`${lvStats(n).played} of ${lvStats(n).idx.length} songs at three stars`;$('bdg').hidden=false;$('bdgOk').focus()}return}
  showOther(+t.dataset.b)});
-function renderPath(){let tot=0,done=0;const here=hereIdx(),hl=LV[here].lvl;LV.slice(0,NP).forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
- let html='<div class="lvrow">';
- LEVELS.forEach((ids,li)=>{const n=li+1,{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
-  if(li)html+=`<div class="link haschest${n<=hl?' walked':''}">${chestBtn(n-1)}</div>`;
-  html+=`<button class="lvcard ${band(n)}${n===hl?' atme':''}${gold?' lgold':all?' lsilver':''}" data-l="${n}" aria-label="Level ${n}, ${LVNAMES[li]}${all?(gold?', complete, all gold':', complete'):''}, ${got} of ${max} stars, ${idx.length} songs">${n===hl?'<span class="here">You are here</span>':''}<span class="lpic">${levelArt(n)}${all?`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}</span><span class="lnum">Level ${n}</span><span class="lbody"><b>${LVNAMES[li]}</b><span class="lmeta">★ ${got}/${max} · ${idx.length} songs</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span>${all?`<span class="ltag">${gold?'★ All gold':'✓ Level complete'}</span>`:''}</span></button>`});
- html+=`<div class="link haschest end${hl>=10&&lvDone(10).all?' walked':''}">${chestBtn(10)}</div>`;
- const m=$('path');m.style.width='';m.style.height='';m.innerHTML=sceneryHTML()+html+'</div>';requestAnimationFrame(layoutWorlds);
- $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${NP}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext=''}
+/* ---------- The trail: one path climbing up the screen, every song is a stop ---------- */
+const DECO=[
+ (x,y,k)=>k%2?W_.palm(x,y+10,.8):W_.rock(x,y,1,'#e0c08a')+`<path d="M${x+18} ${y-4}l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ff8a6a"/>`,
+ (x,y,k)=>k%2?W_.tree(x,y+8,.8):[0,1,2].map(j=>W_.flower(x-14+j*14,y+4-(j%2)*6,['#ff7aa8','#ffd23f','#b47aff'][j])).join(''),
+ (x,y,k)=>k%3==2?W_.mush(x,y)+W_.mush(x+16,y+4,'#f08a3a'):W_.pine(x,y+10,.85+(k%2)*.2,k%2?'#2a6f42':'#2f7d4a'),
+ (x,y,k)=>k%2?W_.reed(x-8,y+6)+W_.reed(x+8,y+8):`<ellipse cx="${x}" cy="${y}" rx="34" ry="12" fill="#6fc3e6"/><ellipse cx="${x-8}" cy="${y-2}" rx="9" ry="3.5" fill="#3f9b57"/><ellipse cx="${x+12}" cy="${y+3}" rx="7" ry="3" fill="#3f9b57"/>`,
+ (x,y,k)=>k%2?W_.pine(x,y+10,.7,'#3f7d52'):W_.rock(x,y+6,1.2+(k%3)*.2),
+ (x,y,k)=>k%2?W_.cactus(x,y+12,.8):W_.rock(x,y+6,1,'#c9925a'),
+ (x,y,k)=>W_.leaf(x-20,y+10,-60)+W_.leaf(x-6,y+12,-110,'#3aa864')+W_.leaf(x+6,y+12,-80,'#258a4a')+(k%2?W_.flower(x+22,y+12,'#ff5a8a'):''),
+ (x,y,k)=>k%3==1?W_.snowman(x,y+12):W_.pine(x,y+12,.85,'#2f6f52',1),
+ (x,y,k)=>k%2?W_.pine(x,y+10,.85,'#152048'):W_.mush(x,y+6,'#7af0ff')+`<circle class="tw" style="--d:${k*.4}s" cx="${x+16}" cy="${y-8}" r="2" fill="#bff7ff"/>`,
+ (x,y,k)=>k%2?W_.rock(x,y+8,1.1,'#4a3232'):`<path class="lava" d="M${x-30} ${y}q10 6 20 0t20 2 20-2" stroke="#ff7a2a" stroke-width="3" fill="none"/>`+W_.rock(x+10,y+12,.7,'#3a2828')];
+const ZIG=[-.35,.45,.95,.4,-.5],T={sky:150,row:134,ban:72,foot:30,hz:118};
+let trailW=0;
+function trailGeo(W){const cx=W/2,amp=Math.min(130,W*.27),secs=[];let y=0;
+ for(let n=10;n>=1;n--){const ids=LEVELS[n-1],N=ids.length,top=y,chest={x:cx,y:top+70};
+  const nodes=ids.map((id,k)=>{const z=ZIG[k]*(n%2?1:-1);return {i:LV.findIndex(L=>L.id===id),x:cx+z*amp,y:top+T.sky+(N-1-k)*T.row+40}});
+  const banY=top+T.sky+(N-1)*T.row+40+178,H=banY+T.ban/2+T.foot-top;
+  secs[n]={n,top,H,chest,nodes,ban:{x:cx,y:banY},cx,amp};y+=H}
+ return {secs,H:y,cx,amp}}
+function nodeHTML(i,x,y,here){const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id];
+ return `<button class="node${s?(g?' ngold':' nsilver'):''}${i===here?' nhere':''}" data-i="${i}" style="left:${x}px;top:${y}px" aria-label="${L.name}, ${s} of 3 stars${i===here?', you are here':''}">${i===here?'<span class="here">You are here</span>':''}<span class="npic">${art(i)}</span><span class="nlab"><b>${L.name}</b><i aria-hidden="true"><em class="${g?'gd':'sv'}">${'★'.repeat(s)}</em>${'★'.repeat(3-s)}</i></span></button>`}
+function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
+ $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${NP}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext='';
+ const m=$('path'),W=m.clientWidth||Math.min(innerWidth,900);trailW=W;
+ const geo=trailGeo(W),here=hereIdx(),rv=revealedLevel();
+ if(prog['x:fogv']==null){prog['x:fogv']=rv;save()}const seen=prog['x:fogv']||1;
+ let wh='',nh='',fh='',pts=[],hereP=0;
+ for(let n=1;n<=10;n++){const S=geo.secs[n],w=WORLDS[n-1],{idx,got,max,played}=lvStats(n),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]),fog=n>seen,lift=fog&&n<=rv,ov=n<10?40:0;
+  const a=worldArt(n-1,W,S.H+ov,T.hz+ov,0,0);
+  let dec='';S.nodes.forEach((p,k)=>{const r=p.x>=S.cx,dx=r?S.cx-S.amp-26:S.cx+S.amp+26;dec+=DECO[n-1](Math.max(34,Math.min(W-34,dx+(k%2?10:-6))),p.y-S.top+ov+18,k+n)});
+  dec+=DECO[n-1](Math.max(30,S.cx-S.amp-60),S.ban.y-S.top+ov+6,n+7)+DECO[n-1](Math.min(W-30,S.cx+S.amp+60),S.ban.y-S.top+ov+2,n+8);
+  wh+=`<div class="world${w.dark?' wdark':''}${n>1?' vblend':''}" data-w="${n-1}" style="top:${S.top-ov}px;height:${S.H+ov}px;background:linear-gradient(${w.sky[0]},${w.sky[1]} ${T.hz+ov}px,${w.gr} ${T.hz+ov+1}px)"><svg class="wtop" width="${W}" height="${S.H+ov}" aria-hidden="true">${a.top}</svg><svg class="far" width="${W+240}" height="${S.H+ov}" aria-hidden="true">${a.far}</svg><svg class="near" width="${W}" height="${S.H+ov}" aria-hidden="true">${a.ground}${dec}</svg>`;
+  if(!fog||lift){const sp=S.nodes[(n+1)%S.nodes.length],sky=n===2||n===9,sx=sky?(sp.x>=S.cx?S.cx-S.amp:S.cx+S.amp):(sp.x>=S.cx?Math.max(30,S.cx-S.amp-8):Math.min(W-30,S.cx+S.amp+8)),sy=sky?60+ov:sp.y-S.top+ov+44,gotS=prog['f:'+n];
+   wh+=`<button class="secret${gotS?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${gotS?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
+  wh+=`<span class="wname" style="top:${ov+10}px">${w.n}</span></div>`;
+  if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><span>${lift?'':'Unexplored'}</span></div>`;
+  nh+=`<div class="lvban ${band(n)}${all?(gold?' bgold':' bdone'):''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><span class="bn">Level ${n}</span><b>${LVNAMES[n-1]}</b><span class="bm">★ ${got}/${max}${all?(gold?' · All gold':' · Complete'):''}</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></div>`;
+  pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here)});
+  pts.push([S.chest.x,S.chest.y,'c']);nh+=`<div class="chestspot" style="left:${S.chest.x}px;top:${S.chest.y}px">${chestBtn(n)}</div>`}
+ const seg=(a,b)=>{const my=(a[1]+b[1])/2;return `C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`};
+ const first=pts[0];let d=`M${first[0]} ${first[1]+60}L${first[0]} ${first[1]}`;for(let k=1;k<pts.length;k++)d+=seg(pts[k-1],pts[k]);
+ let dw=`M${first[0]} ${first[1]+60}L${first[0]} ${first[1]}`;for(let k=1;k<=hereP;k++)dw+=seg(pts[k-1],pts[k]);
+ m.style.height=geo.H+'px';
+ m.innerHTML=`<div class="worlds">${wh}</div><svg class="trail" width="${W}" height="${geo.H}" aria-hidden="true"><path d="${d}" class="t0"/><path d="${d}" class="t1"/><path d="${dw}" class="tw2"/><path d="${d}" class="t2"/></svg><div class="stops">${nh}</div><div class="fogs">${fh}</div>`;
+ parallax();if(!$('learn').hidden)setTimeout(liftFog,600)}
+function layoutWorlds(){const m=$('path');if(m&&m.clientWidth&&m.clientWidth!==trailW)renderPath()}
+function parallax(){if($('learn').hidden)return;const c=innerHeight/2;document.querySelectorAll('#path .world').forEach(z=>{const f=z.querySelector('.far');if(!f)return;const r=z.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)return;const d=(r.top+T.hz-c)*.18;f.style.transform=`translate(-120px,${Math.max(-60,Math.min(60,d))}px)`})}
+let pxRaf=0;addEventListener('scroll',()=>{if(pxRaf)return;pxRaf=requestAnimationFrame(()=>{pxRaf=0;parallax()})},{passive:true});
+function scrollPath(){const n=$('path').querySelector('.node.nhere')||$('path').querySelector('.node');if(!n)return;const r=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-innerHeight*.55),behavior:'instant'})}
+function liftFog(){const fs=[...document.querySelectorAll('#path .fog.lifting')];if(!fs.length)return;const rv=revealedLevel(),last=fs[fs.length-1];
+ const r=last.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top+r.height-innerHeight*.75),behavior:'smooth'});
+ setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));toast(`New world discovered: ${WORLDS[+fs[0].dataset.f-1].n}!`);confetti();prog['x:fogv']=Math.max(prog['x:fogv']||1,rv);save();setTimeout(()=>{fs.forEach(f=>f.remove());const nf=document.querySelector('#path .fog');if(nf)nf.classList.add('fbot')},1900)},800)}
+
 function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereIdx(),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
  $('lvTitle').innerHTML=`<span class="lvn" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>${LVNAMES[n-1]}`;
  $('lvStars').innerHTML=(all?`<span class="lvok${gold?' g':''}">${gold?'★ All gold':'✓ Level complete'}</span>`:'')+`★ ${got}/${max}`;
@@ -1605,11 +1671,10 @@ function drawRoad(){const ol=$('lvSongs'),lis=[...ol.querySelectorAll('li')];if(
  svg.innerHTML=`<path d="${d}" class="rd"/><path d="${d}" class="rdl"/>`+(w?`<path d="${dw}" class="rdw"/>`:'')}
 addEventListener('resize',()=>{if(location.hash==='#level')requestAnimationFrame(drawRoad);if(location.hash==='#learn')requestAnimationFrame(layoutWorlds)});
 function scrollLevel(){drawRoad();const w=$('lvMap'),n=$('lvSongs').querySelector('li.cur')||[...$('lvSongs').children].find(li=>!/sgold|ssilver/.test(li.className));if(!w.clientWidth)return;if(!n){w.scrollLeft=0;return}const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}
-function scrollPath(){const n=$('path').querySelector('.lvcard.atme'),w=$('mapw');if(n&&w.clientWidth){const nb=n.getBoundingClientRect(),wb=w.getBoundingClientRect();w.scrollLeft=Math.max(0,w.scrollLeft+nb.left-wb.left+nb.width/2-w.clientWidth/2)}}
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 let segPart=null;
 function startSong(i,m,k){pmode=m==='practice'?'practice':'perform';pick(i);segPart=null;if(k!=null){const b=partsOf(LV[i]);segPart={k,n:b.length-1,t0:b[k],t1:b[k+1]}}enterImm();play();$('imName').textContent=LV[i].name+(segPart?` · Part ${k+1} of ${segPart.n}`:'')}
-$('path').addEventListener('click',e=>{const c=e.target.closest('.chest');if(c){openChest(+c.dataset.c,c);return}const b=e.target.closest('.lvcard');if(b){if(b.classList.contains('tap'))return;b.classList.add('tap');setTimeout(()=>{lvlSel=+b.dataset.l;location.hash='#level'},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260)}});
+$('path').addEventListener('click',e=>{const c=e.target.closest('.chest');if(c){openChest(+c.dataset.c,c);return}const b=e.target.closest('.node');if(b){b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>openSong(+b.dataset.i),matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}});
 $('bdgOk').onclick=()=>{$('bdg').hidden=true};$('bdg').addEventListener('click',e=>{if(e.target.id==='bdg')$('bdg').hidden=true});
 $('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 let siIdx=0;
@@ -1766,7 +1831,7 @@ function renderLibrary(){const band3=d=>d<=3?'e':d<=6?'m':'h';
   return `<li class="${st?(g?'sgold':'ssilver'):''}"><span class="pic">${art(i)}</span><span class="bd"><span class="t">${L.name}</span><span class="s">${L.sub.split(' · ')[0]}${LYR[L.id]?' · ♪ lyrics':''}</span><span class="ft">${difChip(i)}<span class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span style="opacity:.3">${'★'.repeat(3-st)}</span></span></span></span><button class="cardbtn" data-open="${i}" aria-label="${L.name}: open song"></button></li>`}).join('')}
 $('libG').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 $('libF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;libFilter=b.dataset.f;$('libF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLibrary()});
-function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(()=>{layoutWorlds();scrollPath();parallax()});if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
+function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(()=>{layoutWorlds();scrollPath();parallax();setTimeout(liftFog,500)});if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
  const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 /* the app always opens on Home, whatever page was open last time */
