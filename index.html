@@ -723,7 +723,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.49 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.50 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1779,9 +1779,9 @@ function avatarSVG(a,round=true){a=Object.assign({},AVDEF,a||avGet());const dk='
  const body=`<path d="M22 100V86c0-14 12-22 28-22s28 8 28 22v14z" fill="${sh}"/><path d="M42 64q8 7 16 0" fill="${shade(sh,-.25)}"/>`;
  const uke=`<g transform="rotate(-32 50 84)"><rect x="54" y="81.5" width="30" height="5" rx="1.5" fill="#6b4423"/><path d="M58 82v4M63 82v4M68 82v4M73 82v4M78 82v4" stroke="#d8c39a" stroke-width=".8"/><rect x="83" y="80" width="8" height="8" rx="2" fill="#4a2e16"/><circle cx="40" cy="84" r="11" fill="${uk}"/><circle cx="52" cy="84" r="8.5" fill="${uk}"/><circle cx="46" cy="84" r="3.4" fill="#2a1a10"/><rect x="34" y="82.4" width="5" height="3.2" rx="1" fill="${shade(uk,-.4)}"/><path d="M34 83.4H90M34 84.6H90" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/></g>`;
  const OF=avOutfit(a.o%12,sh),slv=OF.slv,R32='transform="rotate(-32 50 84)"';
- const armR=`<path d="M73 84q8-6 2-12" stroke="${slv}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
- const palm=`<g ${R32}><ellipse cx="72" cy="88.6" rx="4.6" ry="3.4" fill="${hand}"/></g>`;
- const fingers=`<g ${R32}>${[68.4,71.4,74.4].map(x=>`<rect x="${x}" y="78.6" width="2.8" height="6.4" rx="1.4" fill="${hand}"/>`).join('')}</g>`;
+ const armR=`<path d="M74 86q7-2 4-9" stroke="${slv}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+ const palm=`<g ${R32}><ellipse cx="72.4" cy="79.8" rx="2.6" ry="2.1" fill="${hand}"/></g>`;
+ const fingers=`<g ${R32}><ellipse cx="71.6" cy="90.4" rx="5" ry="3.4" fill="${hand}"/>${[67.6,70.6,73.6].map(x=>`<rect x="${x}" y="82.4" width="2.8" height="7.6" rx="1.4" fill="${hand}"/>`).join('')}</g>`;
  const armL=`<path d="M27 84q4 12 18 3" stroke="${slv}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
  const strum=`<g ${R32}><ellipse cx="51.5" cy="81" rx="5" ry="4.2" fill="${hand}"/><ellipse cx="55.6" cy="83.2" rx="2.2" ry="1.6" fill="${hand}"/><path d="M48.5 79.6q3 1.2 6 .4M48.6 82.2q3 1 5.6.2" stroke="#0003" stroke-width=".8" fill="none"/></g>`;
  const fsh=`<g clip-path="url(#avhead)"><rect x="50" y="18" width="30" height="50" fill="#000" opacity=".08"/><ellipse cx="40" cy="27" rx="9" ry="5" fill="#fff" opacity=".2"/></g>`;
