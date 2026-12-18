@@ -521,7 +521,7 @@ body:not(.imm) .lyr{display:none!important}
 .node .nlab{position:absolute;left:50%;top:90px;transform:translateX(-50%);width:max-content;max-width:150px;padding:3px 8px 4px;border-radius:4px;background:light-dark(#fffffff2,#0f262cf2);color:var(--ink);text-align:center;line-height:1.15;box-shadow:2px 2px 0 #0002}
 .node .nlab b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node .nlab i{display:block;font-style:normal;font-size:11px;letter-spacing:1px;color:light-dark(#cfd8db,#3a5057)}.node .nlab em{font-style:normal}.node .nlab em.gd{color:#e0a800}.node .nlab em.sv{color:#5f7a82}
-.node.tap .npic{animation:boing .32s}
+.node.tap .npic{animation:boing .32s}.node.nfog{cursor:not-allowed}.node.nope .npic{animation:nope .35s}
 @keyframes boing{40%{transform:scale(.88)}75%{transform:scale(1.08)}}
 .node:focus-visible .npic{outline:3px solid var(--coral);outline-offset:4px}
 .lvban{position:absolute;z-index:2;transform:translate(-50%,-50%);width:min(290px,calc(100vw - 48px));padding:8px 12px 10px;background:light-dark(#fff,#10272c);border:3px solid var(--bk);border-radius:6px;box-shadow:4px 4px 0 #0003;text-align:center;--bk:#1f9d55}
@@ -723,7 +723,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.47 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.48 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1791,8 +1791,8 @@ function trailGeo(W){const cx=W/2,amp=Math.min(130,W*.27),secs=[];let y=0;
   const banY=top+T.sky+(N-1)*T.row+40+178,H=banY+T.ban/2+T.foot-top;
   secs[n]={n,top,H,chest,nodes,ban:{x:cx,y:banY},cx,amp};y+=H}
  return {secs,H:y,cx,amp}}
-function nodeHTML(i,x,y,here){const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id];
- return `<button class="node${s?(g?' ngold':' nsilver'):''}${i===here?' nhere':''}" data-i="${i}" style="left:${x}px;top:${y}px" aria-label="${L.name}, ${s} of 3 stars${i===here?', you are here':''}">${i===here?`<span class="avpin ${x>=trailW/2?'avl':'avr'}"><span class="avf">${avatarSVG()}</span><span class="avme">You</span></span>`:''}<span class="npic">${art(i)}</span><span class="nlab"><b>${L.name}</b><i aria-hidden="true"><em class="${g?'gd':'sv'}">${'★'.repeat(s)}</em>${'★'.repeat(3-s)}</i></span></button>`}
+function nodeHTML(i,x,y,here,fog){const L=LV[i],s=prog['s:'+L.id]||0,g=!!prog['g:'+L.id];
+ return `<button class="node${s?(g?' ngold':' nsilver'):''}${i===here?' nhere':''}${fog?' nfog':''}" data-i="${i}"${fog?` data-fog="${L.lvl}"`:''} style="left:${x}px;top:${y}px" aria-label="${fog?'Hidden in the fog':`${L.name}, ${s} of 3 stars${i===here?', you are here':''}`}">${i===here?`<span class="avpin ${x>=trailW/2?'avl':'avr'}"><span class="avf">${avatarSVG()}</span><span class="avme">You</span></span>`:''}<span class="npic">${art(i)}</span><span class="nlab"><b>${L.name}</b><i aria-hidden="true"><em class="${g?'gd':'sv'}">${'★'.repeat(s)}</em>${'★'.repeat(3-s)}</i></span></button>`}
 function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['s:'+l.id]||0;tot+=s;if(s)done++});
  $('totStars').textContent='★ '+tot;$('totLv').textContent=`${done}/${NP}`;$('lvName').textContent=LV[cur].name;$('lvSub').textContent=LV[cur].sub;$('lvDif').innerHTML=difChip(cur).replace('</small></i>','</small> difficulty</i>');$('hero').innerHTML=art(cur);lastNext='';
  const m=$('path'),W=m.clientWidth||Math.min(innerWidth,900);trailW=W;
@@ -1809,7 +1809,7 @@ function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['
   wh+=`<span class="wname" style="top:${ov+10}px">${w.n}</span></div>`;
   if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><i></i><i></i></div>`;
   nh+=`<div class="lvban ${band(n)}${all?(gold?' bgold':' bdone'):''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><span class="bn">Level ${n}</span><b>${LVNAMES[n-1]}</b><span class="bm">★ ${got}/${max}${all?(gold?' · All gold':' · Complete'):''}</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></div>`;
-  pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here)});
+  pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here,fog&&!lift)});
   pts.push([S.chest.x,S.chest.y,'c']);nh+=`<div class="chestspot" style="left:${S.chest.x}px;top:${S.chest.y}px">${chestBtn(n)}</div>`}
  const seg=(a,b)=>{const my=(a[1]+b[1])/2;return `C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`};
  const first=pts[0];let d=`M${first[0]} ${first[1]+60}L${first[0]} ${first[1]}`;for(let k=1;k<pts.length;k++)d+=seg(pts[k-1],pts[k]);
@@ -1844,7 +1844,7 @@ function scrollLevel(){drawRoad();const w=$('lvMap'),n=$('lvSongs').querySelecto
 function pick(i){stop();cur=i;save();renderPath();$('res').hidden=true}
 let segPart=null;
 function startSong(i,m,k){pmode=m==='practice'?'practice':'perform';pick(i);segPart=null;if(k!=null){const b=partsOf(LV[i]);segPart={k,n:b.length-1,t0:b[k],t1:b[k+1]}}enterImm();play();$('imName').textContent=LV[i].name+(segPart?` · Part ${k+1} of ${segPart.n}`:'')}
-$('path').addEventListener('click',e=>{const c=e.target.closest('.chest');if(c){openChest(+c.dataset.c,c);return}const b=e.target.closest('.node');if(b){b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>openSong(+b.dataset.i),matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}});
+$('path').addEventListener('click',e=>{const c=e.target.closest('.chest');if(c){openChest(+c.dataset.c,c);return}const b=e.target.closest('.node');if(b&&b.dataset.fog){const lv=+b.dataset.fog;toast(`This song is still hidden in the fog. Get three stars on every song in Level ${Math.max(1,lv-1)} to clear it.`);b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}if(b){b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>openSong(+b.dataset.i),matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}});
 $('bdgOk').onclick=()=>{$('bdg').hidden=true};$('bdg').addEventListener('click',e=>{if(e.target.id==='bdg')$('bdg').hidden=true});
 $('lvSongs').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSong(+b.dataset.open)});
 let siIdx=0;
