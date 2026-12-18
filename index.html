@@ -462,7 +462,7 @@ body:not(.imm) .lyr{display:none!important}
 .world{position:absolute;top:0;bottom:0;overflow:hidden}
 .world.blend,.fog.blend{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
 .world svg{position:absolute;left:0;top:0;overflow:visible}.world .far{will-change:transform}
-.world::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:light-dark(#0000,#06141a94)}.world.wdark::after{background:light-dark(#0000,#0000002e)}
+.world::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:light-dark(#0000,#06141a40)}.world.wdark::after{background:light-dark(#0000,#0000002e)}
 .wname{position:absolute;right:10px;bottom:6px;z-index:2;font:800 11px/1 Space Grotesk,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#10262dcc,#e7f2f1cc);background:light-dark(#ffffffb0,#0009);padding:4px 7px;border-radius:4px}
 .world.wdark .wname{color:#fff;background:#0006}
 .scenery .cloud{opacity:.8}
@@ -506,7 +506,7 @@ body:not(.imm) .lyr{display:none!important}
 #path .wname{bottom:auto}
 .trail{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
 .trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.trail .t0{stroke:#00000030;stroke-width:32}.trail .t1{stroke:light-dark(#f7efdf,#40565c);stroke-width:26}.trail .tw2{stroke:var(--coral);stroke-width:26;opacity:.9}
+.trail .t0{stroke:#00000030;stroke-width:32}.trail .t1{stroke:light-dark(#f7efdf,#c9d6d2);stroke-width:26}.trail .tw2{stroke:var(--coral);stroke-width:26;opacity:.9}
 .trail .t2{stroke:#ffffffcc;stroke-width:3;stroke-dasharray:10 12;animation:trailmove 1.6s linear infinite}
 @keyframes trailmove{to{stroke-dashoffset:-44}}
 .node{position:absolute;z-index:1;overflow:visible;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -577,8 +577,8 @@ body:not(.imm) .lyr{display:none!important}
 
 .coinlink{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .coinlink .cbig{font-size:30px;line-height:1;display:flex}
-.gem{display:inline-block;width:1em;height:.9em;vertical-align:-.08em;filter:drop-shadow(0 1px 0 #0003)}
-.avsw.lock i .gem{display:none}.avch em .gem,.avprog .gem,.avbuy .gem,#toast .gem,.coinlink .gem{display:inline-block;width:1em;height:.9em}.coinlink .cbig .gem{width:1em;height:1em}
+.gem{display:inline-block;width:1em;height:1em;vertical-align:-.14em;filter:drop-shadow(0 0 2px #ff2a4680) drop-shadow(0 1px 0 #0004)}
+.avsw.lock i .gem{display:none}.avch em .gem,.avprog .gem,.avbuy .gem,#toast .gem,.coinlink .gem{display:inline-block;width:1em;height:1em}.coinlink .cbig .gem{width:1em;height:1em}
 .avprog b{color:var(--ink)}
 .avsw.lock.on,.avch.lock.on{border-style:solid;border-color:var(--coral);opacity:1;filter:none}.avch.lock.on span{filter:none;opacity:1}.avch.lock.on span::after{display:none}
 .avsw.afford,.avch.afford{border-color:#e0a800}.avch.lock em{white-space:normal}.avch.lock .ln{font-weight:800;color:var(--ink);opacity:.75}.avch.afford em{color:#b88400}
@@ -735,7 +735,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.57 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.58 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1725,7 +1725,7 @@ const AVLOCK={
  o:[0,5,15,30,'prac10','lib10','streak7','gold5','acc100','enc10','stars75',100],
  sh:[0,0,0,0,15,15,40,40,60,60],u:[0,0,0,10,20,30,'gold5',50],bg:[0,0,0,0,25,25,50,50,75,75]};
 function pathStars(){let t=0;for(let i=0;i<NP;i++)t+=prog['s:'+LV[i].id]||0;return t}
-const GEMI='<svg class="gem" viewBox="0 0 20 18" aria-hidden="true"><path d="M5 1h10l4 5-9 11L1 6z" fill="#d81b50"/><path d="M5 1h10l-2 5H7z" fill="#ff5c8a"/><path d="M1 6l9 11L7 6zM19 6l-9 11 3-11z" fill="#a30f3a"/><path d="M1 6h18M5 1l2 5 3-5 3 5 2-5M7 6l3 11 3-11" stroke="#ffb3c8" stroke-width=".8" fill="none" stroke-linejoin="round"/></svg>';
+const GEMI='<svg class="gem" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.6" fill="#9e0019"/><path d="M14.25 11.76L18.31 13.44L13.44 18.31L11.76 14.25z" fill="#ff1a3c"/><path d="M11.76 14.25L13.44 18.31L6.56 18.31L8.24 14.25z" fill="#e0002a"/><path d="M8.24 14.25L6.56 18.31L1.69 13.44L5.75 11.76z" fill="#c8001f"/><path d="M5.75 11.76L1.69 13.44L1.69 6.56L5.75 8.24z" fill="#e0002a"/><path d="M5.75 8.24L1.69 6.56L6.56 1.69L8.24 5.75z" fill="#ff1a3c"/><path d="M8.24 5.75L6.56 1.69L13.44 1.69L11.76 5.75z" fill="#ff3d5a"/><path d="M11.76 5.75L13.44 1.69L18.31 6.56L14.25 8.24z" fill="#ff5c75"/><path d="M14.25 8.24L18.31 6.56L18.31 13.44L14.25 11.76z" fill="#ff3d5a"/><polygon points="14.25,11.76 11.76,14.25 8.24,14.25 5.75,11.76 5.75,8.24 8.24,5.75 11.76,5.75 14.25,8.24" fill="#ff4d68"/><path d="M14.25 11.76L18.31 13.44 M11.76 14.25L13.44 18.31 M8.24 14.25L6.56 18.31 M5.75 11.76L1.69 13.44 M5.75 8.24L1.69 6.56 M8.24 5.75L6.56 1.69 M11.76 5.75L13.44 1.69 M14.25 8.24L18.31 6.56" stroke="#ffc2cd" stroke-width=".55" opacity=".8"/><polygon points="14.25,11.76 11.76,14.25 8.24,14.25 5.75,11.76 5.75,8.24 8.24,5.75 11.76,5.75 14.25,8.24" fill="none" stroke="#ffd6de" stroke-width=".6"/><ellipse cx="7.4" cy="7" rx="2.4" ry="1.5" fill="#fff" opacity=".85" transform="rotate(-35 7.4 7)"/><circle cx="13.2" cy="12.6" r=".9" fill="#fff" opacity=".7"/></svg>';
 /* ---------- Gems (rubies): earned by playing, spent on avatar styles ---------- */
 const PRICE_N={3:30,5:40,8:60,10:80,12:100,15:120,20:160,25:200,30:240,40:320,50:400,60:480,75:600,100:800};
 const PRICE_B={lvl1:350,lvl5:400,streak3:150,gold5:300,prac10:300,lib10:350,streak7:450,acc100:500,enc10:400,stars75:600};
