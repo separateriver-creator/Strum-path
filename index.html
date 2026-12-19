@@ -735,7 +735,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.59 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.60 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1755,7 +1755,7 @@ function avCheck(){if(!bReady)return;const c=coinsEarned(),was=prog['x:coin'];
 function coinToast(n){toast(`+${n} gems! You have ${GEMI} ${coins()}`,true);try{renderCoinLink()}catch(e){}}
 function renderCoinLink(){const el=$('hCoins');if(el)el.innerHTML=`<span class="cbig" aria-hidden="true">${GEMI}</span><span class="bl">${coins()} gems<small>Spend your rubies on avatar styles</small></span><span class="arr" aria-hidden="true">›</span>`}
 /* ---------- Avatar: your own little character ---------- */
-const AV={skin:['#fbe0c8','#f1c27d','#e0ac69'],
+const AV={skin:['#fbe0c8','#f6d1a3','#f1c27d','#e9b773','#e0ac69'],
  hc:['#2b1b10','#5a3825','#a0522d','#e8b84f','#d94f2b','#9aa1aa','#6a4cff','#ff6fa8','#2fb7a3','#f4f1ea'],
  fur:['#c98a4b','#8a5a34','#f0d9b5','#9aa1aa','#3a3a3a','#e8742a','#f4f1ea','#e6b85c'],
  kind:['Person','Cat','Dog','Bear','Fox','Bunny','Panda','Frog','Penguin','Lion','Monkey'],
@@ -1770,7 +1770,7 @@ const AVDEF={k:0,s:1,h:0,hc:1,e:1,m:0,f:0,a:0,sh:0,bg:0,fu:0,u:0,o:0};
 const FURRY=[1,2,3,4,5,9,10];
 /* each furry animal has its own natural colours */
 const FURS={1:['#e8943a','#f0d9b5','#9aa1aa','#3a3a3a','#f4f1ea','#8a5a34'],2:['#d9a35c','#8a5a34','#f0d9b5','#3a3a3a','#f4f1ea','#9aa1aa'],3:['#8a5a34','#5a3a22','#c98a4b','#3a3a3a','#f4f1ea'],4:['#e8742a','#c8461e','#f4f1ea','#9aa1aa','#5a3a22'],5:['#f4f1ea','#9aa1aa','#8a5a34','#f0d9b5','#3a3a3a'],9:['#e6b85c','#c98a4b','#f0d9b5','#f4f1ea'],10:['#8a5a34','#5a3a22','#c98a4b','#9aa1aa']};
-function avGet(){const a=Object.assign({},AVDEF,prog.av||{});for(const k in AVDEF)a[k]=+a[k]||0;a.s%=3;if(FURS[a.k])a.fu%=FURS[a.k].length;return a}
+function avGet(){const a=Object.assign({},AVDEF,prog.av||{});for(const k in AVDEF)a[k]=+a[k]||0;if(prog.av&&prog.av.sv!==5)a.s=[0,2,4][a.s%3];a.s%=5;if(FURS[a.k])a.fu%=FURS[a.k].length;return a}
 function shade(c,p){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
 /* ---------- Avatar outfits (special clothes you earn) ---------- */
 const OUTFITS=['None','Hawaiian','Pirate','Cowboy','Chef','Explorer','Wizard','Superhero','Ninja','Rock star','Knight','Astronaut'];
@@ -1805,7 +1805,7 @@ function avOutfit(o,sh){const r={back:'',body:'',mask:'',front:'',hat:'',helm:''
  return r}
 
 function avatarSVG(a,round=true){a=Object.assign({},AVDEF,a||avGet());const dk='#23180f',K=a.k%11,P=!K,sh=AV.shirt[a.sh%10],bg=AV.bg[a.bg%10],uk=AV.uke[a.u%8];
- const fur=FURRY.includes(K)?FURS[K][a.fu%FURS[K].length]:{6:'#f7f7f4',7:'#72c95d',8:'#27344c'}[K],sk=P?AV.skin[a.s%3]:fur,hc=AV.hc[a.hc%10],lt=shade(sk,.5),dkf=shade(sk,-.32),hand=P?sk:(K===8?'#27344c':K===7?'#72c95d':fur);
+ const fur=FURRY.includes(K)?FURS[K][a.fu%FURS[K].length]:{6:'#f7f7f4',7:'#72c95d',8:'#27344c'}[K],sk=P?AV.skin[a.s%5]:fur,hc=AV.hc[a.hc%10],lt=shade(sk,.5),dkf=shade(sk,-.32),hand=P?sk:(K===8?'#27344c':K===7?'#72c95d':fur);
  const HEAD=(c=sk,x=28,w=44)=>`<rect x="${x}" y="18" width="${w}" height="44" rx="19" fill="${c}"/>`;
  let back='',head='',hair='',ey=0,nose='',mz='';
  if(P){back={2:`<rect x="23" y="20" width="54" height="56" rx="20" fill="${hc}"/>`,3:`<circle cx="50" cy="11" r="9" fill="${hc}"/>`,6:`<circle cx="50" cy="34" r="29" fill="${hc}"/>`,7:`<path d="M70 28q16 8 10 34-3-14-12-22z" fill="${hc}"/><circle cx="72" cy="28" r="4" fill="#ff6b4a"/>`,9:`<path d="M28 34q-14 6-9 28 3-13 11-18zM72 34q14 6 9 28-3-13-11-18z" fill="${hc}"/>`}[a.h%10]||'';
@@ -1901,11 +1901,11 @@ function avRender(){const a=avDraft,P=!a.k,F=FURRY.includes(a.k);$('avPrev').inn
   (P?`<h3>Face</h3><div class="avrow ch">${ch('f',AV.face)}</div>`:'')+
   `<h3>Extra</h3><div class="avrow ch">${ch('a',AV.acc)}</div>${a.o?'':`<h3>Shirt</h3><div class="avrow">${sw('sh',AV.shirt,'Shirt colour')}</div>`}<h3>Ukulele</h3><div class="avrow">${sw('u',AV.uke,'Ukulele colour')}</div><h3>Background</h3><div class="avrow">${sw('bg',AV.bg,'Background colour')}</div>`}
 $('avOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const y=$('avOpts').scrollTop;avDraft[b.dataset.k]=+b.dataset.v;if(FURS[avDraft.k])avDraft.fu%=FURS[avDraft.k].length;avRender();$('avOpts').scrollTop=y});
-$('avRand').onclick=()=>{const pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOwned(k,i));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*3|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:0,u:pk('u',8),o:Math.random()<.35?pk('o',12):0};if(FURS[avDraft.k])avDraft.fu=pk('fu',FURS[avDraft.k].length);avRender()};
+$('avRand').onclick=()=>{const pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOwned(k,i));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*5|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:0,u:pk('u',8),o:Math.random()<.35?pk('o',12):0};if(FURS[avDraft.k])avDraft.fu=pk('fu',FURS[avDraft.k].length);avRender()};
 function avShown(k,a){const P=!a.k;if(['s','h','hc','f'].includes(k))return P;if(k==='fu')return FURRY.includes(a.k);if(k==='sh')return !a.o;if(k==='m')return a.k!==8;return true}
 $('avBuy').addEventListener('click',e=>{const b=e.target.closest('#avBuyBtn');if(!b||b.disabled)return;const k=b.dataset.k,i=+b.dataset.v,p=avPrice(k,i);if(coins()<p)return;
  prog['own:'+k+':'+i]=1;save();confetti();toast(`Bought ${avItemName(k,i)}! ${GEMI} ${coins()} left`,true);const y=$('avOpts').scrollTop;avRender();$('avOpts').scrollTop=y;renderCoinLink()});
-$('avDone').onclick=()=>{const bad=Object.keys(AVLOCK).find(k=>avDraft[k]!=null&&!avOwned(k,avDraft[k])&&avShown(k,avDraft));if(bad){toast(avEarn(bad,avDraft[bad])?`Earn the ${BNAME(avEarn(bad,avDraft[bad]))} badge to wear ${avItemName(bad,avDraft[bad])}.`:`Buy ${avItemName(bad,avDraft[bad])} first, or pick something you own.`);const x=$('avBuy');x.classList.remove('nope');void x.offsetWidth;x.classList.add('nope');return}
+$('avDone').onclick=()=>{avDraft.sv=5;const bad=Object.keys(AVLOCK).find(k=>avDraft[k]!=null&&!avOwned(k,avDraft[k])&&avShown(k,avDraft));if(bad){toast(avEarn(bad,avDraft[bad])?`Earn the ${BNAME(avEarn(bad,avDraft[bad]))} badge to wear ${avItemName(bad,avDraft[bad])}.`:`Buy ${avItemName(bad,avDraft[bad])} first, or pick something you own.`);const x=$('avBuy');x.classList.remove('nope');void x.offsetWidth;x.classList.add('nope');return}
  prog.av=Object.assign({},avDraft,{t:Date.now()});save();$('avd').hidden=true;avPaint();toast('Looking good!');$('avBtn').focus()};
 $('avCancel').onclick=()=>{$('avd').hidden=true;$('avBtn').focus()};
 $('avd').addEventListener('click',e=>{if(e.target.id==='avd')$('avd').hidden=true});
