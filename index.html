@@ -749,7 +749,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.66 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.67 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -801,7 +801,7 @@ body:not(.imm) .lyr{display:none!important}
     <path d="M187 52 A160 160 0 0 1 213 52" fill="none" stroke="#4fd1c5" stroke-width="26"/>
     <g id="ticks"></g>
     <g id="needle"><line x1="200" y1="210" x2="200" y2="66" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="210" r="10" fill="#ff6b4a"/></g>
-  </svg><div class="rd"><b id="tNote">–</b><span id="tMsg">Turn on the mic, then pluck a string</span></div></div>
+  </svg><div class="rd"><b id="tNote">–</b><span id="tMsg">Starting the microphone…</span></div></div>
   <button class="btn-main" id="tMic">Turn on microphone</button>
   <p class="note">Standard tuning, high G: G4 · C4 · E4 · A4. No mic? Tap a reference tone and match it by ear.</p>
   <div class="refs" id="refs"></div>
@@ -2130,7 +2130,11 @@ let tk='';for(let c=-50;c<=50;c+=10){const a=(c*.9-90)*Math.PI/180,r1=c%50?148:1
 $('refs').innerHTML=OPEN.map((m,i)=>`<button data-m="${m}" style="border-color:${SC[i]}">${SN[i]}<small>${nn(m)}</small></button>`).join('');
 $('refs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){audio();pluck(+b.dataset.m,ac.currentTime+.02,.5)}});
 let tOn=false,sm=0;
-$('tMic').onclick=async()=>{if(await micOn()){tOn=true;$('tMic').textContent='Microphone on';$('tMsg').textContent='Pluck one string at a time'}else{$('tMsg').textContent='Mic blocked here: use the reference tones'}};
+/* the tuner listens as soon as it opens; the button is only a backup if the phone blocks the mic */
+async function tunerStart(){if(tOn)return;$('tMsg').textContent='Starting the microphone…';const ok=await micReady();if($('tuner').hidden)return;
+ if(ok){tOn=true;$('tMic').hidden=true;$('tMsg').textContent='Pluck one string at a time'}else{$('tMic').hidden=false;$('tMic').textContent='Turn on microphone';$('tMsg').textContent='Mic blocked: tap the button below, or use the reference tones'}}
+function tunerStop(){if(!tOn)return;tOn=false;if(typeof G==='undefined'||!G)micOff();$('tNote').textContent='–'}
+$('tMic').onclick=()=>{tOn=false;tunerStart()};
 function tune(){if(tOn&&!$('tuner').hidden&&an){an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
   if(r>.01){const f=pitch();if(f){const m=12*Math.log2(f/440)+69;let t=OPEN[0];for(const o of OPEN)if(Math.abs(o-m)<Math.abs(t-m))t=o;const c=Math.max(-50,Math.min(50,(m-t)*100));sm=sm*.6+c*.4;
    $('needle').style.transform=`rotate(${sm*.9}deg)`;$('tNote').textContent=SN[OPEN.indexOf(t)]+' string';$('tMsg').textContent=Math.abs(sm)<5?'In tune':sm<0?`Low by ${Math.round(-sm)} cents: tighten`:`High by ${Math.round(sm)} cents: loosen`}}}
@@ -2164,7 +2168,7 @@ $('libG').addEventListener('click',e=>{const b=e.target.closest('button[data-ope
 $('libQ').addEventListener('input',renderLibrary);$('libQx').onclick=()=>{$('libQ').value='';renderLibrary();$('libQ').focus()};
 $('libF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;libFilter=b.dataset.f;$('libF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLibrary()});
 function route(){if(typeof closeSong==='function'&&!$('sInfo').hidden)closeSong();const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='home')renderHome();if(v==='learn')requestAnimationFrame(()=>{layoutWorlds();scrollPath();parallax();setTimeout(liftFog,500)});if(v==='level'){renderLevel();requestAnimationFrame(scrollLevel)}if(v==='library')renderLibrary();if(v==='badges')renderBadges();if(v==='tuner'&&!prog['x:tune']){prog['x:tune']=1;save()}if(v==='chords'&&!prog['x:chord']){prog['x:chord']=1;save()}for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;
- const gr=document.querySelector('.gear');if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
+ const gr=document.querySelector('.gear');if(v==='tuner'){gr.setAttribute('aria-current','page');tunerStart()}else tunerStop();if(v==='tuner')gr.setAttribute('aria-current','page');else gr.removeAttribute('aria-current');
  document.querySelectorAll('.tabs a,.topchords').forEach(a=>a.getAttribute('href')==='#'+(v==='level'?'learn':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v!=='play'&&G)stop();scrollTo(0,0)}
 /* the app always opens on Home, whatever page was open last time */
 /* after an update reload, come back to the same page; otherwise always open on Home */
