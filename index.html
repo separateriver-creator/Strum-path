@@ -535,6 +535,9 @@ body:not(.imm) .lyr{display:none!important}
 .lvban .lbar{display:block;height:6px;margin-top:6px;background:var(--line);border-radius:3px;overflow:hidden}.lvban .lbar i{display:block;height:100%;background:var(--bk)}
 .chestspot{position:absolute;z-index:2;transform:translate(-50%,-50%)}
 #path .fog{left:0;right:0;bottom:auto}
+#path .fogsign{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;background:light-dark(#ffffffd9,#0d1f25d9);color:light-dark(#53686e,#a9bfc1);border:2px dashed light-dark(#a9b8bd,#4a6168);white-space:nowrap;pointer-events:none}
+#path .fogsign svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:2}
+#path .fogsign span{display:flex;flex-direction:column;font-size:12px;font-weight:700;line-height:1.15}#path .fogsign b{font:700 15px/1.1 Space Grotesk,sans-serif;color:light-dark(#2c3e44,#d6e4e3)}
 #path .fog.fbot{-webkit-mask:linear-gradient(#000 calc(100% - 60px),transparent);mask:linear-gradient(#000 calc(100% - 60px),transparent)}
 #path .fog span{top:40%}
 #path .world .snow{animation-name:fallv}@keyframes fallv{to{transform:translate(var(--x),820px)}}
@@ -738,7 +741,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.62 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.63 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1950,6 +1953,7 @@ function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['
    wh+=`<button class="secret${gotS?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${gotS?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
   wh+=`<span class="wname" style="top:${ov+10}px">${w.n}</span></div>`;
   if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><i></i><i></i></div>`;
+  if(fog&&!lift)fh+=`<div class="fogsign" style="left:${S.ban.x}px;top:${S.ban.y}px"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span><b>Level ${n}</b>${LVNAMES[n-1]}</span></div>`;
   nh+=`<div class="lvban ${band(n)}${all?(gold?' bgold':' bdone'):''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><span class="bn">Level ${n}</span><b>${LVNAMES[n-1]}</b><span class="bm">★ ${got}/${max}${all?(gold?' · All gold':' · Complete'):''}</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></div>`;
   pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here,fog&&!lift)});
   pts.push([S.chest.x,S.chest.y,'c']);nh+=`<div class="chestspot" style="left:${S.chest.x}px;top:${S.chest.y}px">${chestBtn(n)}</div>`}
