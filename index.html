@@ -204,11 +204,26 @@ body.imm #play .hero{display:none}
 .sinfo .row button{flex:1}
 #siNew{margin:10px auto 12px;display:table}#siNew[hidden]{display:none}
 .sihead{margin:0 0 2px;font:600 clamp(26px,8vw,34px)/1.1 Space Grotesk,sans-serif;color:#ffd54a}
-.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:10px 0 2px}.parts[hidden]{display:none}.res .part{min-width:0!important;padding:8px 4px!important}.part i{font-size:17px!important}
+.parts[hidden]{display:none}
+.parts{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px;text-align:left}
+.res .part{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;height:auto;padding:8px 12px;border:0;border-radius:6px;background:#ffffff14;color:inherit;font:inherit;line-height:1.2;cursor:pointer}
+.res .part:hover{background:#ffffff22}
+.part .pn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff1f;font-weight:900;font-size:14px}
+.part .pm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.part .pm b{font-size:15px;font-weight:800}
+.part .pm small{font-size:12.5px;font-weight:600;opacity:.7}
+.part .ps{flex:none;font-style:normal;font-size:18px;letter-spacing:1px}
+.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}
+.part .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ff6b4a;color:#fff;font-size:12px}
+.part.done .pn{background:#c3ccd2;color:#24333a}
+.part.gold .pn{background:#f5b800;color:#4a3000}
+.part.gold{background:#f5b80014}
+.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a22}
+.part:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
 .partsh{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
-.res .part{display:block;height:auto;flex:0 1 auto;line-height:1.25;min-width:76px;min-height:0;padding:8px 10px;border:0;border-radius:6px;background:#ffffff1a;color:inherit;font:inherit;cursor:pointer}.part:hover,.part:focus-visible{background:#ffffff2e}.part em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#ff8a6b}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
-.part i{display:block;font-style:normal;font-size:20px;letter-spacing:1px;line-height:1.2}.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}.part small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.res .part{position:relative}.part.done{box-shadow:inset 0 0 0 2px #c3ccd2}.part.gold{box-shadow:inset 0 0 0 2px #f5b800;background:#f5b8001f}.part.done::after{content:'✓';position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:#c3ccd2;color:#24333a}.part.gold::after{background:#f5b800;color:#4a3000}.part.on{box-shadow:inset 0 0 0 3px #ff8a6b!important}.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a26}
+.part:hover,.part:focus-visible{background:#ffffff2e}
+.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}
+
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -749,7 +764,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.68 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.69 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -2020,7 +2035,7 @@ let siMode='perform',siNextIdx=null;
 const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
 function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L);
  return b.slice(0,-1).map((t0,k)=>{const r=res?res[k]:null,bb=best[k]||[0,false],st=r?r.st:bb[0],g=r?r.gold:bb[1],b1=Math.floor(t0/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb);
-  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
+  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span class="pn">${st?'✓':k+1}</span><span class="pm"><b>Part ${k+1}</b><small>Bars ${b1}–${b2}${r?` · ${Math.round(r.a*100)}% accuracy`:st?'':' · not played yet'}</small></span><i class="ps"><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><span class="pp" aria-hidden="true">▶</span></button>`}).join('')}
 function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:(L.lvl?`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`:`Songs · ${L.src?'path song, Level '+L.dif:'difficulty '+L.dif+'/10'} · doesn’t count on the path`);
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
