@@ -741,7 +741,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.63 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.64 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1953,7 +1953,7 @@ function renderPath(){let tot=0,done=0;LV.slice(0,NP).forEach(l=>{const s=prog['
    wh+=`<button class="secret${gotS?' got':''}" data-s="${n}" style="left:${sx-22}px;top:${sy-22}px" aria-label="${gotS?'Found: '+w.what:'Something is hiding here'}"><svg viewBox="-22 -22 44 44">${SECRET[w.sec]}</svg></button>`}
   wh+=`<span class="wname" style="top:${ov+10}px">${w.n}</span></div>`;
   if(fog)fh+=`<div class="fog${lift?' lifting':''}${n===seen+1?' fbot':''}" data-f="${n}" style="top:${S.top}px;height:${S.H}px"><i></i><i></i><i></i><i></i><i></i></div>`;
-  if(fog&&!lift)fh+=`<div class="fogsign" style="left:${S.ban.x}px;top:${S.ban.y}px"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span><b>Level ${n}</b>${LVNAMES[n-1]}</span></div>`;
+  if(fog)fh+=`<div class="fogsign${lift?' lifting':''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span><b>Level ${n}</b>${LVNAMES[n-1]}</span></div>`;
   nh+=`<div class="lvban ${band(n)}${all?(gold?' bgold':' bdone'):''}" style="left:${S.ban.x}px;top:${S.ban.y}px"><span class="bn">Level ${n}</span><b>${LVNAMES[n-1]}</b><span class="bm">★ ${got}/${max}${all?(gold?' · All gold':' · Complete'):''}</span><span class="lbar"><i style="width:${Math.round(got/max*100)}%"></i></span></div>`;
   pts.push([S.ban.x,S.ban.y,'b']);S.nodes.forEach(p=>{if(p.i===here)hereP=pts.length;pts.push([p.x,p.y,'n']);nh+=nodeHTML(p.i,p.x,p.y,here,fog&&!lift)});
   pts.push([S.chest.x,S.chest.y,'c']);nh+=`<div class="chestspot" style="left:${S.chest.x}px;top:${S.chest.y}px">${chestBtn(n)}</div>`}
@@ -1969,7 +1969,7 @@ let pxRaf=0;addEventListener('scroll',()=>{if(pxRaf)return;pxRaf=requestAnimatio
 function scrollPath(){const n=$('path').querySelector('.node.nhere')||$('path').querySelector('.node');if(!n)return;const r=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-innerHeight*.55),behavior:'instant'})}
 function liftFog(){const fs=[...document.querySelectorAll('#path .fog.lifting')];if(!fs.length)return;const rv=revealedLevel(),last=fs[fs.length-1];
  const r=last.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top+r.height-innerHeight*.75),behavior:'smooth'});
- setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));toast(`New world discovered: ${WORLDS[+fs[0].dataset.f-1].n}!`);confetti();prog['x:fogv']=Math.max(prog['x:fogv']||1,rv);save();setTimeout(()=>{fs.forEach(f=>f.remove());const nf=document.querySelector('#path .fog');if(nf)nf.classList.add('fbot')},1900)},800)}
+ setTimeout(()=>{fs.forEach(f=>f.classList.add('go'));toast(`New world discovered: ${WORLDS[+fs[0].dataset.f-1].n}!`);confetti();prog['x:fogv']=Math.max(prog['x:fogv']||1,rv);save();document.querySelectorAll('#path .fogsign.lifting').forEach(x=>{x.style.transition='opacity 1.2s';x.style.opacity=0});setTimeout(()=>{document.querySelectorAll('#path .fogsign.lifting').forEach(x=>x.remove());fs.forEach(f=>f.remove());const nf=document.querySelector('#path .fog');if(nf)nf.classList.add('fbot')},1900)},800)}
 
 function renderLevel(){const n=lvlSel,{idx,got,max,played}=lvStats(n),here=hereIdx(),all=played===idx.length,gold=all&&idx.every(i=>prog['g:'+LV[i].id]);
  $('lvTitle').innerHTML=`<span class="lvn" style="background:${{e:'#1f9d55',m:'#2f7ed8',h:'#e8590c',x:'#d6303a'}[band(n)]}">Level ${n}</span>${LVNAMES[n-1]}`;
