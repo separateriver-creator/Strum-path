@@ -735,7 +735,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.58 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.59 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1719,7 +1719,7 @@ const AVLOCK={
  k:[0,5,8,20,25,12,75,40,50,'lvl1',60],
  h:[0,0,0,3,10,0,40,20,50,30],
  hc:[0,0,0,0,0,0,40,40,60,60],
- fu:[0,0,0,30,30,50,50,60],
+ fu:[0,0,0,30,30,50],
  e:[0,0,3,15,30,60],m:[0,0,8,20,50],f:[0,60,60,0],
  a:[0,0,10,15,25,30,'lvl5',40,50,'streak3'],
  o:[0,5,15,30,'prac10','lib10','streak7','gold5','acc100','enc10','stars75',100],
@@ -1755,7 +1755,7 @@ function avCheck(){if(!bReady)return;const c=coinsEarned(),was=prog['x:coin'];
 function coinToast(n){toast(`+${n} gems! You have ${GEMI} ${coins()}`,true);try{renderCoinLink()}catch(e){}}
 function renderCoinLink(){const el=$('hCoins');if(el)el.innerHTML=`<span class="cbig" aria-hidden="true">${GEMI}</span><span class="bl">${coins()} gems<small>Spend your rubies on avatar styles</small></span><span class="arr" aria-hidden="true">›</span>`}
 /* ---------- Avatar: your own little character ---------- */
-const AV={skin:['#fbe0c8','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21'],
+const AV={skin:['#fbe0c8','#f1c27d','#e0ac69'],
  hc:['#2b1b10','#5a3825','#a0522d','#e8b84f','#d94f2b','#9aa1aa','#6a4cff','#ff6fa8','#2fb7a3','#f4f1ea'],
  fur:['#c98a4b','#8a5a34','#f0d9b5','#9aa1aa','#3a3a3a','#e8742a','#f4f1ea','#e6b85c'],
  kind:['Person','Cat','Dog','Bear','Fox','Bunny','Panda','Frog','Penguin','Lion','Monkey'],
@@ -1768,7 +1768,9 @@ const AV={skin:['#fbe0c8','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21'],
  bg:['#4fd1c5','#ffd54a','#ff9f8a','#a6c8ff','#c8a6ff','#b6e3a8','#2b3a55','#f4efe6','#ffb3d1','#9be7ff']};
 const AVDEF={k:0,s:1,h:0,hc:1,e:1,m:0,f:0,a:0,sh:0,bg:0,fu:0,u:0,o:0};
 const FURRY=[1,2,3,4,5,9,10];
-function avGet(){const a=Object.assign({},AVDEF,prog.av||{});for(const k in AVDEF)a[k]=+a[k]||0;return a}
+/* each furry animal has its own natural colours */
+const FURS={1:['#e8943a','#f0d9b5','#9aa1aa','#3a3a3a','#f4f1ea','#8a5a34'],2:['#d9a35c','#8a5a34','#f0d9b5','#3a3a3a','#f4f1ea','#9aa1aa'],3:['#8a5a34','#5a3a22','#c98a4b','#3a3a3a','#f4f1ea'],4:['#e8742a','#c8461e','#f4f1ea','#9aa1aa','#5a3a22'],5:['#f4f1ea','#9aa1aa','#8a5a34','#f0d9b5','#3a3a3a'],9:['#e6b85c','#c98a4b','#f0d9b5','#f4f1ea'],10:['#8a5a34','#5a3a22','#c98a4b','#9aa1aa']};
+function avGet(){const a=Object.assign({},AVDEF,prog.av||{});for(const k in AVDEF)a[k]=+a[k]||0;a.s%=3;if(FURS[a.k])a.fu%=FURS[a.k].length;return a}
 function shade(c,p){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
 /* ---------- Avatar outfits (special clothes you earn) ---------- */
 const OUTFITS=['None','Hawaiian','Pirate','Cowboy','Chef','Explorer','Wizard','Superhero','Ninja','Rock star','Knight','Astronaut'];
@@ -1803,7 +1805,7 @@ function avOutfit(o,sh){const r={back:'',body:'',mask:'',front:'',hat:'',helm:''
  return r}
 
 function avatarSVG(a,round=true){a=Object.assign({},AVDEF,a||avGet());const dk='#23180f',K=a.k%11,P=!K,sh=AV.shirt[a.sh%10],bg=AV.bg[a.bg%10],uk=AV.uke[a.u%8];
- const fur=FURRY.includes(K)?AV.fur[a.fu%8]:{6:'#f7f7f4',7:'#72c95d',8:'#27344c'}[K],sk=P?AV.skin[a.s%6]:fur,hc=AV.hc[a.hc%10],lt=shade(sk,.5),dkf=shade(sk,-.32),hand=P?sk:(K===8?'#27344c':K===7?'#72c95d':fur);
+ const fur=FURRY.includes(K)?FURS[K][a.fu%FURS[K].length]:{6:'#f7f7f4',7:'#72c95d',8:'#27344c'}[K],sk=P?AV.skin[a.s%3]:fur,hc=AV.hc[a.hc%10],lt=shade(sk,.5),dkf=shade(sk,-.32),hand=P?sk:(K===8?'#27344c':K===7?'#72c95d':fur);
  const HEAD=(c=sk,x=28,w=44)=>`<rect x="${x}" y="18" width="${w}" height="44" rx="19" fill="${c}"/>`;
  let back='',head='',hair='',ey=0,nose='',mz='';
  if(P){back={2:`<rect x="23" y="20" width="54" height="56" rx="20" fill="${hc}"/>`,3:`<circle cx="50" cy="11" r="9" fill="${hc}"/>`,6:`<circle cx="50" cy="34" r="29" fill="${hc}"/>`,7:`<path d="M70 28q16 8 10 34-3-14-12-22z" fill="${hc}"/><circle cx="72" cy="28" r="4" fill="#ff6b4a"/>`,9:`<path d="M28 34q-14 6-9 28 3-13 11-18zM72 34q14 6 9 28-3-13-11-18z" fill="${hc}"/>`}[a.h%10]||'';
@@ -1835,18 +1837,18 @@ function avatarSVG(a,round=true){a=Object.assign({},AVDEF,a||avGet());const dk='
    10:`<path d="M50 32c-6-6-16-4-16 5 0 3 1 5 2 7-2 4-2 9 2 12 6 5 18 5 24 0 4-3 4-8 2-12 1-2 2-4 2-7 0-9-10-11-16-5z" fill="${lt}"/>`}[K]||'';
   ey=K===7?-16:0;
   nose={1:`<path d="M47.5 48h5l-2.5 3z" fill="#ff7a9a"/><path d="M38 50l-11-2M38 52l-11 2M62 50l11-2M62 52l11 2" stroke="#0005" stroke-width="1"/>`,2:`<ellipse cx="50" cy="48" rx="4" ry="3" fill="#1d1d1f"/>`,3:`<ellipse cx="50" cy="48" rx="4" ry="3" fill="#1d1d1f"/>`,4:`<ellipse cx="50" cy="49" rx="3.2" ry="2.4" fill="#1d1d1f"/>`,5:`<ellipse cx="50" cy="48" rx="2.8" ry="2.1" fill="#ff7a9a"/><rect x="47.5" y="54" width="5" height="4.5" rx="1" fill="#fff" stroke="#0003" stroke-width=".6"/>`,6:`<ellipse cx="50" cy="49" rx="3.6" ry="2.6" fill="#1d1d1f"/>`,8:`<path d="M44 47h12l-6 7z" fill="#ffa52a"/>`,9:`<path d="M46.5 47h7l-3.5 3.5z" fill="#4a2a1a"/>`,10:`<ellipse cx="48" cy="48" rx="1.2" ry="1" fill="#4a2a1a"/><ellipse cx="52" cy="48" rx="1.2" ry="1" fill="#4a2a1a"/>`}[K]||''}
- const ec=K===6?'#fff':dk,E=(x,y)=>[
-   `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="4.2" fill="${ec}"/><circle cx="${x+1.1}" cy="${y-1.5}" r="1.2" fill="${K===6?dk:'#fff'}"/>`,
+ const darkEye=K===6||(!P&&fur==='#3a3a3a'),ec=darkEye?'#fff':dk,E=(x,y)=>[
+   `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="4.2" fill="${ec}"/><circle cx="${x+1.1}" cy="${y-1.5}" r="1.2" fill="${darkEye?dk:'#fff'}"/>`,
    `<path d="M${x-4} ${y+1}q4-5 8 0" stroke="${ec}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,null,
    `<ellipse cx="${x}" cy="${y}" rx="5" ry="5.6" fill="#fff" stroke="${dk}" stroke-width="1"/><ellipse cx="${x+.6}" cy="${y+.6}" rx="3" ry="3.4" fill="${dk}"/><circle cx="${x+1.6}" cy="${y-.8}" r="1.2" fill="#fff"/>`,
    `<path d="M${x-4} ${y}q4 2.6 8 0" stroke="${ec}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${x-4.5} ${y-2}h9" stroke="${ec}" stroke-width="1.3" opacity=".45"/>`,
    `<path d="M${x} ${y-5}l1.5 3.4 3.6.3-2.7 2.3.9 3.6-3.3-2-3.3 2 .9-3.6-2.7-2.3 3.6-.3z" fill="#ffc93c" stroke="${dk}" stroke-width=".7"/>`];
  const e=a.e%6,eyes=`<g transform="translate(0 ${ey})">${e===2?E(41,42)[0]+`<path d="M55 42.5q4 2.6 8 0" stroke="${ec}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:E(41,42)[e]+E(59,42)[e]}</g>`;
- const my=K===7?55:53,mouth=K===8?'':[`<path d="M45.5 ${my}q4.5 4 9 0" stroke="${dk}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-   `<path d="M44 ${my-1}q6 8 12 0z" fill="#fff" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>`,
+ const mc=darkEye&&K!==6?'#fff':dk;const my=K===7?55:53,mouth=K===8?'':[`<path d="M45.5 ${my}q4.5 4 9 0" stroke="${mc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+   `<path d="M44 ${my-1}q6 8 12 0z" fill="#fff" stroke="${mc}" stroke-width="2" stroke-linejoin="round"/>`,
    `<ellipse cx="50" cy="${my+1.5}" rx="3.6" ry="4.2" fill="${dk}"/><ellipse cx="50" cy="${my+3.4}" rx="2.4" ry="1.8" fill="#ff7a8a"/>`,
-   `<path d="M45.5 ${my}q4.5 4 9 0" stroke="${dk}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 ${my+1.6}h4.4v2.6a2.2 2.2 0 0 1-4.4 0z" fill="#ff7a8a"/>`,
-   `<path d="M46 ${my+1}q6 1.5 9-3" stroke="${dk}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`][a.m%5];
+   `<path d="M45.5 ${my}q4.5 4 9 0" stroke="${mc}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 ${my+1.6}h4.4v2.6a2.2 2.2 0 0 1-4.4 0z" fill="#ff7a8a"/>`,
+   `<path d="M46 ${my+1}q6 1.5 9-3" stroke="${mc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`][a.m%5];
  const face=P?['',`<path d="M43 49.5q3.5-3 7 0 3.5-3 7 0-3.5 3-7 1-3.5 2-7-1z" fill="${hc}"/>`,`<path d="M28 44q1 20 22 20t22-20q-5 10-12 10-4-4-10-4t-10 4q-7 0-12-10z" fill="${hc}"/>`,`<g fill="#b5653a" opacity=".6">${[[37,48],[40,50],[34,50],[63,48],[60,50],[66,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`][a.f%4]:'';
  const cheeks=K===8||K===6?'':`<ellipse cx="35" cy="${49+(K===7?2:0)}" rx="4" ry="2.6" fill="#ff7f7f" opacity=".45"/><ellipse cx="65" cy="${49+(K===7?2:0)}" rx="4" ry="2.6" fill="#ff7f7f" opacity=".45"/>`;
  const acc=['',
@@ -1894,12 +1896,12 @@ function avRender(){const a=avDraft,P=!a.k,F=FURRY.includes(a.k);$('avPrev').inn
  else if(need){const i=a[need],p=avPrice(need,i),ok=p<=cn;$('avBuy').hidden=false;$('avBuy').innerHTML=`<span>Trying on <b>${avItemName(need,i)}</b></span><button class="btn-main" id="avBuyBtn" data-k="${need}" data-v="${i}" ${ok?'':'disabled'}>${ok?`Buy for ${GEMI} ${p}`:`Need ${GEMI} ${p-cn} more`}</button>`}else $('avBuy').hidden=true;
  $('avOpts').innerHTML=`<h3>Character</h3><div class="avrow ch">${ch('k',AV.kind)}</div>`+
   (P?`<h3>Skin</h3><div class="avrow">${sw('s',AV.skin,'Skin tone')}</div><h3>Hair</h3><div class="avrow ch">${ch('h',AV.hair)}</div><h3>Hair colour</h3><div class="avrow">${sw('hc',AV.hc,'Hair colour')}</div>`:'')+
-  (F?`<h3>Fur</h3><div class="avrow">${sw('fu',AV.fur,'Fur colour')}</div>`:'')+
+  (F?`<h3>Fur</h3><div class="avrow">${sw('fu',FURS[a.k],'Fur colour')}</div>`:'')+
   `<h3>Outfit</h3><div class="avrow ch">${ch('o',OUTFITS)}</div><h3>Eyes</h3><div class="avrow ch">${ch('e',AV.eyes)}</div>`+(a.k===8?'':`<h3>Mouth</h3><div class="avrow ch">${ch('m',AV.mouth)}</div>`)+
   (P?`<h3>Face</h3><div class="avrow ch">${ch('f',AV.face)}</div>`:'')+
   `<h3>Extra</h3><div class="avrow ch">${ch('a',AV.acc)}</div>${a.o?'':`<h3>Shirt</h3><div class="avrow">${sw('sh',AV.shirt,'Shirt colour')}</div>`}<h3>Ukulele</h3><div class="avrow">${sw('u',AV.uke,'Ukulele colour')}</div><h3>Background</h3><div class="avrow">${sw('bg',AV.bg,'Background colour')}</div>`}
-$('avOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const y=$('avOpts').scrollTop;avDraft[b.dataset.k]=+b.dataset.v;avRender();$('avOpts').scrollTop=y});
-$('avRand').onclick=()=>{const pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOwned(k,i));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*6|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:pk('fu',8),u:pk('u',8),o:Math.random()<.35?pk('o',12):0};avRender()};
+$('avOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const y=$('avOpts').scrollTop;avDraft[b.dataset.k]=+b.dataset.v;if(FURS[avDraft.k])avDraft.fu%=FURS[avDraft.k].length;avRender();$('avOpts').scrollTop=y});
+$('avRand').onclick=()=>{const pk=(k,n)=>{const ok=[...Array(n).keys()].filter(i=>avOwned(k,i));return ok[Math.random()*ok.length|0]||0};avDraft={k:Math.random()<.5?0:pk('k',11),s:Math.random()*3|0,h:pk('h',10),hc:pk('hc',10),e:pk('e',6),m:pk('m',5),f:Math.random()<.7?0:pk('f',4),a:pk('a',10),sh:pk('sh',10),bg:pk('bg',10),fu:0,u:pk('u',8),o:Math.random()<.35?pk('o',12):0};if(FURS[avDraft.k])avDraft.fu=pk('fu',FURS[avDraft.k].length);avRender()};
 function avShown(k,a){const P=!a.k;if(['s','h','hc','f'].includes(k))return P;if(k==='fu')return FURRY.includes(a.k);if(k==='sh')return !a.o;if(k==='m')return a.k!==8;return true}
 $('avBuy').addEventListener('click',e=>{const b=e.target.closest('#avBuyBtn');if(!b||b.disabled)return;const k=b.dataset.k,i=+b.dataset.v,p=avPrice(k,i);if(coins()<p)return;
  prog['own:'+k+':'+i]=1;save();confetti();toast(`Bought ${avItemName(k,i)}! ${GEMI} ${coins()} left`,true);const y=$('avOpts').scrollTop;avRender();$('avOpts').scrollTop=y;renderCoinLink()});
