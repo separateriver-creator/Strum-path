@@ -204,34 +204,11 @@ body.imm #play .hero{display:none}
 .sinfo .row button{flex:1}
 #siNew{margin:10px auto 12px;display:table}#siNew[hidden]{display:none}
 .sihead{margin:0 0 2px;font:600 clamp(26px,8vw,34px)/1.1 Space Grotesk,sans-serif;color:#ffd54a}
-.parts[hidden]{display:none}
-.parts{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px;text-align:left}
-.res .part{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;height:auto;padding:8px 12px;border:0;border-radius:6px;background:#ffffff14;color:inherit;font:inherit;line-height:1.2;cursor:pointer}
-.res .part:hover{background:#ffffff22}
-.part .pn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff1f;font-weight:900;font-size:14px}
-.part .pm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-.part .pm b{font-size:15px;font-weight:800}
-.part .pm small{font-size:12.5px;font-weight:600;opacity:.7}
-.part .ps{flex:none;font-style:normal;font-size:18px;letter-spacing:1px}
-.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}
-.part .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ff6b4a;color:#fff;font-size:12px}
-.part.done .pn{background:#c3ccd2;color:#24333a}
-.part.gold .pn{background:#f5b800;color:#4a3000}
-.part.gold{background:#f5b80014}
-.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a22}
-.part:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
-.ptl{flex:none;display:flex;gap:3px;margin:2px 0 6px;height:30px}
-.res .pseg{position:relative;flex:1;min-width:22px;height:30px;min-height:0;padding:0;line-height:30px;border:0;border-radius:4px;background:#ffffff1a;overflow:hidden;color:inherit;font:inherit;cursor:pointer}
-.pseg i{position:absolute;left:0;top:0;bottom:0;background:#c3ccd2;opacity:.85}.pseg.gold i{background:#f5b800}
-.pseg span{position:relative;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px #0008}
-.pseg.on{box-shadow:inset 0 0 0 2px #ff8a6b}.pseg:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
-.part .pring{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
-.part .pring svg{position:absolute;inset:0;width:100%;height:100%}
-.part .pring b{position:relative;font-size:10.5px;font-weight:900;letter-spacing:-.02em}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:10px 0 2px}.parts[hidden]{display:none}.res .part{min-width:0!important;padding:8px 4px!important}.part i{font-size:17px!important}
 .partsh{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
-.part:hover,.part:focus-visible{background:#ffffff2e}
-.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}
-
+.res .part{display:block;height:auto;flex:0 1 auto;line-height:1.25;min-width:76px;min-height:0;padding:8px 10px;border:0;border-radius:6px;background:#ffffff1a;color:inherit;font:inherit;cursor:pointer}.part:hover,.part:focus-visible{background:#ffffff2e}.part em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#ff8a6b}.part span{display:block;font-size:12px;font-weight:800;opacity:.85}
+.part i{display:block;font-style:normal;font-size:20px;letter-spacing:1px;line-height:1.2}.part .g{color:#f5b800}.part .s{color:#d5dde2}.part .e{color:#ffffff30}.part small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.res .part{position:relative}.part.done{box-shadow:inset 0 0 0 2px #c3ccd2}.part.gold{box-shadow:inset 0 0 0 2px #f5b800;background:#f5b8001f}.part.done::after{content:'✓';position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:#c3ccd2;color:#24333a}.part.gold::after{background:#f5b800;color:#4a3000}.part.on{box-shadow:inset 0 0 0 3px #ff8a6b!important}.part.on{box-shadow:inset 0 0 0 2px #ff8a6b;background:#ff6b4a26}
 .rpic{width:150px;aspect-ratio:3/2;margin:0 auto 14px;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px -10px #000}.rpic svg{display:block;width:100%;height:100%}
 /* the path: a winding road scrolled left to right, with a flag at the start of each level */
 .map{margin:10px calc(-1 * max(16px,env(safe-area-inset-left))) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
@@ -772,7 +749,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.70 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.71 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -1104,7 +1081,7 @@ function mergeProg(a,b){const o={...b,...a};
   if(k.startsWith('s:')){const id=k.slice(2),sx=x||0,sy=y||0;o[k]=Math.max(sx,sy);o['g:'+id]=sx>sy?!!a['g:'+id]:sy>sx?!!b['g:'+id]:!!(a['g:'+id]||b['g:'+id])}
   else if(k.startsWith('g:'))continue;
   else if(/^(h|a|n):/.test(k))o[k]=Math.max(+x||0,+y||0);
-  else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q;if(p&&q&&r[i])r[i]=[r[i][0],r[i][1],Math.max(p[2]||0,q[2]||0)]}o[k]=r}
+  else if(k.startsWith('p:')){const n=Math.max(x.length,y.length),r=[];for(let i=0;i<n;i++){const p=x[i],q=y[i];r[i]=!p?q:!q?p:(p[0]>q[0]||(p[0]===q[0]&&p[1]))?p:q}o[k]=r}
   else if(k.startsWith('c:')||k.startsWith('b:')||k.startsWith('f:')||k.startsWith('own:')||k.startsWith('gift:'))o[k]=x||y;
   else if(k.startsWith('x:'))o[k]=Math.max(+x||0,+y||0);
   else if(k==='av')o[k]=((x&&x.t)||0)>=((y&&y.t)||0)?x:y;
@@ -1248,7 +1225,7 @@ function finish(){G.run=false;wake(false);const a=acc()||0,miss=G.cnt.m,st=a>=.9
  if(pmode==='practice'){finishPractice(a,miss);return}
  const ob=prog['s:'+LV[cur].id]||0,og=!!prog['g:'+LV[cur].id],better=st>ob||(st===ob&&gold&&!og),ln=LV[cur].lvl,before=lvDone(ln);if(better){prog['s:'+LV[cur].id]=st;prog['g:'+LV[cur].id]=gold}
  const sid=LV[cur].id,newHi=G.score>(prog['h:'+sid]||0);if(newHi)prog['h:'+sid]=G.score;prog['a:'+sid]=Math.max(prog['a:'+sid]||0,Math.round(a*100));prog['n:'+sid]=(prog['n:'+sid]||0)+1;{const h=new Date().getHours();if(h>=21||h<4)prog['x:owl']=1;if(h>=4&&h<8)prog['x:bird']=1}
- const runParts=partStats(G.L,G.ev),pb=prog['p:'+sid]||[],partsUp=[];let accUp=false;runParts.forEach((r,k)=>{const o=pb[k]||[0,false,0],ra=Math.round(r.a*100);if(r.st>o[0]||(r.st===o[0]&&r.gold&&!o[1])){pb[k]=[r.st,r.gold,Math.max(o[2]||0,ra)];partsUp.push(k+1)}else if(ra>(o[2]||0)){pb[k]=[o[0],o[1],ra];accUp=true}});if(partsUp.length||accUp)prog['p:'+sid]=pb;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
+ const runParts=partStats(G.L,G.ev),pb=prog['p:'+sid]||[],partsUp=[];runParts.forEach((r,k)=>{const o=pb[k]||[0,false];if(r.st>o[0]||(r.st===o[0]&&r.gold&&!o[1])){pb[k]=[r.st,r.gold];partsUp.push(k+1)}});if(partsUp.length)prog['p:'+sid]=pb;{const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();
  const kind=gold?'gold':'silver';
  $('rTitle').textContent=gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising';
  $('rSong').textContent=LV[cur].name;$('rPic').innerHTML=art(cur);
@@ -1267,7 +1244,7 @@ function partsToSong(L){const b=partsOf(L),n=b.length-1,best=prog['p:'+L.id]||[]
  let st=3,g=true;for(let k=0;k<n;k++){const x=best[k];if(!x)return false;st=Math.min(st,x[0]);g=g&&x[1]}
  const ob=prog['s:'+L.id]||0,og=!!prog['g:'+L.id];if(st>ob||(st===ob&&g&&!og)){prog['s:'+L.id]=st;prog['g:'+L.id]=g;return {st,g}}return false}
 function finishPart(a,miss,st,gold){const L=LV[cur],sg=G.part,pk='p:'+L.id,bestArr=prog[pk]||[],ob=bestArr[sg.k]||[0,false],prac=pmode==='practice';
- let better=false,songUp=false,banner=null;const ln=L.lvl,before=lvDone(ln);const pa=Math.round((a>1?a/100:a)*100);if(!prac&&(st>ob[0]||(st===ob[0]&&gold&&!ob[1]))){bestArr[sg.k]=[st,gold,Math.max(ob[2]||0,pa)];prog[pk]=bestArr;better=true;songUp=partsToSong(L)}else if(!prac&&pa>(ob[2]||0)){bestArr[sg.k]=[ob[0],ob[1],pa];prog[pk]=bestArr}
+ let better=false,songUp=false,banner=null;const ln=L.lvl,before=lvDone(ln);if(!prac&&(st>ob[0]||(st===ob[0]&&gold&&!ob[1]))){bestArr[sg.k]=[st,gold];prog[pk]=bestArr;better=true;songUp=partsToSong(L)}
  if(songUp){const after=lvDone(ln),newAll=after.all&&!before.all,newGold=after.gold&&!before.gold;if(newAll||newGold){banner={cls:'lvup'+(after.gold?' gold':''),html:`<span class="done-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Level ${ln} complete!</b><span>${after.gold?'Every song in '+LVNAMES[ln-1]+' is gold. Perfect!':'Every song in '+LVNAMES[ln-1]+' has three stars.'+(ln<10?' Level '+(ln+1)+' is next.':' You’ve finished the whole path!')}</span>`};confetti()}}
  {const k=dayKey(new Date());prog.days=(prog.days||[]).filter(x=>x!==k).concat(k).slice(-400)}save();renderPath();refreshView();$('go').textContent='Start';
  showRun({prac,part:sg,st,gold,a,miss,score:G.score,better,songUp,banner,tempo:ptempo,title:prac?(a>=.9?'Ready to perform!':a>=.6?'Getting there':'Keep practising'):gold&&st===3?'Flawless!':st===3?'Superb!':st===2?'Nice playing!':'Keep practising'})}
@@ -2041,11 +2018,9 @@ function openSong(i){siIdx=i;siMode='perform';siNextIdx=null;siPart=null;siNextP
 function closeSong(){$('sInfo').hidden=true}
 let siMode='perform',siNextIdx=null;
 const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
-function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L),n=b.length-1,total=Math.min(b[n],last)||1;
- const info=[...Array(n).keys()].map(k=>{const r=res?res[k]:null,bb=best[k]||[0,false,0],st=r?r.st:bb[0],g=r?r.gold:bb[1],pc=r?Math.round(r.a*100):(bb[2]||(bb[0]?null:0)),b1=Math.floor(b[k]/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb),w=(Math.min(b[k+1],last)-b[k])/total;return {k,st,g,pc,b1,b2,w}});
- const tl=`<div class="ptl" role="group" aria-label="Song timeline">${info.map(p=>`<button class="pseg${p.st?(p.g?' gold':' done'):''}${p.k===on?' on':''}" data-part="${p.k}" style="flex:${p.w.toFixed(3)}" aria-label="Part ${p.k+1}"><i style="width:${p.st?Math.max(8,p.pc==null?100:p.pc):0}%"></i><span>${p.k+1}</span></button>`).join('')}</div>`;
- const ring=p=>{const v=p.pc==null?100:p.pc,C=2*Math.PI*16,col=p.g?'#f5b800':p.st?'#c3ccd2':'#ff8a6b';return `<span class="pring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#ffffff1f" stroke-width="4"/>${p.st||res?`<circle cx="20" cy="20" r="16" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/>`:''}</svg><b>${p.st||res?(p.pc==null?'✓':p.pc+'%'):p.k+1}</b></span>`};
- return tl+info.map(p=>`<button class="part${p.st?' done':''}${p.st&&p.g?' gold':''}${p.k===on?' on':''}" data-part="${p.k}" aria-label="Part ${p.k+1}, bars ${p.b1} to ${p.b2}${p.st?`, ${p.st} ${p.g?'gold':'silver'} star${p.st>1?'s':''}${p.pc!=null?`, best ${p.pc}%`:''}`:', not played'}. Play this part">${ring(p)}<span class="pm"><b>Part ${p.k+1}</b><small>Bars ${p.b1}–${p.b2}</small></span><i class="ps"><b class="${p.g?'g':'s'}">${'★'.repeat(p.st)}</b><b class="e">${'★'.repeat(3-p.st)}</b></i><span class="pp" aria-hidden="true">▶</span></button>`).join('')}
+function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L);
+ return b.slice(0,-1).map((t0,k)=>{const r=res?res[k]:null,bb=best[k]||[0,false],st=r?r.st:bb[0],g=r?r.gold:bb[1],b1=Math.floor(t0/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb);
+  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
 function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:(L.lvl?`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`:`Songs · ${L.src?'path song, Level '+L.dif:'difficulty '+L.dif+'/10'} · doesn’t count on the path`);
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
