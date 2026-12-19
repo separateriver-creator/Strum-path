@@ -599,6 +599,30 @@ body:not(.imm) .lyr{display:none!important}
 .libsearch input::-webkit-search-cancel-button{display:none}
 .libsearch button{position:absolute;right:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;border-radius:50%}
 .libnone{text-align:center;color:var(--mute);font-weight:700;padding:24px 0}
+
+/* song parts: star tiles on a timeline, slanted labels */
+#siParts.parts{display:flex;justify-content:center;gap:0;margin:10px 0 0;padding:0 4px 34px;overflow-x:auto;overflow-y:visible;scrollbar-width:none}
+#siParts.parts::-webkit-scrollbar{display:none}
+.res #siParts .part{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;width:72px;min-width:0;min-height:0;height:auto;padding:0;margin:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}
+.res #siParts .part::after{display:none}
+#siParts .ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;height:74px;border-radius:8px;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff14;transition:transform .15s}
+#siParts .part:hover .ptile{transform:translateY(-2px)}
+#siParts .part.done .ptile{background:linear-gradient(#c3ccd226,#c3ccd20d);box-shadow:inset 0 0 0 1px #c3ccd240}
+#siParts .part.gold .ptile{background:linear-gradient(#f5b80038,#f5b80012);box-shadow:inset 0 0 0 1px #f5b80055}
+#siParts .part.on .ptile{box-shadow:inset 0 0 0 2px #ff8a6b,0 0 14px #ff6b4a55}
+#siParts .pst{width:18px;height:18px;fill:#ffffff26}
+#siParts .pst.g{fill:#f5b800;filter:drop-shadow(0 0 3px #f5b80088)}
+#siParts .pst.s{fill:#e3e9ec}
+#siParts .ptile small{font-size:10.5px;font-weight:800;opacity:.8;margin-top:1px}
+#siParts .pline{position:relative;display:block;width:100%;height:12px;margin-top:6px}
+#siParts .pline::before{content:"";position:absolute;left:-8px;right:-8px;top:5px;height:2px;background:#b9b4ae}
+#siParts .part:first-child .pline::before{left:50%}
+#siParts .part:last-child .pline::before{right:50%}
+#siParts .pline i{position:absolute;left:50%;top:1px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff}
+#siParts .part.gold .pline i{background:#f5b800}
+#siParts .part.on .pline i{background:#ff8a6b;box-shadow:0 0 0 3px #ff6b4a44}
+#siParts .plab{display:block;margin-top:10px;transform:rotate(-40deg);transform-origin:center;white-space:nowrap;font-size:13px;font-weight:700;opacity:.9}
+#siParts .part:focus-visible .ptile{outline:3px solid #ff8a6b;outline-offset:2px}
 .bdglink{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;min-height:64px}
 .bdglink .bl{flex:1;min-width:0}.bdglink small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .bdglink .bmini{display:flex}.bdglink .bmini svg{width:34px;height:40px;margin-left:-6px;filter:drop-shadow(0 1px 2px #0003)}
@@ -749,7 +773,7 @@ body:not(.imm) .lyr{display:none!important}
   </div>
   <h2>About</h2>
   <div class="sgrp">
-    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.71 · updates itself when you open it online</span></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>Uke Lab</b><span id="ver">Version 1.72 · updates itself when you open it online</span></div></div>
     <button id="upd">Check for updates</button>
     <details class="credits"><summary>Photo credits</summary><p class="note">Song photos are used under their Creative Commons or Pixabay licences and cropped to fit. Songs without a credit use the app’s own drawings.</p><ul id="credList"></ul></details>
   </div>
@@ -2020,7 +2044,8 @@ let siMode='perform',siNextIdx=null;
 const starRow=(n,kind,d=.12)=>[0,1,2].map(k=>`<svg class="star ${k<n?kind:'empty'}" style="--d:${.05+k*d}s" viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>`).join('');
 function partCards(i,res,on){const L=LV[i],b=partsOf(L),bpb=L.bpb||4,best=prog['p:'+L.id]||[],last=lenOf(L);
  return b.slice(0,-1).map((t0,k)=>{const r=res?res[k]:null,bb=best[k]||[0,false],st=r?r.st:bb[0],g=r?r.gold:bb[1],b1=Math.floor(t0/bpb)+1,b2=Math.ceil(Math.min(b[k+1],last)/bpb);
-  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}. Play this part"><span>Part ${k+1}</span><i><b class="${g?'g':'s'}">${'★'.repeat(st)}</b><b class="e">${'★'.repeat(3-st)}</b></i><small>${r?Math.round(r.a*100)+'%':`bars ${b1}–${b2}`}</small><em>▶ Play</em></button>`}).join('')}
+  const stars=[0,1,2].map(n=>`<svg class="pst${n<st?(g?' g':' s'):''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.2l-5.8 3.2 1.2-6.5-4.8-4.5 6.5-.8z"/></svg>`).join('');
+  return `<button class="part${st?' done':''}${st&&g?' gold':''}${k===on?' on':''}" data-part="${k}" aria-label="Part ${k+1}, bars ${b1} to ${b2}${st?`, ${st} ${g?'gold':'silver'} star${st>1?'s':''}`:', not played'}${r?`, ${Math.round(r.a*100)}%`:''}. Play this part"><span class="ptile">${stars}${r?`<small>${Math.round(r.a*100)}%</small>`:''}</span><span class="pline" aria-hidden="true"><i></i></span><span class="plab">Part ${k+1}</span></button>`}).join('')}
 function showRun(r){const i=cur;exitImm();openSong(i);const L=LV[i];
  $('siHead').hidden=false;$('siHead').textContent=r.title;$('siSub').textContent='';$('siLv').textContent=r.prac?`Practice · ${Math.round(r.tempo*100)}% speed`:(L.lvl?`Level ${L.lvl} · song ${LEVELS[L.lvl-1].indexOf(L.id)+1}`:`Songs · ${L.src?'path song, Level '+L.dif:'difficulty '+L.dif+'/10'} · doesn’t count on the path`);
  if(r.prac){$('siStars').innerHTML='';$('siStars').removeAttribute('role');$('siMedal').className='medal silver';$('siMedal').textContent=r.a>=.9?'Nailed it. Now play it in Perform mode to earn stars.':'Stars are earned in Perform mode, at full speed.'}
